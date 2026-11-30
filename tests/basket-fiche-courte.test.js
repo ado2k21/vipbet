@@ -53,7 +53,7 @@ function poolAleatoire(seed, nbMatchs) {
   return pool;
 }
 
-cas('jour sans NBA : 2 a 4 matchs, cote <= cible x 1,05', () => {
+cas('jour sans NBA : 2 a 3 matchs, cote <= cible x 1,05', () => {
   let fiches = 0;
   for (let s = 1; s <= 150; s++) {
     const pool = poolAleatoire(s, 4 + (s % 15));
@@ -61,7 +61,7 @@ cas('jour sans NBA : 2 a 4 matchs, cote <= cible x 1,05', () => {
       const c = bot.cascadeFicheBasket(pool, cible, graine(s), { kMax: bot.MAX_SELECTIONS_SANS_NBA });
       if (!c.fiche) continue;
       fiches++;
-      assert.ok(c.fiche.selections.length >= 2 && c.fiche.selections.length <= 4, 'nb selections ' + c.fiche.selections.length);
+      assert.ok(c.fiche.selections.length >= 2 && c.fiche.selections.length <= bot.MAX_SELECTIONS_SANS_NBA, 'nb selections ' + c.fiche.selections.length);
       assert.ok(c.fiche.coteTotale <= cible * 1.05 + 1e-9, 'cote ' + c.fiche.coteTotale);
       assert.strictEqual(new Set(c.fiche.selections.map(b => b.gameId)).size, c.fiche.selections.length);
     }
@@ -69,27 +69,27 @@ cas('jour sans NBA : 2 a 4 matchs, cote <= cible x 1,05', () => {
   assert.ok(fiches > 400, 'assez de fiches testees : ' + fiches);
 });
 
-cas('cotes hautes toujours possibles sans NBA : cote 14-20 en 4 matchs max', () => {
-  assert.strictEqual(bot.MAX_SELECTIONS_SANS_NBA, 4);
-  let jours = 0, atteintes = 0;
+cas('cote du jour 14-20 sans NBA : 3 matchs max, la cote redescend au palier possible (max ~10,6)', () => {
+  let jours = 0, fiches = 0;
   for (let s = 1; s <= 100; s++) {
-    const pool = poolAleatoire(1000 + s, 18);                   // journee riche, sans NBA ou presque
+    const pool = poolAleatoire(1000 + s, 18);
     for (const cible of [14, 17, 19, 20]) {
       const c = bot.cascadeFicheBasket(pool, cible, graine(s), { kMax: bot.MAX_SELECTIONS_SANS_NBA });
       jours++;
       if (!c.fiche) continue;
-      assert.ok(c.fiche.selections.length <= 4);
-      if (c.cibleRetenue === cible) atteintes++;
+      fiches++;
+      assert.ok(c.fiche.selections.length <= 3);
+      assert.ok(c.fiche.coteTotale <= Math.pow(2.2, 3) + 1e-9, 'cote ' + c.fiche.coteTotale);
     }
   }
-  console.log(`      cote 14-20 atteinte en 4 matchs max : ${atteintes}/${jours} journees riches`);
-  assert.ok(atteintes / jours > 0.8);
+  console.log(`      fiches de 3 matchs max obtenues : ${fiches}/${jours}`);
+  assert.ok(fiches / jours > 0.9);
 });
 
 cas('fiche courte impossible -> aucune fiche (jamais l\'ancienne methode qui empile les matchs)', () => {
   const pool = [1, 2, 3, 4, 5, 6].map(g => ({ gameId: g, market: 'mk_basket_1x2', pick: 'Victoire : Home', odd: 1.21, league: 'Liga', scoreFiabilite: 0.8, facteurSegment: 0.9 }));
   const c = bot.cascadeFicheBasket(pool, 5, graine(1), { kMax: 4 });   // 1,21^4 = 2,14 : seulement le dernier palier
-  if (c.fiche) assert.ok(c.fiche.selections.length <= 4);
+  if (c.fiche) assert.ok(c.fiche.selections.length <= bot.MAX_SELECTIONS_SANS_NBA);
 });
 
 const VIEUX = process.env.VIEUX_BOT;
@@ -109,7 +109,9 @@ if (VIEUX) {
     const resume = X => `${X.n} fiches, ${(X.matchs / X.n).toFixed(1)} matchs en moyenne, cote >= 14 : ${X.cotes.filter(c => c >= 14).length} jours, cote max ${Math.max.apply(null, X.cotes).toFixed(2)}`;
     console.log('      ancien  : ' + resume(A));
     console.log('      nouveau : ' + resume(N));
-    assert.ok(N.cotes.filter(c => c >= 14).length > 0, 'des cotes >= 14 restent possibles');
+    // 30/11 (James) : 2 ou 3 matchs sans NBA -> cote plafonnee par 3 selections a 2,20 max (~10,6)
+    assert.ok(Math.max.apply(null, N.cotes) <= Math.pow(2.2, 3) + 1e-9, 'cote max sans NBA <= 10,65');
+    assert.ok(N.n >= A.n - 10, 'quasiment autant de fiches qu\'avant');
     assert.ok(N.matchs / N.n < A.matchs / A.n, 'moins de matchs par fiche');
   });
 }

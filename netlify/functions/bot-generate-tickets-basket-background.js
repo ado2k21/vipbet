@@ -603,6 +603,7 @@ function resetStatsBasket() {
   stats.nba = null; // 20/11 : priorité NBA (transparence du passage)
   stats.cibleAtteinte = null;
   stats.sourceBasket = null;
+  stats.sourceMixte = null;   // 30/11 : détail de la source « mixte »
   _sourceBasketActuelle = 'api-sports'; // repart toujours prioritaire sur API-Sports à chaque nouveau passage
   stats.erreurs = [];
   // 30/09 : drapeaux de module remis à zéro à chaque passage — sur un
@@ -698,23 +699,41 @@ const BASKET_MAX_MINUTES = 23 * 60 + 59;
 // construireFicheBasket/cascadeFicheBasket ne savent pas d'où viennent les
 // données, ils reçoivent toujours exactement la même forme d'objets, quelle
 // que soit la source — testé de bout en bout (voir commit du 29/09).
+// 30/11 (James : pas de fiche basket le 30/11) : The Odds API n'avait qu'UN match NBA coté la veille au
+// soir ; le bot s'en contentait (sans appeler API-Sports) -> 1 match, aucune fiche possible. Désormais,
+// SOUS ce seuil de matchs NBA, les matchs API-Sports (hors NBA, déjà fournie par The Odds API -> jamais de
+// doublon) sont ajoutés. Au-dessus : comportement d'avant, inchangé (The Odds API seule).
+const SEUIL_MATCHS_ODDS_API_SEULE = 4;
 async function recupererMatchsBasketJour(dateCible) {
   const reponseOdds = await recupererMatchsBasketJourOddsApi(dateCible);
+  if (reponseOdds.length >= SEUIL_MATCHS_ODDS_API_SEULE) {
+    _sourceBasketActuelle = 'odds-api';
+    stats.sourceBasket = 'odds-api';
+    return reponseOdds;
+  }
+  let reponseApi = [];
+  try {
+    const data = await apiSportsGetBasketRaw('/games', { date: dateCible });
+    reponseApi = data.response || [];
+  } catch (e) {
+    stats.erreurs.push('basket/games(jour) [api-sports]: ' + e.message);
+  }
+  if (reponseOdds.length && reponseApi.length) {
+    const autres = reponseApi.filter(g => String((g && g.league && g.league.name) || '').trim().toUpperCase() !== 'NBA');
+    _sourceBasketActuelle = 'mixte';   // cotes : The Odds API pour SES matchs (cache), API-Sports pour les autres
+    stats.sourceBasket = 'mixte';
+    stats.sourceMixte = { oddsApi: reponseOdds.length, apiSports: autres.length };
+    return reponseOdds.concat(autres);
+  }
   if (reponseOdds.length) {
     _sourceBasketActuelle = 'odds-api';
     stats.sourceBasket = 'odds-api';
     return reponseOdds;
   }
-  try {
-    const data = await apiSportsGetBasketRaw('/games', { date: dateCible });
-    const reponse = data.response || [];
-    if (reponse.length) {
-      _sourceBasketActuelle = 'api-sports';
-      stats.sourceBasket = 'api-sports';
-      return reponse;
-    }
-  } catch (e) {
-    stats.erreurs.push('basket/games(jour) [api-sports]: ' + e.message);
+  if (reponseApi.length) {
+    _sourceBasketActuelle = 'api-sports';
+    stats.sourceBasket = 'api-sports';
+    return reponseApi;
   }
   return [];
 }
@@ -723,8 +742,11 @@ async function recupererCoteParMatchBasket(gameId) {
   // Repli actif pour ce passage : les cotes sont déjà en mémoire (un seul
   // appel réseau total, voir recupererMatchsBasketJourOddsApi), jamais un
   // second appel par match comme le fait API-Sports plus bas.
+  // 30/11 : un match venu de The Odds API a TOUJOURS ses cotes en mémoire (jamais d'appel API-Sports pour
+  // lui) ; en source « mixte », les autres matchs passent par API-Sports comme avant.
+  if (_cacheOddsApiBasket.has(gameId)) return _cacheOddsApiBasket.get(gameId);
   if (_sourceBasketActuelle === 'odds-api') {
-    return _cacheOddsApiBasket.get(gameId) || null;
+    return null;
   }
   // Cache par match (30/09) : cote déjà lue (3h) ou match sans cote (2h).
   const enCacheOdds = await lireCacheBasket(`odds:${gameId}`, CACHE_TTL_BASKET_MS);
@@ -1180,9 +1202,9 @@ const ECART_MIN_PROJECTION_TOTAL = 4;
 const PART_MIN_TOTAUX = 1 / 3;
 // 26/11 (James) : sur nos fiches reglees, 100 % NBA = 5 gagnees sur 17, fiches SANS NBA = 2 gagnees
 // sur 43 (4,6 a 5,6 matchs). Jour SANS AUCUN match NBA : meme cote du jour (tirage 2 a 20, inchange),
-// mais 2, 3 ou 4 matchs seulement (nombre toujours tire au hasard). Jour avec NBA : systeme d'avant,
+// mais 2, 3 ou 4 matchs seulement (nombre toujours tire au hasard) — 30/11 : 2 ou 3 matchs. Jour avec NBA : systeme d'avant,
 // inchange. Impossible -> ancienne fiche (jamais un jour sans fiche de plus qu'avant).
-const MAX_SELECTIONS_SANS_NBA = 4;
+const MAX_SELECTIONS_SANS_NBA = 3;   // 30/11 (James) : « jour sans NBA : 2 ou 3 matchs »
 
 function meilleureCombinaisonPourK(jeux, cible, bas, haut, k, KF, maxMeme, minTotaux) {
   const n = jeux.length;
@@ -1687,6 +1709,7 @@ module.exports.tirerCibleDuJourBasket = tirerCibleDuJourBasket;
 module.exports.construireFicheBasket = construireFicheBasket;
 module.exports.cascadeFicheBasket = cascadeFicheBasket;
 module.exports.MAX_SELECTIONS_SANS_NBA = MAX_SELECTIONS_SANS_NBA;
+module.exports.SEUIL_MATCHS_ODDS_API_SEULE = SEUIL_MATCHS_ODDS_API_SEULE;
 module.exports.construireFicheBasketOptimisee = construireFicheBasketOptimisee;
 module.exports.construireFicheBasketClassique = construireFicheBasketClassique;
 module.exports.construireFicheBasketVarie = construireFicheBasketVarie;
