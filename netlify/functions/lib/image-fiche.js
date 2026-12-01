@@ -150,6 +150,78 @@ function svgGagnante(info, legs) {
 </svg>`;
 }
 
+/* 01/12 (James) : carte « VITRINE » — fiche GAGNEE d'un plan SUPERIEUR, postee aussi dans les groupes
+   des plans plus bas. Volontairement TRES differente des cartes du groupe (fond violet nuit, cadre or,
+   cadenas ouvert, bandeau « RÉSERVÉE AU PLAN … ») : personne ne peut la prendre pour une fiche de son plan.
+   info : {type, cote, date, fraction, plan (nom du plan requis)}. Aucune mention de « bot », aucun code. */
+function cadenas(cx, cy) {
+  return `<g transform="translate(${cx - 46},${cy - 58})">
+    <path d="M22 50 V30 C22 12 36 2 52 2 C66 2 78 10 82 24" fill="none" stroke="url(#gOrV)" stroke-width="11" stroke-linecap="round"/>
+    <rect x="4" y="48" width="84" height="66" rx="16" fill="url(#gOrV)"/>
+    <circle cx="46" cy="76" r="10" fill="#1A1033"/>
+    <rect x="42" y="80" width="8" height="18" rx="4" fill="#1A1033"/>
+  </g>`;
+}
+function svgVitrine(info, legs) {
+  const n = legs.length;
+  const H_HAUT = 600, H_LIGNE = 132, H_BAS = 380;
+  const H = H_HAUT + n * H_LIGNE + H_BAS;
+  const type = esc(info.type || 'FOOTBALL');
+  const cote = esc(info.cote || '');
+  const plan = esc(coupe(String(info.plan || 'PLAN SUPÉRIEUR').toUpperCase(), 26));
+  const VIOLET = '#B9A6F5';
+  const lignes = legs.map((l, i) => {
+    const y0 = H_HAUT + i * H_LIGNE;
+    const ligue = coupe((String(l.league || '') + (l.league_country ? ' (' + l.league_country + ')' : '')).toUpperCase(), 44);
+    return `<g>
+      <rect x="44" y="${y0 + 8}" width="${W - 88}" height="${H_LIGNE - 16}" rx="22" fill="rgba(10,6,26,.6)" stroke="rgba(232,206,138,.30)" stroke-width="2"/>
+      <rect x="44" y="${y0 + 8}" width="10" height="${H_LIGNE - 16}" rx="5" fill="${l.result === 'lost' ? ROUGE : l.result === 'void' ? GRIS : OR}"/>
+      ${marque(l.result, 108, y0 + 66)}
+      <text x="172" y="${y0 + 52}" font-size="29" font-weight="700" fill="${BLANC}">${esc(coupe(l.match_label, 40))}</text>
+      <text x="172" y="${y0 + 82}" font-size="17" font-weight="600" letter-spacing="1.2" fill="${VIOLET}">${esc(ligue)}</text>
+      <text x="172" y="${y0 + 110}" font-size="22" font-weight="500" fill="#E4DDFB">${esc(coupe(l.pick, 46))}</text>
+      <text x="${W - 74}" y="${y0 + 74}" text-anchor="end" font-size="36" font-weight="800" fill="${OR}">${Number(l.odd).toFixed(2)}</text>
+    </g>`;
+  }).join('');
+  const yBas = H_HAUT + n * H_LIGNE;
+  const fr = info.fraction ? ' ' + esc(info.fraction) : '';
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="Inter">
+  <defs>
+    <linearGradient id="gFondV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2A1A5E"/><stop offset=".5" stop-color="#160E36"/><stop offset="1" stop-color="#08051A"/></linearGradient>
+    <radialGradient id="gHaloV" cx=".5" cy="0" r=".7"><stop offset="0" stop-color="#E8CE8A" stop-opacity=".35"/><stop offset="1" stop-color="#E8CE8A" stop-opacity="0"/></radialGradient>
+    <linearGradient id="gOrV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF1C9"/><stop offset="1" stop-color="#D9A93C"/></linearGradient>
+  </defs>
+  <rect width="${W}" height="${H}" fill="url(#gFondV)"/>
+  <rect width="${W}" height="${H}" fill="url(#gHaloV)"/>
+  <rect x="16" y="16" width="${W - 32}" height="${H - 32}" rx="40" fill="none" stroke="${OR}" stroke-width="6" stroke-dasharray="26 12"/>
+  ${logo(48, 50)}
+  <text x="130" y="94" font-size="34" font-weight="800" fill="#fff">VIP<tspan fill="${OR}">BETCOTE</tspan></text>
+  <rect x="${W - 48 - 300}" y="52" width="300" height="60" rx="30" fill="none" stroke="${OR}" stroke-width="3"/>
+  <text x="${W - 48 - 150}" y="92" text-anchor="middle" font-size="25" font-weight="800" fill="${OR}" letter-spacing="2">GAGNÉE${fr}</text>
+  ${cadenas(W / 2, 236)}
+  <text x="${W / 2}" y="360" text-anchor="middle" font-size="28" font-weight="800" fill="${VIOLET}" letter-spacing="6">FICHE RÉSERVÉE AU PLAN</text>
+  <text x="${W / 2}" y="432" text-anchor="middle" font-size="66" font-weight="800" fill="url(#gOrV)">${plan}</text>
+  <text x="${W / 2}" y="486" text-anchor="middle" font-size="30" font-weight="700" fill="#FFFFFF" letter-spacing="3">${type}${cote ? ' · COTE ' + cote : ''}${info.date ? ' · ' + esc(info.date) : ''}</text>
+  <text x="${W / 2}" y="538" text-anchor="middle" font-size="23" font-weight="500" fill="#D6CCF7">Cette fiche n'était pas dans votre plan</text>
+  ${lignes}
+  <line x1="44" y1="${yBas + 24}" x2="${W - 44}" y2="${yBas + 24}" stroke="rgba(232,206,138,.35)" stroke-width="2"/>
+  <text x="44" y="${yBas + 80}" font-size="20" font-weight="700" letter-spacing="4" fill="${VIOLET}">COTE GAGNÉE</text>
+  <text x="44" y="${yBas + 168}" font-size="100" font-weight="800" fill="url(#gOrV)">${cote || '—'}</text>
+  ${(() => { /* 01/12 : bouton = tous les plans qui recoivent la fiche (info.bouton), sinon le plan requis.
+       Liste longue -> 2 lignes (« VIP 21 JOU, VIP 30 JOU » / « OU LIFETIME »), meme taille lisible. */
+    const b = String(info.bouton || info.plan || '').toUpperCase();
+    const i = b.lastIndexOf(' OU ');
+    const lignes = b.length > 22 && i > 0 ? [b.slice(0, i), b.slice(i + 1)] : [b];
+    const fs = lignes.some(l => l.length > 24) ? 20 : 24, h = lignes.length > 1 ? 136 : 110;
+    return `<rect x="${W - 464}" y="${yBas + 70}" width="420" height="${h}" rx="26" fill="${OR}"/>
+  <text x="${W - 254}" y="${yBas + 112}" text-anchor="middle" font-size="20" font-weight="800" fill="#1A1033" letter-spacing="2">PASSEZ AU PLAN</text>
+  ${lignes.map((l, k) => `<text x="${W - 254}" y="${yBas + 148 + k * 32}" text-anchor="middle" font-size="${fs}" font-weight="800" fill="#1A1033">${esc(coupe(l, 34))}</text>`).join('')}`;
+  })()}
+  <text x="${W / 2}" y="${yBas + 250}" text-anchor="middle" font-size="30" font-weight="800" fill="#FFFFFF">vipbetcote.com/plans</text>
+  <text x="${W / 2}" y="${H - 44}" text-anchor="middle" font-size="19" font-weight="500" fill="${VIOLET}">Jeu responsable, 18+. Jouez avec contrôle.</text>
+</svg>`;
+}
+
 /* legs : [{match_label, league, league_country, pick (deja lisible), odd, heure, result}] */
 /* 07/11 : carte « RAPPORT DU JOUR » (meme univers vert/or que la fiche gagnee) : pourcentage en
    grand, X/Y pronostics reussis, quelques matchs gagnes. info : {type, date, gagnes, total, taux, reste}. */
@@ -314,6 +386,7 @@ function svgFiche(info, legs, mode) {
   if (mode === 'scores') return svgScores(info, legs);
   if (mode === 'rapport') return svgRapport(info, legs);
   if (mode === 'gagnante') return svgGagnante(info, legs);
+  if (mode === 'vitrine') return svgVitrine(info, legs);   // 01/12
   const gagnante = false;
   const n = legs.length;
   const H_HAUT = gagnante ? 360 : 300, H_LIGNE = 132, H_BAS = 300;

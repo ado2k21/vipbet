@@ -425,6 +425,150 @@ async function passageResultats(cfg, fetchEnvoi, dormir) {
   return { resultats, erreurs };
 }
 
+/* ============================================================================
+   01/12 (James) : VITRINE — une fiche GAGNEE d'un plan superieur (ex. score exact du plan VIP 30 JOU)
+   est aussi postee dans les groupes des plans plus bas, avec une CARTE DIFFERENTE (« FICHE RÉSERVÉE AU
+   PLAN … », mode 'vitrine') : jamais confondue avec une fiche du groupe, elle donne envie de monter de plan.
+   Regles :
+    - seulement APRES le resultat (fiche gagnee), jamais une fiche en cours ni une fiche perdue ;
+    - seulement une fiche reellement postee dans au moins un groupe (preuve qu'elle a ete donnee) ;
+    - jamais dans un groupe qui a deja recu la fiche elle-meme (telegram_envois) ;
+    - fiches jouees a partir de VITRINE_DES et reglees depuis moins de 48 h (aucun historique) ;
+    - une vitrine par (fiche, groupe) : reservation dans telegram_vitrine AVANT l'envoi ;
+    - table telegram_vitrine absente (migration pas encore appliquee) : rien n'est envoye, aucune erreur ;
+    - variable Netlify TELEGRAM_VITRINE=off : arret immediat, sans deploiement de code.
+   telegram_envois, tickets et ticket_legs ne sont jamais modifies ici. Aucune mention de « bot ».
+   ============================================================================ */
+const VITRINE_DES = '2026-12-01';   // James (01/12) : commence avec les fiches du jour (score exact du 1/12)
+const MAX_VITRINES_PAR_PASSAGE = 6;
+const NOMS_PLANS_DEFAUT = { 1: 'VIP 7 JOU', 2: 'VIP 21 JOU', 3: 'VIP 30 JOU', 4: 'LIFETIME VIP A VIE' };
+const LIEN_PLANS = 'https://vipbetcote.com/plans';
+
+// Plus petit rang de plan qui recoit la fiche (meme exception basket >= 16 que le dashboard).
+function rangRequis(tk) {
+  const min = Number(tk.min_plan_rank);
+  if (!Number.isFinite(min)) return null;
+  if (min < 2 && tk.sport === 'basket' && Number(tk.total_odd) >= 16 &&
+      String(tk.play_date || '') >= BASKET15_MASQUE_DES) return 2;
+  return min;
+}
+// Groupes configures qui ne recoivent PAS cette fiche (donc candidats a la vitrine).
+function groupesVitrine(tk, groupes) {
+  const r = rangRequis(tk);
+  if (!(r >= 2)) return [];
+  return Object.keys(groupes || {}).map(Number).filter(g => !ficheVisiblePourGroupe(tk, g, groupes));
+}
+function fractionScore(legs) {
+  const joues = (legs || []).filter(l => l.result !== 'void');
+  return estFicheScoreExact(legs) ? `${joues.filter(l => l.result === 'won').length}/${joues.length}` : '';
+}
+// 01/12 (James) : on propose TOUS les plans qui recoivent la fiche (du plan requis jusqu'a LIFETIME),
+// ex. fiche du plan 2 -> « VIP 21 JOU, VIP 30 JOU ou LIFETIME VIP A VIE » ; score exact (plan 3) ->
+// « VIP 30 JOU ou LIFETIME VIP A VIE ». `offre` absent -> le seul plan requis.
+function listeOu(l) { return l.length < 2 ? (l[0] || '') : l.slice(0, -1).join(', ') + ' ou ' + l[l.length - 1]; }
+function listeEt(l) { return l.length < 2 ? (l[0] || '') : l.slice(0, -1).join(', ') + ' et ' + l[l.length - 1]; }
+function plansOfferts(rang, noms) {
+  const l = [];
+  for (let r = Number(rang); r <= 4; r++) if (noms && noms[r]) l.push(String(noms[r]));
+  return l;
+}
+function legendeVitrine(tk, legs, plan, offre) {
+  const cote = coteGagneeTexte(tk, legs);
+  const fr = fractionScore(legs);
+  const o = (offre && offre.length ? offre : [plan]).map(echapper);
+  return [`🔒🏆 <b>FICHE ${typeFiche(tk, legs)} DU PLAN ${echapper(plan)} — GAGNÉE${fr ? ' ' + fr : ''}${cote ? ' — COTE ' + cote : ''}</b>`,
+    `Cette fiche n'était pas dans votre plan : elle était réservée ${o.length > 1 ? 'aux plans' : 'au plan'} <b>${listeEt(o)}</b>.`,
+    `👉 Passez au plan ${listeOu(o)} pour recevoir ces fiches : ${LIEN_PLANS}`,
+    '', '<i>Jeu responsable, 18+. Jouez avec contrôle.</i>'].join('\n');
+}
+async function imageVitrine(tk, legs, plan, offre) {
+  const { rendrePng } = require('./lib/image-fiche');
+  const court = n => String(n).replace(/^LIFETIME\b.*$/i, 'LIFETIME');
+  const o = (offre && offre.length ? offre : [plan]);
+  const png = await rendrePng({ type: typeFiche(tk, legs), cote: coteGagneeTexte(tk, legs), fraction: fractionScore(legs),
+    date: dateCourte(tk.play_date), plan, bouton: listeOu(o.map(court)) },
+    legs.map(l => ({ match_label: l.match_label, league: l.league, league_country: l.league_country, pick: choixLeg(l), odd: l.odd, result: l.result })),
+    'vitrine');
+  return { png, legende: legendeVitrine(tk, legs, plan, offre) };
+}
+
+async function passageVitrine(cfg, fetchEnvoi, dormir, env) {
+  const e = env || process.env;
+  if (String(e.TELEGRAM_VITRINE || '').trim().toLowerCase() === 'off') return { vitrines: 0, statut: 'desactive' };
+  const rangs = Object.keys(cfg.groupes).map(Number);
+  if (!cfg.token || rangs.length < 2 || !cfg.url || !cfg.cle) return { vitrines: 0 };
+  const depuis = new Date(Date.now() - 48 * 3600 * 1000).toISOString();
+  const r = await fetchDelai(`${cfg.url}/rest/v1/tickets?select=id,sport,status,min_plan_rank,total_odd,legs_count,score_legs_count,play_date` +
+    `&published=eq.true&status=eq.won&settled_at=gte.${depuis}&play_date=gte.${VITRINE_DES}&order=settled_at.asc&limit=60`, { headers: entetes(cfg.cle) });
+  if (!r.ok) throw new Error(`lecture fiches gagnees HTTP ${r.status}`);
+  const fiches = (await r.json()).filter(tk => groupesVitrine(tk, cfg.groupes).length);
+  if (!fiches.length) return { vitrines: 0 };
+
+  // Noms des plans (table plans) ; noms connus en secours.
+  const noms = Object.assign({}, NOMS_PLANS_DEFAUT);
+  try {
+    const rp = await fetchDelai(`${cfg.url}/rest/v1/plans?select=rank,name`, { headers: entetes(cfg.cle) });
+    if (rp.ok) (await rp.json()).forEach(p => { if (p && p.name && Number(p.rank) >= 1) noms[Number(p.rank)] = String(p.name); });
+  } catch (_) { /* noms par defaut */ }
+
+  let vitrines = 0;
+  const erreurs = [];
+  for (const tk of fiches) {
+    if (vitrines >= MAX_VITRINES_PAR_PASSAGE) break;
+    const rv = await fetchDelai(`${cfg.url}/rest/v1/telegram_vitrine?select=groupe&ticket_id=eq.${tk.id}`, { headers: entetes(cfg.cle) });
+    if (rv.status === 404) return { vitrines, statut: 'table_absente' };   // migration pas encore appliquee
+    if (!rv.ok) throw new Error(`lecture vitrine HTTP ${rv.status}`);
+    const dejaVitrine = new Set((await rv.json()).map(x => x.groupe));
+    const re = await fetchDelai(`${cfg.url}/rest/v1/telegram_envois?select=groupe,statut&ticket_id=eq.${tk.id}`, { headers: entetes(cfg.cle) });
+    if (!re.ok) throw new Error(`lecture envois HTTP ${re.status}`);
+    const envois = await re.json();
+    if (!envois.some(x => x.statut === 'envoye')) continue;        // jamais postee : pas de vitrine
+    const dejaFiche = new Set(envois.map(x => x.groupe));
+    const aFaire = groupesVitrine(tk, cfg.groupes).filter(g => !dejaVitrine.has(g) && !dejaFiche.has(g));
+    if (!aFaire.length) continue;
+
+    const rl = await fetchDelai(`${cfg.url}/rest/v1/ticket_legs?select=market,pick,odd,match_label,league,league_country,result,position&ticket_id=eq.${tk.id}&order=position.asc`, { headers: entetes(cfg.cle) });
+    if (!rl.ok) throw new Error(`lecture legs HTTP ${rl.status}`);
+    const legs = await rl.json();
+    if (!legs.length || legs.length !== Number(tk.legs_count) || legs.some(l => !l.result || l.result === 'pending')) continue;
+    const plan = noms[rangRequis(tk)] || ('PLAN ' + rangRequis(tk));
+    const offre = plansOfferts(rangRequis(tk), noms);
+    const texte = legendeVitrine(tk, legs, plan, offre);
+    let image = null;
+    try { image = await imageVitrine(tk, legs, plan, offre); }
+    catch (err) { await journaliser(cfg, 'telegram_relais_vitrine_image', err.message); }
+
+    for (const g of aFaire) {
+      if (vitrines >= MAX_VITRINES_PAR_PASSAGE) break;
+      const res = await fetchDelai(`${cfg.url}/rest/v1/telegram_vitrine?on_conflict=ticket_id,groupe`, {
+        method: 'POST', headers: entetes(cfg.cle, { Prefer: 'resolution=ignore-duplicates,return=representation' }),
+        body: JSON.stringify({ ticket_id: tk.id, groupe: g, statut: 'envoi' })
+      });
+      if (!res.ok) throw new Error(`réservation vitrine HTTP ${res.status}`);
+      if (!(await res.json()).length) continue; // pris par un autre passage
+      let out;
+      try { out = await fetchEnvoi(cfg.token, cfg.groupes[g], texte, null, image); }
+      catch (err) { out = { ok: false, description: 'réseau: ' + err.message }; }
+      if (out.ok) {
+        await fetchDelai(`${cfg.url}/rest/v1/telegram_vitrine?ticket_id=eq.${tk.id}&groupe=eq.${g}`, {
+          method: 'PATCH', headers: entetes(cfg.cle, { Prefer: 'return=minimal' }),
+          body: JSON.stringify({ statut: 'envoye', message_id: out.messageId || null, sent_at: new Date().toISOString() })
+        }).catch(() => {});
+        vitrines++;
+        await dormir(PAUSE_ENTRE_ENVOIS_MS);
+      } else {
+        await fetchDelai(`${cfg.url}/rest/v1/telegram_vitrine?ticket_id=eq.${tk.id}&groupe=eq.${g}&statut=eq.envoi`, {
+          method: 'DELETE', headers: entetes(cfg.cle, { Prefer: 'return=minimal' })
+        }).catch(() => {});
+        erreurs.push(`P${g} vitrine ${tk.id}: HTTP ${out.status || '?'} ${out.description || ''}`);
+        if (out.retryAfter) break;
+      }
+    }
+  }
+  if (erreurs.length) await journaliser(cfg, 'telegram_relais_vitrine', erreurs.slice(0, 5).join(' | '));
+  return { vitrines, erreurs };
+}
+
 async function handler() {
   try {
     const dormir = ms => new Promise(r => setTimeout(r, ms));
@@ -432,6 +576,11 @@ async function handler() {
     // Resultats : un incident ici ne doit jamais empecher l'envoi des nouvelles fiches (deja fait).
     try { out.resultats = await passageResultats(lireConfig(), envoyerTelegram, dormir); }
     catch (e) { try { await journaliser(lireConfig(), 'telegram_relais_resultat', e.message); } catch (_) { /* ignore */ } }
+    // 01/12 : vitrine (fiches gagnees des plans superieurs) — un incident ici n'empeche jamais le reste.
+    // Jamais dans le meme passage que des resultats (duree limitee de la fonction) : 5 min plus tard.
+    if (!(out.resultats && out.resultats.resultats > 0) && !(out.envoyes > 0))
+    try { out.vitrine = await passageVitrine(lireConfig(), envoyerTelegram, dormir); }
+    catch (e) { try { await journaliser(lireConfig(), 'telegram_relais_vitrine', e.message); } catch (_) { /* ignore */ } }
     console.log('[TELEGRAM-RELAIS]', JSON.stringify(out));
     return { statusCode: 200, body: JSON.stringify(out) };
   } catch (e) {
@@ -443,4 +592,4 @@ async function handler() {
 
 module.exports.handler = handler;
 module.exports.config = config;
-module.exports.__test = { plafondGroupe, lireConfig, ficheVisiblePourGroupe, formaterMessage, formaterResultat, typeFiche, libelleMarche, libellePick, choixLeg, heureLeg, coteTexte, coteGagneeTexte, estFicheScoreExact, envoyerTelegram, imageFiche, imageGagnanteGroupe, dateCourte, passage, passageResultats, dateHaiti };
+module.exports.__test = { plafondGroupe, lireConfig, ficheVisiblePourGroupe, formaterMessage, formaterResultat, typeFiche, libelleMarche, libellePick, choixLeg, heureLeg, coteTexte, coteGagneeTexte, estFicheScoreExact, envoyerTelegram, imageFiche, imageGagnanteGroupe, dateCourte, passage, passageResultats, dateHaiti, rangRequis, groupesVitrine, legendeVitrine, imageVitrine, passageVitrine, plansOfferts };
