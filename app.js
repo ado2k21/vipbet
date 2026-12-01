@@ -14598,6 +14598,13 @@ window.VB_statsPronosHtml=function(st,titre,note,lib){
       const files={F:[],R:[],A:[]};auto.forEach(x=>files[typeDe(x)].push(x));
       const jour=x=>String((x&&x.dataset.date)||'').slice(0,10),RANG={F:0,R:1,A:2};
       const ordre=[];let prec=null;
+      // 01/12 (James : « les fiches gagnees aujourd'hui doivent toutes etre en premier ») : TOUTES les
+      // cartes du jour le plus recent d'abord (fiches, puis rapport, puis avis de ce jour), sans
+      // carte plus ancienne intercalee. Ensuite, regle du 20/11 inchangee (types alternes).
+      const dernierJour=auto.map(jour).sort().pop()||'';
+      if(dernierJour)['F','R','A'].forEach(k=>{
+        while(files[k].length&&jour(files[k][0])===dernierJour){ordre.push(files[k].shift());prec=k;}
+      });
       while(ordre.length<auto.length){
         let types=['F','R','A'].filter(k=>files[k].length&&k!==prec);
         if(!types.length)types=['F','R','A'].filter(k=>files[k].length);
