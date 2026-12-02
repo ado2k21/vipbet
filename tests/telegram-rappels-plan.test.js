@@ -6,7 +6,7 @@ const M = require('../netlify/functions/telegram-rappels-plan.js').__test;
 
 const H = 3600 * 1000;
 const U1 = 'aaaaaaaa-0000-4000-8000-000000000001', U2 = 'aaaaaaaa-0000-4000-8000-000000000002', U3 = 'aaaaaaaa-0000-4000-8000-000000000003';
-const P7 = -1001868928879, P30 = -1001809929747;
+const P7 = -1000000000071, P30 = -1000000000303;   // identifiants FICTIFS (jamais les vrais groupes : Netlify bloque le déploiement)
 const env = { TELEGRAM_VIP_BOT_TOKEN: 't', TELEGRAM_VIP_CHAT_P1: String(P7), TELEGRAM_VIP_CHAT_P3: String(P30), SUPABASE_URL: 'https://sb', SUPABASE_SERVICE_ROLE_KEY: 'k' };
 const json = (status, data) => ({ ok: status >= 200 && status < 300, status, json: async () => data });
 
