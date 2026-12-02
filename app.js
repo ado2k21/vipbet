@@ -446,7 +446,7 @@ adm_rev_h:"Revenus", adm_rev_p:"Mêmes chiffres que l'accueil, toujours synchron
 adm_rev_total:"Revenu total confirmé", adm_rev_total_note:"Tout historique, paiements validés uniquement.",
 adm_rev_mois:"Revenu ce mois-ci", adm_rev_paiements:"Paiements confirmés ce mois-ci",
 adm_rev_attente:"En attente de validation", adm_rev_attente_note:"{n} paiement(s) — jamais compté comme revenu tant que non validé.",
-adm_geo_h:"Où paient les clients", adm_geo_haiti:"Haïti", adm_geo_monde:"Monde", adm_per_7:"7 jours", adm_per_30:"30 jours", adm_per_90:"90 jours", adm_per_all:"Tout", adm_geo_last:"Dernier paiement", adm_geo_big:"Voir la carte en grand", adm_geo_p:"Chaque paiement réussi, à l'endroit où se trouvait le client au moment de payer (approximatif).", adm_geo_top:"Lieux qui paient le plus", adm_geo_recent:"Derniers paiements réussis", adm_geo_empty:"Pas encore de lieu enregistré. Le premier paiement réussi avec un lieu apparaîtra ici.", adm_geo_n:"{n} paiement(s)", adm_ren_h:"Renouvellement", adm_ren_p:"Clients qui repaient à la fin de leur plan, qui montent de plan, et ceux qui ne reviennent pas.", adm_ren_rate:"Taux de renouvellement", adm_ren_rate_note:"{r} sur {t} abonnements terminés ont été repayés (même plan ou plus).", adm_ren_line:"<b>{s}</b> même plan · <b>{u}</b> montent · <b>{l}</b> non renouvelés", adm_ren_none:"Aucun plan terminé sur la période.", adm_ren_same:"Renouvelé, même plan", adm_ren_up:"Plan supérieur", adm_ren_down:"Plan inférieur", adm_ren_lost:"Non renouvelé", adm_ren_lost_note:"Abonnement terminé, pas de nouveau paiement.", adm_ren_sum:"Résumé", adm_ren_byplan:"Par plan", adm_ren_paths:"Parcours des plans", adm_ren_soon:"Se termine dans 7 jours", adm_ren_lostlist:"Non renouvelés (derniers)", adm_ren_plan_line:"{f} terminés · {r} repayés · {u} montent", adm_ren_lifetime:"Ne se termine jamais", adm_ren_days:"{n} j", adm_ren_first:"Premier plan", adm_ren_already:"Déjà renouvelé {n} fois", adm_ren_ended:"Terminé le {d}", adm_ren_nosoon:"Aucun plan ne se termine dans les 7 jours.", adm_ren_empty:"Rien pour l'instant.",
+adm_geo_h:"Où paient les clients", adm_geo_haiti:"Haïti", adm_geo_monde:"Monde", adm_per_7:"7 jours", adm_per_30:"30 jours", adm_per_90:"90 jours", adm_per_all:"Tout", adm_per_jour:"Aujourd'hui", adm_rev_per_lbl:"Revenu confirmé · {p}", ov_stripe_per_lbl:"Encaissé Stripe · {p}", adm_rev_per_note:"{n} paiement(s) validé(s) sur la période.", adm_geo_last:"Dernier paiement", adm_geo_big:"Voir la carte en grand", adm_geo_p:"Chaque paiement réussi, à l'endroit où se trouvait le client au moment de payer (approximatif).", adm_geo_top:"Lieux qui paient le plus", adm_geo_recent:"Derniers paiements réussis", adm_geo_empty:"Pas encore de lieu enregistré. Le premier paiement réussi avec un lieu apparaîtra ici.", adm_geo_n:"{n} paiement(s)", adm_ren_h:"Renouvellement", adm_ren_p:"Clients qui repaient à la fin de leur plan, qui montent de plan, et ceux qui ne reviennent pas.", adm_ren_rate:"Taux de renouvellement", adm_ren_rate_note:"{r} sur {t} abonnements terminés ont été repayés (même plan ou plus).", adm_ren_line:"<b>{s}</b> même plan · <b>{u}</b> montent · <b>{l}</b> non renouvelés", adm_ren_none:"Aucun plan terminé sur la période.", adm_ren_same:"Renouvelé, même plan", adm_ren_up:"Plan supérieur", adm_ren_down:"Plan inférieur", adm_ren_lost:"Non renouvelé", adm_ren_lost_note:"Abonnement terminé, pas de nouveau paiement.", adm_ren_sum:"Résumé", adm_ren_byplan:"Par plan", adm_ren_paths:"Parcours des plans", adm_ren_soon:"Se termine dans 7 jours", adm_ren_lostlist:"Non renouvelés (derniers)", adm_ren_plan_line:"{f} terminés · {r} repayés · {u} montent", adm_ren_lifetime:"Ne se termine jamais", adm_ren_days:"{n} j", adm_ren_first:"Premier plan", adm_ren_already:"Déjà renouvelé {n} fois", adm_ren_ended:"Terminé le {d}", adm_ren_nosoon:"Aucun plan ne se termine dans les 7 jours.", adm_ren_empty:"Rien pour l'instant.",
 adm_rev_tx_h:"Historique des transactions", adm_rev_tx_more:"Charger les plus anciennes",
 adm_settings_h:"Paramètres", adm_settings_p:"Le mot de passe de votre compte admin.",
 adm_settings_pw_h:"Changer le mot de passe",
@@ -590,7 +590,7 @@ adm_user_reactivated_h:"Compte réactivé", adm_user_reactivated_p:"L'utilisateu
 adm_section_subs:"Abonnements", adm_section_pays:"Paiements", adm_none_yet:"Aucun pour l'instant.",
 adm_pay_h:"Paiements", adm_pay_p:"Validez ou refusez les paiements soumis, directement depuis la base de données.",
 adm_pay_f_pending:"En attente", adm_pay_f_confirmed:"Confirmés", adm_pay_f_rejected:"Refusés", adm_pay_f_refunded:"Remboursés",
-adm_pay_count:"{n} paiement(s)", adm_pay_empty:"Aucun paiement dans cette catégorie.",
+adm_pay_count:"{n} paiement(s)", adm_pay_empty:"Aucun paiement dans cette catégorie.", adm_pay_f_allplans:"Tous les plans", adm_pay_total:"Total : {m}",
 adm_pay_plan:"Plan", adm_pay_amount:"Montant", adm_pay_method:"Moyen de paiement", adm_pay_ref:"Référence",
 adm_pay_date:"Date", adm_pay_status:"Statut", adm_pay_confirmed_at:"Validé le",
 adm_pay_reason_h:"Raison du refus", adm_pay_action_h:"Décision",
@@ -1027,7 +1027,7 @@ adm_rev_h:"Revenue", adm_rev_p:"Same figures as the overview page, always in syn
 adm_rev_total:"Total confirmed revenue", adm_rev_total_note:"All time, confirmed payments only.",
 adm_rev_mois:"Revenue this month", adm_rev_paiements:"Confirmed payments this month",
 adm_rev_attente:"Awaiting validation", adm_rev_attente_note:"{n} payment(s) — never counted as revenue until validated.",
-adm_geo_h:"Where customers pay", adm_geo_haiti:"Haiti", adm_geo_monde:"World", adm_per_7:"7 days", adm_per_30:"30 days", adm_per_90:"90 days", adm_per_all:"All", adm_geo_last:"Latest payment", adm_geo_big:"Open the full map", adm_geo_p:"Every successful payment, at the customer's approximate location when paying.", adm_geo_top:"Top paying places", adm_geo_recent:"Latest successful payments", adm_geo_empty:"No location recorded yet. The first successful payment with a location will appear here.", adm_geo_n:"{n} payment(s)", adm_ren_h:"Renewals", adm_ren_p:"Customers who pay again when their plan ends, who upgrade, and those who don't come back.", adm_ren_rate:"Renewal rate", adm_ren_rate_note:"{r} of {t} ended subscriptions were paid again (same plan or higher).", adm_ren_line:"<b>{s}</b> same plan · <b>{u}</b> upgraded · <b>{l}</b> not renewed", adm_ren_none:"No plan ended in this period.", adm_ren_same:"Renewed, same plan", adm_ren_up:"Upgraded", adm_ren_down:"Downgraded", adm_ren_lost:"Not renewed", adm_ren_lost_note:"Subscription ended, no new payment.", adm_ren_sum:"Summary", adm_ren_byplan:"By plan", adm_ren_paths:"Plan paths", adm_ren_soon:"Ending within 7 days", adm_ren_lostlist:"Not renewed (latest)", adm_ren_plan_line:"{f} ended · {r} paid again · {u} upgraded", adm_ren_lifetime:"Never ends", adm_ren_days:"{n} d", adm_ren_first:"First plan", adm_ren_already:"Renewed {n} time(s) before", adm_ren_ended:"Ended {d}", adm_ren_nosoon:"No plan ends within 7 days.", adm_ren_empty:"Nothing yet.",
+adm_geo_h:"Where customers pay", adm_geo_haiti:"Haiti", adm_geo_monde:"World", adm_per_7:"7 days", adm_per_30:"30 days", adm_per_90:"90 days", adm_per_all:"All", adm_per_jour:"Today", adm_rev_per_lbl:"Confirmed revenue · {p}", ov_stripe_per_lbl:"Stripe collected · {p}", adm_rev_per_note:"{n} confirmed payment(s) in this period.", adm_geo_last:"Latest payment", adm_geo_big:"Open the full map", adm_geo_p:"Every successful payment, at the customer's approximate location when paying.", adm_geo_top:"Top paying places", adm_geo_recent:"Latest successful payments", adm_geo_empty:"No location recorded yet. The first successful payment with a location will appear here.", adm_geo_n:"{n} payment(s)", adm_ren_h:"Renewals", adm_ren_p:"Customers who pay again when their plan ends, who upgrade, and those who don't come back.", adm_ren_rate:"Renewal rate", adm_ren_rate_note:"{r} of {t} ended subscriptions were paid again (same plan or higher).", adm_ren_line:"<b>{s}</b> same plan · <b>{u}</b> upgraded · <b>{l}</b> not renewed", adm_ren_none:"No plan ended in this period.", adm_ren_same:"Renewed, same plan", adm_ren_up:"Upgraded", adm_ren_down:"Downgraded", adm_ren_lost:"Not renewed", adm_ren_lost_note:"Subscription ended, no new payment.", adm_ren_sum:"Summary", adm_ren_byplan:"By plan", adm_ren_paths:"Plan paths", adm_ren_soon:"Ending within 7 days", adm_ren_lostlist:"Not renewed (latest)", adm_ren_plan_line:"{f} ended · {r} paid again · {u} upgraded", adm_ren_lifetime:"Never ends", adm_ren_days:"{n} d", adm_ren_first:"First plan", adm_ren_already:"Renewed {n} time(s) before", adm_ren_ended:"Ended {d}", adm_ren_nosoon:"No plan ends within 7 days.", adm_ren_empty:"Nothing yet.",
 adm_rev_tx_h:"Transaction history", adm_rev_tx_more:"Load older ones",
 adm_settings_h:"Settings", adm_settings_p:"Your admin account password.",
 adm_settings_pw_h:"Change password",
@@ -1171,7 +1171,7 @@ adm_user_reactivated_h:"Account reactivated", adm_user_reactivated_p:"The user c
 adm_section_subs:"Subscriptions", adm_section_pays:"Payments", adm_none_yet:"None yet.",
 adm_pay_h:"Payments", adm_pay_p:"Approve or reject submitted payments, directly from the database.",
 adm_pay_f_pending:"Pending", adm_pay_f_confirmed:"Confirmed", adm_pay_f_rejected:"Rejected", adm_pay_f_refunded:"Refunded",
-adm_pay_count:"{n} payment(s)", adm_pay_empty:"No payments in this category.",
+adm_pay_count:"{n} payment(s)", adm_pay_empty:"No payments in this category.", adm_pay_f_allplans:"All plans", adm_pay_total:"Total: {m}",
 adm_pay_plan:"Plan", adm_pay_amount:"Amount", adm_pay_method:"Payment method", adm_pay_ref:"Reference",
 adm_pay_date:"Date", adm_pay_status:"Status", adm_pay_confirmed_at:"Confirmed on",
 adm_pay_reason_h:"Reason for rejection", adm_pay_action_h:"Decision",
@@ -1608,7 +1608,7 @@ adm_rev_h:"Revni", adm_rev_p:"Menm chif ak akèy la, toujou senkwonize — sèlm
 adm_rev_total:"Total revni konfime", adm_rev_total_note:"Tout istorik, sèlman peman ki valide.",
 adm_rev_mois:"Revni mwa sa a", adm_rev_paiements:"Peman konfime mwa sa a",
 adm_rev_attente:"Ap tann validasyon", adm_rev_attente_note:"{n} peman — pa janm konte kòm revni jiskaske li valide.",
-adm_geo_h:"Kote kliyan yo peye", adm_geo_haiti:"Ayiti", adm_geo_monde:"Mond", adm_per_7:"7 jou", adm_per_30:"30 jou", adm_per_90:"90 jou", adm_per_all:"Tout", adm_geo_last:"Dènye peman", adm_geo_big:"Wè kat la an gran", adm_geo_p:"Chak peman reyisi, sou kote kliyan an te ye lè l te peye (apeprè).", adm_geo_top:"Kote ki peye plis", adm_geo_recent:"Dènye peman reyisi", adm_geo_empty:"Pa gen kote ankò. Premye peman reyisi ki gen kote a ap parèt isit la.", adm_geo_n:"{n} peman", adm_ren_h:"Renouvèlman", adm_ren_p:"Kliyan ki repeye lè plan yo fini, ki monte plan, ak sa ki pa tounen.", adm_ren_rate:"To renouvèlman", adm_ren_rate_note:"{r} sou {t} abònman ki fini yo te repeye (menm plan oswa plis).", adm_ren_line:"<b>{s}</b> menm plan · <b>{u}</b> monte · <b>{l}</b> pa renouvle", adm_ren_none:"Pa gen plan ki fini nan peryòd sa a.", adm_ren_same:"Renouvle menm plan", adm_ren_up:"Monte plan", adm_ren_down:"Desann plan", adm_ren_lost:"Pa renouvle", adm_ren_lost_note:"Abònman fini, pa gen nouvo peman.", adm_ren_sum:"Rezime", adm_ren_byplan:"Pa plan", adm_ren_paths:"Chemen plan yo", adm_ren_soon:"Ap fini nan 7 jou", adm_ren_lostlist:"Pa renouvle (dènye yo)", adm_ren_plan_line:"{f} fini · {r} repeye · {u} monte", adm_ren_lifetime:"Pa janm fini", adm_ren_days:"{n} jou", adm_ren_first:"Premye plan", adm_ren_already:"Deja renouvle {n} fwa", adm_ren_ended:"Fini {d}", adm_ren_nosoon:"Okenn plan pa fini nan 7 jou.", adm_ren_empty:"Anyen pou kounye a.",
+adm_geo_h:"Kote kliyan yo peye", adm_geo_haiti:"Ayiti", adm_geo_monde:"Mond", adm_per_7:"7 jou", adm_per_30:"30 jou", adm_per_90:"90 jou", adm_per_all:"Tout", adm_per_jour:"Jodi a", adm_rev_per_lbl:"Revni konfime · {p}", ov_stripe_per_lbl:"Stripe resevwa · {p}", adm_rev_per_note:"{n} peman valide nan peryòd la.", adm_geo_last:"Dènye peman", adm_geo_big:"Wè kat la an gran", adm_geo_p:"Chak peman reyisi, sou kote kliyan an te ye lè l te peye (apeprè).", adm_geo_top:"Kote ki peye plis", adm_geo_recent:"Dènye peman reyisi", adm_geo_empty:"Pa gen kote ankò. Premye peman reyisi ki gen kote a ap parèt isit la.", adm_geo_n:"{n} peman", adm_ren_h:"Renouvèlman", adm_ren_p:"Kliyan ki repeye lè plan yo fini, ki monte plan, ak sa ki pa tounen.", adm_ren_rate:"To renouvèlman", adm_ren_rate_note:"{r} sou {t} abònman ki fini yo te repeye (menm plan oswa plis).", adm_ren_line:"<b>{s}</b> menm plan · <b>{u}</b> monte · <b>{l}</b> pa renouvle", adm_ren_none:"Pa gen plan ki fini nan peryòd sa a.", adm_ren_same:"Renouvle menm plan", adm_ren_up:"Monte plan", adm_ren_down:"Desann plan", adm_ren_lost:"Pa renouvle", adm_ren_lost_note:"Abònman fini, pa gen nouvo peman.", adm_ren_sum:"Rezime", adm_ren_byplan:"Pa plan", adm_ren_paths:"Chemen plan yo", adm_ren_soon:"Ap fini nan 7 jou", adm_ren_lostlist:"Pa renouvle (dènye yo)", adm_ren_plan_line:"{f} fini · {r} repeye · {u} monte", adm_ren_lifetime:"Pa janm fini", adm_ren_days:"{n} jou", adm_ren_first:"Premye plan", adm_ren_already:"Deja renouvle {n} fwa", adm_ren_ended:"Fini {d}", adm_ren_nosoon:"Okenn plan pa fini nan 7 jou.", adm_ren_empty:"Anyen pou kounye a.",
 adm_rev_tx_h:"Istorik tranzaksyon", adm_rev_tx_more:"Chaje pi ansyen yo",
 adm_settings_h:"Paramèt", adm_settings_p:"Modpas kont admin ou.",
 adm_settings_pw_h:"Chanje modpas",
@@ -1752,7 +1752,7 @@ adm_user_reactivated_h:"Kont reaktive", adm_user_reactivated_p:"Itilizatè a ka 
 adm_section_subs:"Abònman", adm_section_pays:"Peman", adm_none_yet:"Pa gen ankò.",
 adm_pay_h:"Peman", adm_pay_p:"Valide oswa refize peman ki soumèt yo, dirèkteman soti nan baz done a.",
 adm_pay_f_pending:"An atant", adm_pay_f_confirmed:"Konfime", adm_pay_f_rejected:"Refize", adm_pay_f_refunded:"Ranbouse",
-adm_pay_count:"{n} peman", adm_pay_empty:"Pa gen peman nan kategori sa a.",
+adm_pay_count:"{n} peman", adm_pay_empty:"Pa gen peman nan kategori sa a.", adm_pay_f_allplans:"Tout plan yo", adm_pay_total:"Total : {m}",
 adm_pay_plan:"Plan", adm_pay_amount:"Montan", adm_pay_method:"Mwayen peman", adm_pay_ref:"Referans",
 adm_pay_date:"Dat", adm_pay_status:"Estati", adm_pay_confirmed_at:"Valide nan",
 adm_pay_reason_h:"Rezon refi a", adm_pay_action_h:"Desizyon",
@@ -8673,6 +8673,45 @@ document.querySelectorAll('[data-goto]').forEach(btn=>{
     fbForm.querySelector('.fb-chk input').checked=false;fbForm.querySelector('.fb-err').hidden=true;
     fbForm.hidden=false;
   }
+  /* 02/12 (James) : bouton « Laissez votre avis » sous les fiches GAGNEES dans les groupes VIP Telegram.
+     Lien https://vipbetcote.com/login?avis=<fiche> : la fiche est gardee dans ce navigateur (2 h) ; des
+     que l'abonne est dans son espace (connexion, ou session deja ouverte) et que ses fiches sont
+     chargees, le formulaire d'avis s'ouvre avec CETTE fiche deja choisie. Preuve deja envoyee pour
+     cette fiche : simple message, pas de formulaire. Lien faux ou trop vieux : rien ne se passe.
+     L'adresse est nettoyee tout de suite (rien ne reste dans la barre d'adresse). */
+  (function(){
+    const CLE='vb_avis_lien',UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    try{
+      const u=new URL(window.location.href);
+      if(u.searchParams.has('avis')){
+        const id=String(u.searchParams.get('avis')||'').trim();
+        if(UUID.test(id))sessionStorage.setItem(CLE,JSON.stringify({id:id,at:Date.now()}));
+        u.searchParams.delete('avis');
+        history.replaceState(history.state,'',u.pathname+(u.searchParams.toString()?'?'+u.searchParams.toString():'')+u.hash);
+      }
+    }catch(e){}
+    let lien=null;
+    try{lien=JSON.parse(sessionStorage.getItem(CLE)||'null');}catch(e){lien=null;}
+    if(!lien||!UUID.test(String(lien.id||''))||!(Date.now()-Number(lien.at||0)<2*3600*1000)){try{sessionStorage.removeItem(CLE);}catch(e){}return;}
+    let essais=0,enCours=false;
+    const timer=setInterval(async()=>{
+      if(enCours)return;
+      if(++essais>1800){clearInterval(timer);return;}   // au plus 30 min sur cette page
+      const dash=document.getElementById('dash');
+      if(!dash||!dash.classList.contains('open')||!(DATA.tickets||[]).length)return;
+      enCours=true;clearInterval(timer);
+      try{sessionStorage.removeItem(CLE);}catch(e){}
+      try{
+        const sb=window.VB_getSupabase&&window.VB_getSupabase();
+        const uid=sb?await fbUser(sb):null;
+        if(uid){
+          const r=await sb.from('avis_abonnes').select('statut').eq('user_id',uid).eq('ticket_id',lien.id).limit(1);
+          if(r&&!r.error&&r.data&&r.data.length){if(window.VB_toast)window.VB_toast('fb_q',t('fb_err_double'));return;}
+        }
+      }catch(e){}
+      try{ouvrirFormPreuve(lien.id);}catch(e){}
+    },1000);
+  })();
   async function envoyerPreuveAvis(){
     const go=fbForm.querySelector('.go'),err=fbForm.querySelector('.fb-err');
     const erreur=k=>{err.textContent=t(k);err.hidden=false;};
@@ -10030,6 +10069,7 @@ window.VB_statsPronosHtml=function(st,titre,note,lib){
         revCard(IC_CALENDAR,'green',badgeVariation(Number(r.mois_usd||0),Number(r.prec_usd||0)),t('ov_stripe_mois'),usd(r.mois_usd))+
         revCard(IC_CHECK,'green','',t('ov_stripe_count'),String(r.total_count||0))+
         revCard(IC_CLOCK,'neutre','',t('ov_stripe_verif'),String(r.a_verifier||0),null,t('ov_stripe_verif_note')));
+      majTotalPeriode();
       const nomPlan=id=>{const pl=window.VB_planById?window.VB_planById(id):null;return pl?stripTags(window.VB_planLabel(pl)):String(id||'?');};
       const fmt=iso=>iso?new Date(iso).toLocaleDateString(currentLang==='en'?'en-US':'fr-FR',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):'—';
       const parPlan=(r.par_plan||[]);
@@ -10050,6 +10090,41 @@ window.VB_statsPronosHtml=function(st,titre,note,lib){
       cartes('<div class="rev-card"><span class="admdash-empty">'+t('adm_k_error')+'</span></div>');
     }
   }
+  /* 02/12 (James) : petit menu de période (Jodi a / 7 jou / 30 jou / Tout) devant la somme totale,
+     dans la Vue d'ensemble seulement. « Tout » = carte d'origine (RPC), inchangée. Sinon la 1re carte
+     (gourdes ou Stripe) montre la somme des paiements CONFIRMÉS sur la période, mêmes règles que les
+     RPC get_revenue_stats / get_stripe_stats (confirmed_at ; gourdes = provider ≠ stripe ; Stripe = dollars).
+     Lecture seule, rien n'est écrit en base. */
+  let revPer='0';
+  function debutPeriodeRev(per){
+    if(per==='jour'){
+      const pp={};new Intl.DateTimeFormat('en-US',{timeZone:'America/Port-au-Prince',hour12:false,hour:'2-digit',minute:'2-digit',second:'2-digit'})
+        .formatToParts(new Date()).forEach(x=>{pp[x.type]=x.value;});
+      return Date.now()-(((Number(pp.hour)%24)*3600+Number(pp.minute)*60+Number(pp.second))*1000);
+    }
+    return Date.now()-Number(per)*864e5;
+  }
+  async function majTotalPeriode(){
+    const per=revPer;
+    if(per==='0')return;
+    const pays=await chargerPaiements();
+    if(per!==revPer)return;
+    const debut=debutPeriodeRev(per);
+    const lblPer=t(per==='jour'?'adm_per_jour':'adm_per_'+per);
+    const ok=pays.filter(p=>p.status==='confirmed'&&p.confirmed_at&&new Date(p.confirmed_at).getTime()>=debut);
+    const htg=ok.filter(p=>p.provider!=='stripe'), str=ok.filter(p=>p.provider==='stripe');
+    const sHtg=htg.reduce((a,p)=>a+(Number(p.amount_htg)||0),0), sUsd=str.reduce((a,p)=>a+(Number(p.provider_amount)||0),0);
+    const poser=(id,html)=>{const box=document.getElementById(id);const c=box&&box.querySelector('.rev-card');if(c&&!c.querySelector('.admdash-empty'))c.outerHTML=html;};
+    poser('admRevCards',revCard(IC_TREND,null,'',t('adm_rev_per_lbl').replace('{p}',lblPer),money(sHtg)+' <small>HTG</small>','gold',t('adm_rev_per_note').replace('{n}',htg.length)));
+    poser('admStripeCards',revCard(IC_TREND,null,'',t('ov_stripe_per_lbl').replace('{p}',lblPer),usd(sUsd),'gold',t('adm_rev_per_note').replace('{n}',str.length)));
+  }
+  document.querySelectorAll('#admDash [data-revper]').forEach(b=>{
+    b.addEventListener('click',()=>{
+      revPer=b.dataset.revper;
+      document.querySelectorAll('#admDash [data-revper]').forEach(x=>x.classList.toggle('on',x.dataset.revper===revPer));
+      if(revPer==='0'){renderRevenue();renderStripeUsd();}else majTotalPeriode();
+    });
+  });
   async function renderRevenue(){
     const boxes=[document.getElementById('admRevCards'),document.getElementById('admRevCardsFull')].filter(Boolean);
     const sb=window.VB_getSupabase&&window.VB_getSupabase();
@@ -10073,6 +10148,7 @@ window.VB_statsPronosHtml=function(st,titre,note,lib){
         revCard(IC_CLOCK,'neutre','',t('adm_rev_attente'),money(enAttenteMontant)+' <small>HTG</small>',null,t('adm_rev_attente_note').replace('{n}',enAttenteCount))+
         '<div class="rev-card rev-ren" role="button" tabindex="0"><span class="admdash-empty" style="padding:6px 0">'+t('adm_k_loading')+'</span></div>';
       boxes.forEach(b=>{b.innerHTML=html;});
+      majTotalPeriode();
       renderCarteRenouvellement();
       const heureMaj=t('adm_updated_at').replace('{t}',new Date().toLocaleTimeString(currentLang==='en'?'en-US':'fr-FR',{hour:'2-digit',minute:'2-digit'}));
       const updEl=document.getElementById('admRevUpdated');
@@ -11409,6 +11485,7 @@ window.VB_statsPronosHtml=function(st,titre,note,lib){
      atteint autrement que par cette action admin (regle de securite
      ecrite dans les policies Supabase, pas seulement ici). */
   let payFilter='pending';
+  let payPlanFilter='all';   // 02/12 (James) : filtre par plan + somme des paiements affichés
   let paysCache=null;
   let selectedPayId=null;
   async function chargerPaiements(){
@@ -11439,8 +11516,20 @@ window.VB_statsPronosHtml=function(st,titre,note,lib){
     // Le filtre "Refuses" (concept interne) correspond au statut reel
     // 'failed' en base — la contrainte SQL n'accepte pas 'rejected'.
     const DB_STATUT_FILTRE={pending:'pending',confirmed:'confirmed',rejected:'failed'};
-    const filtres=payFilter==='all'?pays:pays.filter(p=>p.status===(DB_STATUT_FILTRE[payFilter]||payFilter));
-    document.getElementById('admPayCount').textContent=t('adm_pay_count').replace('{n}',filtres.length);
+    const parStatut=payFilter==='all'?pays:pays.filter(p=>p.status===(DB_STATUT_FILTRE[payFilter]||payFilter));
+    /* 02/12 (James : « voir la somme 21 jou, 7 jou… ») : boutons des plans (lus dans la table plans)
+       + total des paiements affichés. Lecture seule : rien n'est écrit en base. */
+    await remplirFiltrePlansPaiement();
+    const filtres=payPlanFilter==='all'?parStatut:parStatut.filter(p=>p.plan_id===payPlanFilter);
+    let totalHtg=0,totalUsd=0;
+    filtres.forEach(p=>{
+      if(p.method==='stripe'&&p.provider==='stripe'&&p.provider_amount!=null)totalUsd+=Number(p.provider_amount)||0;
+      else totalHtg+=Number(p.amount_htg)||0;
+    });
+    const sommes=[];
+    if(totalHtg||!totalUsd)sommes.push(totalHtg.toLocaleString('fr-FR').replace(/\u202f|\u00a0/g,' ')+' HTG');
+    if(totalUsd)sommes.push(usd(totalUsd));
+    document.getElementById('admPayCount').textContent=t('adm_pay_count').replace('{n}',filtres.length)+' · '+t('adm_pay_total').replace('{m}',sommes.join(' + '));
     if(!filtres.length){list.innerHTML='<div class="admdash-empty">'+t('adm_pay_empty')+'</div>';return;}
     const fmt=iso=>iso?new Date(iso).toLocaleDateString(currentLang==='en'?'en-US':'fr-FR',{day:'2-digit',month:'short',year:'numeric'}):'—';
     const badgeCls={pending:'pending',confirmed:'actif',failed:'expire',refunded:'aucun'};
@@ -11468,6 +11557,17 @@ window.VB_statsPronosHtml=function(st,titre,note,lib){
     }).join('');
     list.querySelectorAll('[data-pid]').forEach(b=>{
       b.addEventListener('click',()=>{selectedPayId=b.dataset.pid;setView('paydetail');renderPayDetail();});
+    });
+  }
+  async function remplirFiltrePlansPaiement(){
+    const box=document.getElementById('admPayPlanFilter');
+    if(!box)return;
+    const plans=await chargerPlansAdmin();
+    if(!plans.some(pl=>pl.id===payPlanFilter))payPlanFilter='all';
+    box.innerHTML=[{id:'all',name:t('adm_pay_f_allplans')}].concat(plans).map(pl=>
+      '<button class="dash-fbtn'+(pl.id===payPlanFilter?' on':'')+'" data-val="'+escH(pl.id)+'" type="button">'+escH(pl.name||pl.id)+'</button>').join('');
+    box.querySelectorAll('.dash-fbtn').forEach(b=>{
+      b.addEventListener('click',()=>{payPlanFilter=b.dataset.val;renderPayments();});
     });
   }
   document.querySelectorAll('#admPayFilter .dash-fbtn').forEach(b=>{
@@ -14530,7 +14630,10 @@ window.VB_statsPronosHtml=function(st,titre,note,lib){
       const estExactF=f=>{const t=parFiche[f.id]||[];return t.length&&t.every(l=>['mk_score_l','mk_score_exact'].indexOf(String(l.market||''))>-1);};
       const coteAffichee=f=>{const t=parFiche[f.id]||[];if(estExactF(f)){const g=t.filter(l=>l.result==='won');if(g.length)return g.reduce((p,l)=>p*(Number(l.odd)||1),1);}return Number(f.total_odd)||0;};
       const valides=fiches.filter(f=>(parFiche[f.id]||[]).length);
-      const recentes=valides.slice(0,15);
+      // 02/12 (James : « la plus grosse cote avant, dans les fiches gagnees d'un jour ») : parmi les 15
+      // plus recentes, chaque jour garde sa place (plus recent d'abord) ; DANS un meme jour, de la plus
+      // grosse cote affichee a la plus petite (ex. 01/12 : score exact 341.25, puis 7.70, puis 2.28).
+      const recentes=valides.slice(0,15).sort((a,b)=>String(b.play_date).localeCompare(String(a.play_date))||(coteAffichee(b)-coteAffichee(a)));
       const suite=valides.slice(15).sort((a,b)=>((estExactF(b)?1:0)-(estExactF(a)?1:0))||(coteAffichee(b)-coteAffichee(a)));
       const cartes=recentes.concat(suite).map(f=>{
         // 19/10 : chaque match garde son VRAI resultat (✓ gagne, ✗ perdu). Fiche score exact :

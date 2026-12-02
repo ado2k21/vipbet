@@ -2336,6 +2336,10 @@ body:has(:is(.authpage,.dash,.legalpage,.faqpage).open) :is(.lp-nav,.ticker,.lp-
 .dash-fbtn:hover{color:#F4F3ED}
 .dash-fbtn.on{background:var(--vert-sombre);color:#fff;font-weight:700}
 .dash-fbtn[hidden]{display:none}
+.adm-pay-plans{flex-wrap:wrap;border-radius:18px}
+.adm-pay-plans:empty{display:none}
+.ov-rev-per{margin:-4px 0 12px;gap:6px}
+.ov-rev-per .adm-src-chip{padding:5px 11px;font-size:12px}
 .dash-count{margin-left:auto;font-size:12.5px;color:var(--gris);font-family:var(--mono)}
 
 /* --- Fiche (ticket) --- */
@@ -6183,6 +6187,12 @@ html[lang=en] .authpage:not(:has(#authModeLogin.on)) .wiz-head:has(.wiz-node:nth
 
       <section class="ov-sec">
         <div class="ov-sec-h" data-i18n="adm_rev_h">Revni</div>
+        <div class="adm-src-chips ov-rev-per">
+          <button type="button" class="adm-src-chip" data-revper="jour" data-i18n="adm_per_jour">Jodi a</button>
+          <button type="button" class="adm-src-chip" data-revper="7" data-i18n="adm_per_7">7 jou</button>
+          <button type="button" class="adm-src-chip" data-revper="30" data-i18n="adm_per_30">30 jou</button>
+          <button type="button" class="adm-src-chip on" data-revper="0" data-i18n="adm_per_all">Tout</button>
+        </div>
         <div class="ov-rev" id="admRevCards">
           <div class="rev-card"><span class="admdash-empty" style="padding:6px 0" data-i18n="adm_k_loading">Chajman...</span></div>
         </div>
@@ -6210,6 +6220,12 @@ html[lang=en] .authpage:not(:has(#authModeLogin.on)) .wiz-head:has(.wiz-node:nth
 
       <section class="ov-sec" id="admStripeSec">
         <div class="ov-sec-h" data-i18n="ov_stripe_h">Stripe — paiements par carte (en dollars)</div>
+        <div class="adm-src-chips ov-rev-per">
+          <button type="button" class="adm-src-chip" data-revper="jour" data-i18n="adm_per_jour">Jodi a</button>
+          <button type="button" class="adm-src-chip" data-revper="7" data-i18n="adm_per_7">7 jou</button>
+          <button type="button" class="adm-src-chip" data-revper="30" data-i18n="adm_per_30">30 jou</button>
+          <button type="button" class="adm-src-chip on" data-revper="0" data-i18n="adm_per_all">Tout</button>
+        </div>
         <div class="ov-rev" id="admStripeCards">
           <div class="rev-card"><span class="admdash-empty" style="padding:6px 0" data-i18n="adm_k_loading">Chajman...</span></div>
         </div>
@@ -6396,6 +6412,7 @@ html[lang=en] .authpage:not(:has(#authModeLogin.on)) .wiz-head:has(.wiz-node:nth
           <button class="dash-fbtn" data-val="rejected" type="button" data-i18n="adm_pay_f_rejected">Refize</button>
           <button class="dash-fbtn" data-val="all" type="button" data-i18n="dash_f_all">Tout</button>
         </div>
+        <div class="dash-fgroup adm-pay-plans" id="admPayPlanFilter"></div>
         <span class="dash-count" id="admPayCount"></span>
       </div>
       <div id="admPayList" class="admdash-list"></div>
@@ -6966,6 +6983,6 @@ html[lang=en] .authpage:not(:has(#authModeLogin.on)) .wiz-head:has(.wiz-node:nth
     </div>
   </div>
 </div>
-<script src="app.js?v=20261201a"></script>
+<script src="app.js?v=20261202b"></script>
 </body>
 </html>

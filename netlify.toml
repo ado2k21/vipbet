@@ -119,8 +119,10 @@
 # 06/09 — heures 2 et 3 ajoutees pour le nouveau secours 22h Haiti (voir
 # paragraphe complet ci-dessus, meme raison exacte que le foot) ; l'heure
 # 1 (ancien secours 20h Haiti) n'est plus necessaire et est retiree.
+# 02/12 (James) : + 17-21 UTC = 13h-16h Haiti (ete UTC-4 / hiver UTC-5) : fiche basket REPORTEE
+# quand les cotes NBA manquent la veille (essais a :00 et :30) ; le handler ne fait rien sinon.
 [functions."bot-generate-tickets-basket-background"]
-  schedule = "*/15 23,0,2,3 * * *"
+  schedule = "*/15 17-21,23,0,2,3 * * *"
 
 # bot-settle-results (28/08, demande explicite de James : "le calcul des
 # resultats doit se faire a n'importe quelle heure") — passe de
@@ -161,6 +163,12 @@
   schedule = "*/10 * * * *"
   # Image des fiches (moteur WebAssembly + police Inter, integres au projet)
   included_files = ["netlify/functions/lib/resvg/**", "netlify/functions/lib/fonts/**"]
+
+# 02/12 (James) : rappels de fin de plan dans le groupe VIP de la personne (J-3 et jour de la fin),
+# en plus de l'e-mail J-3 (garde, James 02/12). Sans la table telegram_rappels : ne fait rien.
+# Arret sans deploiement : variable TELEGRAM_RAPPELS=off.
+[functions."telegram-rappels-plan"]
+  schedule = "*/30 * * * *"
 
 # ============================================================================
 # 20/09/2026 — SURVEILLANCE + ALERTES ADMIN (alerte-watchdog.js)

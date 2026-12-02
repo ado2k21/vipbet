@@ -74,7 +74,7 @@
 // cette valeur n'est que documentaire — seule la déclaration dans
 // netlify.toml est réellement prise en compte par Netlify.
 const config = {
-  schedule: '*/15 23,0,2,3 * * *'
+  schedule: '*/15 17-21,23,0,2,3 * * *'   // 02/12 : + 17-21 UTC = 13h-16h Haïti (été / hiver), fiche reportée
 };
 
 const bot = require('./bot-generate-tickets-background.js');
@@ -117,6 +117,7 @@ let compteur429Basket = 0; // refus de débit consécutifs de ce passage
 // est déclenchée volontairement, souvent justement parce que du nouveau est
 // apparu, et ne doit jamais être bloquée par un « vide » vieux d'une heure.
 let utiliserMarqueursVides = false;
+let lectureDirecteOddsApi = false; // 02/12 : passages 13h-16h (fiche reportée) : The Odds API toujours relue en direct
 const CACHE_PROVIDER_BASKET = 'api-sports-basketball';
 const CACHE_TTL_BASKET_MS = 6 * 60 * 60 * 1000;      // réponse non vide
 const CACHE_TTL_BASKET_VIDE_MS = 90 * 60 * 1000;      // réponse valide mais vide (aucun match)
@@ -359,7 +360,7 @@ async function recupererMatchsBasketJourOddsApi(dateCible) {
   }
   // 30/09 : « aucun match NBA ce jour-là » déjà constaté il y a moins d'1h →
   // on ne redépense pas de crédits The Odds API (500/mois seulement).
-  const marqueurVide = utiliserMarqueursVides
+  const marqueurVide = (utiliserMarqueursVides && !lectureDirecteOddsApi)
     ? await lireCacheBasket(`oddsapi-vide:${dateCible}`, CACHE_TTL_ODDS_API_VIDE_MS)
     : null;
   if (marqueurVide && marqueurVide.vide === true) {
@@ -378,7 +379,7 @@ async function recupererMatchsBasketJourOddsApi(dateCible) {
   // 20/11 : cotes NBA lues UNE fois par jour (cache 20 h) au passage automatique, au lieu de
   // ≈2 crédits à chaque passage. Une génération manuelle admin relit toujours en direct.
   const cleCotesJour = `oddsapi-odds:${dateCible}`;
-  let evenementsCache = utiliserMarqueursVides ? await gOdds.lireCache(cleCotesJour, CACHE_TTL_ODDS_API_COTES_MS) : null;
+  let evenementsCache = (utiliserMarqueursVides && !lectureDirecteOddsApi) ? await gOdds.lireCache(cleCotesJour, CACHE_TTL_ODDS_API_COTES_MS) : null;
   if (Array.isArray(evenementsCache)) {
     stats.oddsApi = 'cotes NBA du jour lues depuis le cache (aucun crédit)';
     return traiterEvenementsOddsApi(evenementsCache, dateCible);
@@ -604,6 +605,10 @@ function resetStatsBasket() {
   stats.cibleAtteinte = null;
   stats.sourceBasket = null;
   stats.sourceMixte = null;   // 30/11 : détail de la source « mixte »
+  stats.passage13h = false;   // 02/12 : essai 13h-16h (fiche reportée)
+  stats.dernierEssaiReport = false;
+  stats.reportNBA = null;     // 02/12 : décision 19h/22h (matchs NBA vus / cotés / reporté)
+  stats.reporte13h = null;    // 02/12 : date de la fiche reportée à 13h (lu par alert_check si accord)
   _sourceBasketActuelle = 'api-sports'; // repart toujours prioritaire sur API-Sports à chaque nouveau passage
   stats.erreurs = [];
   // 30/09 : drapeaux de module remis à zéro à chaque passage — sur un
@@ -612,6 +617,7 @@ function resetStatsBasket() {
   quotaInterneEpuiseBasket = false;
   compteur429Basket = 0;
   utiliserMarqueursVides = false; // seul le handler automatique le réactive (voir plus bas)
+  lectureDirecteOddsApi = false;
   verrouCleBasket = null;
   verrouDetenteurBasket = null;
   // Diagnostic (31/08 v4, demande explicite de James après un log réel
@@ -1341,6 +1347,33 @@ function cascadeFicheBasket(pool, cibleNominale, rnd, options) {
   return { fiche, cibleRetenue, paliers, methode };
 }
 
+// ============================================================================
+// 02/12 (James : « quand il y a des matchs NBA sans cote, on laisse la fiche pour 13h ; à
+// l'inverse la fiche est créée comme d'habitude »). Constat en base (22/11 -> 02/12) : à 19h la
+// veille, les cotes NBA du lendemain ne sont presque jamais publiées (8 à 11 matchs NBA vus, 0 ou 1
+// coté) -> fiche sans NBA 8 jours sur 10.
+//  - 19h (et 22h) : au moins 2 matchs NBA demain mais moins de 2 avec une cote -> AUCUNE fiche ce
+//    soir-là, la fiche est REPORTÉE au lendemain 13h (marqueur en cache + journal). Les cotes NBA
+//    sont lues en premier ; la décision est prise AVANT de lire les autres cotes (quota épargné).
+//  - Sinon : fiche créée à 19h exactement comme avant.
+//  - De 13h à 16h, jour des matchs, toutes les 30 min, SEULEMENT si la fiche a été reportée et
+//    n'existe pas encore : dès qu'au moins 2 matchs NBA ont une cote, la fiche UNIQUE du jour est
+//    créée par le MÊME chemin que 19h (mêmes règles, NBA en priorité, cote du jour), avec des matchs
+//    qui commencent au moins 60 min plus tard. Sinon on réessaie 30 min plus tard. Au dernier essai
+//    (16h), la fiche est faite avec ce qui existe (souvent rien hors NBA : 94 % des autres matchs
+//    commencent avant 14h) ; jamais un 2e report.
+//    Quota : The Odds API relue en direct à chaque essai (1 appel) ; API-Sports garde ses caches
+//    habituels (cote absente : 2 h) ; les statistiques d'équipes ne sont lues qu'une fois la fiche
+//    décidée. Plafond interne inchangé (75/jour).
+// ============================================================================
+const HEURE_REPORT_DEBUT = 13;
+const HEURE_REPORT_FIN = 16;     // dernier essai : 16h00
+const MARGE_AVANT_MATCH_REPORT_MIN = 60;
+const MIN_MATCHS_NBA_REPORT = 2;
+const CACHE_TTL_REPORT_MS = 30 * 60 * 60 * 1000;
+const cleReportNBA = date => `report-nba-13h:${date}`;
+const coteUtilisable = o => !!(o && Array.isArray(o.bookmakers) && o.bookmakers.length);
+
 async function handler(event) {
   resetStatsBasket();
   utiliserMarqueursVides = true; // passage AUTOMATIQUE : les marqueurs « rien trouvé » (1h/90 min/2h) sont autorisés
@@ -1373,7 +1406,23 @@ async function handler(event) {
   //  4. stats.urgence=true uniquement pour la traçabilité dans les logs.
   const dansLaFenetreNormale = maintenant.heureNum === 19;
   const dansLaFenetreUrgence = maintenant.heureNum === 22;
-  if (!modeTest && !(dansLaFenetreNormale || dansLaFenetreUrgence)) {
+  // 02/12 : essais 13h-16h (fiche reportée), à :00 et :30 ; test manuel : ?token=...&report=13h
+  // (ou report=16h pour simuler le dernier essai).
+  const qReport = event.queryStringParameters && event.queryStringParameters.report;
+  const dansFenetreReport = (maintenant.heureNum >= HEURE_REPORT_DEBUT && maintenant.heureNum < HEURE_REPORT_FIN)
+    || (maintenant.heureNum === HEURE_REPORT_FIN && maintenant.minuteNum < 15);
+  const passage13h = modeTest ? (qReport === '13h' || qReport === '16h') : dansFenetreReport;
+  const dernierEssaiReport = modeTest ? qReport === '16h' : maintenant.heureNum === HEURE_REPORT_FIN;
+  if (passage13h) {
+    if (!modeTest && maintenant.minuteNum % 30 >= 15) return { statusCode: 200, body: 'Fiche reportée : essais à :00 et :30 seulement.' };
+    let report = null;
+    try { report = await lireCacheBasket(cleReportNBA(maintenant.iso), CACHE_TTL_REPORT_MS); } catch (e) { report = null; }
+    if (!report) return { statusCode: 200, body: '13h-16h : aucune fiche basket reportée pour aujourd\'hui — rien à faire.' };
+    stats.passage13h = true;
+    stats.dernierEssaiReport = dernierEssaiReport;
+    lectureDirecteOddsApi = true; // cotes NBA publiées depuis la veille : jamais le cache de la veille
+  }
+  if (!modeTest && !passage13h && !(dansLaFenetreNormale || dansLaFenetreUrgence)) {
     return { statusCode: 200, body: 'Hors fenêtre 19h00–19h59 ou 22h00–22h59 Haïti — rien à faire. (ajoutez ?token=... pour tester manuellement)' };
   }
   if (dansLaFenetreUrgence) {
@@ -1397,7 +1446,7 @@ async function handler(event) {
   try { verifierConfigSupabase(); }
   catch (e) { stats.erreurs.push(e.message); await logFinal(); return { statusCode: 500, body: e.message }; }
 
-  const dateCible = dateCibleDemainHaiti();
+  const dateCible = passage13h ? maintenant.iso : dateCibleDemainHaiti();
   stats.dateCible = dateCible;
 
   // Idempotence (même principe que le foot) : évite une double génération
@@ -1411,6 +1460,14 @@ async function handler(event) {
     }
   } catch (e) {
     stats.erreurs.push('vérif idempotence: ' + e.message);
+  }
+
+  // 02/12 : fiche déjà reportée à 13h pour cette date -> les autres passages du soir ne refont rien
+  // (aucun appel API, aucun journal).
+  if (!passage13h && !modeTest) {
+    let dejaReporte = null;
+    try { dejaReporte = await lireCacheBasket(cleReportNBA(dateCible), CACHE_TTL_REPORT_MS); } catch (e) { dejaReporte = null; }
+    if (dejaReporte) return { statusCode: 200, body: `Fiche basket du ${dateCible} reportée à 13h (cotes NBA pas encore publiées) — rien à faire ce soir.` };
   }
 
   // Verrou anti-chevauchement (30/09) : APRÈS le contrôle « déjà généré »
@@ -1444,6 +1501,10 @@ async function handler(event) {
   // du LENDEMAIN dont l'heure exacte n'est pas encore confirmée par la
   // ligue — le match reste bien à venir et pariable, jamais commencé.
   const STATUTS_ACCEPTES = ['NS', 'TBD'];
+  // 02/12 : à 13h, seulement des matchs qui commencent au moins 60 min plus tard.
+  const minutesMinMatch = passage13h
+    ? Math.max(BASKET_MIN_HOUR * 60, maintenant.heureNum * 60 + maintenant.minuteNum + MARGE_AVANT_MATCH_REPORT_MIN)
+    : BASKET_MIN_HOUR * 60;
   const noms = {};
   let candidats = [];
   matchsJour.forEach(g => {
@@ -1454,7 +1515,7 @@ async function handler(event) {
     const h = heureHaitiDuMatch(g.date);
     if (!h || h.iso !== dateCible) return;
     const minutesJour = h.heureNum * 60 + h.minuteNum;
-    if (minutesJour < BASKET_MIN_HOUR * 60 || minutesJour > BASKET_MAX_MINUTES) return;
+    if (minutesJour < minutesMinMatch || minutesJour > BASKET_MAX_MINUTES) return;
     noms[g.id] = {
       gameId: g.id,
       label: g.teams ? `${(g.teams.home && g.teams.home.name) || '?'} — ${(g.teams.away && g.teams.away.name) || '?'}` : `Match ${g.id}`,
@@ -1483,6 +1544,40 @@ async function handler(event) {
   candidats = candidats.filter(estMatchNBA).concat(candidats.filter(id => !estMatchNBA(id)));
   stats.candidatsNBA = candidats.filter(estMatchNBA).length;
   if (candidats.length > PLAFOND_CANDIDATS) candidats = candidats.slice(0, PLAFOND_CANDIDATS);
+
+  // 02/12 : décision « reporter à 13h » (19h/22h seulement, jamais à 13h). Cotes NBA lues d'abord
+  // (même fonction, mêmes caches : relues gratuitement plus bas si la fiche est faite ce soir).
+  const idsNBA = candidats.filter(estMatchNBA);
+  if ((!passage13h && idsNBA.length >= MIN_MATCHS_NBA_REPORT) || (passage13h && !dernierEssaiReport)) {
+    let nbaCotes = 0;
+    for (let i = 0; i < idsNBA.length && nbaCotes < MIN_MATCHS_NBA_REPORT; i++) {
+      if (quotaInterneEpuiseBasket) break;
+      const sansAppel = _cacheOddsApiBasket.has(idsNBA[i]);
+      if (coteUtilisable(await recupererCoteParMatchBasket(idsNBA[i]))) nbaCotes++;
+      if (!sansAppel && nbaCotes < MIN_MATCHS_NBA_REPORT && i < idsNBA.length - 1) await attendre(6500);
+    }
+    stats.reportNBA = { matchsNBA: idsNBA.length, matchsNBACotes: nbaCotes, reporte: false };
+    if (passage13h) {
+      // Essai 13h-15h30 : fiche seulement si au moins 2 matchs NBA sont cotés, sinon on réessaie.
+      if (nbaCotes < MIN_MATCHS_NBA_REPORT) {
+        await logFinal();
+        return { statusCode: 200, body: `Fiche reportée : ${nbaCotes} match NBA coté sur ${idsNBA.length} — nouvel essai dans 30 min (dernier à 16h).` };
+      }
+    } else if (nbaCotes < MIN_MATCHS_NBA_REPORT && !quotaInterneEpuiseBasket) {
+      await ecrireCacheBasket(cleReportNBA(dateCible), { reporte: true, matchsNBA: idsNBA.length, matchsNBACotes: nbaCotes, at: new Date().toISOString() });
+      // Sécurité : sans marqueur relu, 13h ne saurait pas qu'il faut faire la fiche -> on ne reporte
+      // PAS (fiche faite ce soir comme d'habitude). Jamais une journée sans fiche à cause du report.
+      let relu = null;
+      try { relu = await lireCacheBasket(cleReportNBA(dateCible), CACHE_TTL_REPORT_MS); } catch (e) { relu = null; }
+      if (relu) {
+        stats.reportNBA.reporte = true;
+        stats.reporte13h = dateCible;
+        await logFinal();
+        return { statusCode: 200, body: `${idsNBA.length} matchs NBA le ${dateCible} mais ${nbaCotes} avec une cote — fiche basket reportée à 13h.` };
+      }
+      stats.erreurs.push('report 13h impossible (marqueur non enregistré) — fiche faite ce soir comme d\'habitude.');
+    }
+  }
 
   let poolBasket = [];
   // Vraies statistiques (session suivante) : récupérées UNE SEULE fois

@@ -193,6 +193,14 @@ async function imageGagnanteGroupe(tk, legs) {
   return { png, legende };
 }
 
+// 02/12 (James) : bouton sous la carte « FICHE GAGNÉE » des groupes VIP. Le lien reste caché derrière
+// le bouton (aucun code de fiche affiché). Variable Netlify TELEGRAM_BOUTON_AVIS=off : bouton retiré.
+const LIEN_AVIS = 'https://vipbetcote.com/login';
+const TEXTE_BOUTON_AVIS = '⭐ Vous l\'avez jouée ? Laissez votre avis';
+function clavierAvis(tk) {
+  return { inline_keyboard: [[{ text: TEXTE_BOUTON_AVIS, url: `${LIEN_AVIS}?avis=${encodeURIComponent(tk.id)}` }]] };
+}
+
 // Aucun code de fiche, aucun identifiant interne : titre = type + cote totale.
 function formaterMessage(tk, legs) {
   const icone = tk.sport === 'basket' || tk.sport === 'nba' ? '🏀' : '⚽';
@@ -251,6 +259,7 @@ async function envoyerPhoto(token, chat, image, repondreA) {
   fd.append('caption', image.legende);
   fd.append('parse_mode', 'HTML');
   fd.append('photo', new Blob([image.png], { type: 'image/png' }), 'fiche.png');
+  if (image.clavier) fd.append('reply_markup', JSON.stringify(image.clavier)); // 02/12 : bouton « avis » (fiche gagnée)
   const r = await fetchDelai(`https://api.telegram.org/bot${token}/sendPhoto`, { method: 'POST', body: fd }, 30000);
   let j = null;
   try { j = await r.json(); } catch (_) { /* ignoré */ }
@@ -269,6 +278,7 @@ async function envoyerTelegram(token, chat, texte, repondreA, image) {
   }
   const corps = { chat_id: chat, text: texte, parse_mode: 'HTML', disable_web_page_preview: true };
   if (repondreA) { corps.reply_to_message_id = repondreA; corps.allow_sending_without_reply = true; }
+  if (image && image.clavier) corps.reply_markup = image.clavier; // 02/12 : même bouton si l'image a échoué
   const r = await fetchDelai(`https://api.telegram.org/bot${token}/sendMessage`, {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(corps)
@@ -391,6 +401,11 @@ async function passageResultats(cfg, fetchEnvoi, dormir) {
     let image = null;
     if (gagne && legs.length) {
       try { image = await imageGagnanteGroupe(tk, legs); } catch (err) { image = null; }
+    }
+    // 02/12 (James) : fiche GAGNÉE -> bouton « Laissez votre avis » (formulaire d'avis du site, fiche déjà
+    // choisie). Groupes VIP seulement ; fiche perdue, vitrine et messages des fiches : inchangés.
+    if (gagne && process.env.TELEGRAM_BOUTON_AVIS !== 'off') {
+      image = Object.assign({}, image || {}, { clavier: clavierAvis(tk) });
     }
     for (const e of envois) {
       if (!cfg.groupes[e.groupe]) continue;
@@ -592,4 +607,4 @@ async function handler() {
 
 module.exports.handler = handler;
 module.exports.config = config;
-module.exports.__test = { plafondGroupe, lireConfig, ficheVisiblePourGroupe, formaterMessage, formaterResultat, typeFiche, libelleMarche, libellePick, choixLeg, heureLeg, coteTexte, coteGagneeTexte, estFicheScoreExact, envoyerTelegram, imageFiche, imageGagnanteGroupe, dateCourte, passage, passageResultats, dateHaiti, rangRequis, groupesVitrine, legendeVitrine, imageVitrine, passageVitrine, plansOfferts };
+module.exports.__test = { clavierAvis, envoyerPhoto, plafondGroupe, lireConfig, ficheVisiblePourGroupe, formaterMessage, formaterResultat, typeFiche, libelleMarche, libellePick, choixLeg, heureLeg, coteTexte, coteGagneeTexte, estFicheScoreExact, envoyerTelegram, imageFiche, imageGagnanteGroupe, dateCourte, passage, passageResultats, dateHaiti, rangRequis, groupesVitrine, legendeVitrine, imageVitrine, passageVitrine, plansOfferts };
