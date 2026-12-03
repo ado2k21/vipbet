@@ -446,7 +446,7 @@ adm_rev_h:"Revenus", adm_rev_p:"Mêmes chiffres que l'accueil, toujours synchron
 adm_rev_total:"Revenu total confirmé", adm_rev_total_note:"Tout historique, paiements validés uniquement.",
 adm_rev_mois:"Revenu ce mois-ci", adm_rev_paiements:"Paiements confirmés ce mois-ci",
 adm_rev_attente:"En attente de validation", adm_rev_attente_note:"{n} paiement(s) — jamais compté comme revenu tant que non validé.",
-adm_geo_h:"Où paient les clients", adm_geo_haiti:"Haïti", adm_geo_monde:"Monde", adm_per_7:"7 jours", adm_per_30:"30 jours", adm_per_90:"90 jours", adm_per_all:"Tout", adm_per_jour:"Aujourd'hui", adm_rev_per_lbl:"Revenu confirmé · {p}", ov_stripe_per_lbl:"Encaissé Stripe · {p}", adm_rev_per_note:"{n} paiement(s) validé(s) sur la période.", adm_geo_last:"Dernier paiement", adm_geo_big:"Voir la carte en grand", adm_geo_p:"Chaque paiement réussi, à l'endroit où se trouvait le client au moment de payer (approximatif).", adm_geo_top:"Lieux qui paient le plus", adm_geo_recent:"Derniers paiements réussis", adm_geo_empty:"Pas encore de lieu enregistré. Le premier paiement réussi avec un lieu apparaîtra ici.", adm_geo_n:"{n} paiement(s)", adm_ren_h:"Renouvellement", adm_ren_p:"Clients qui repaient à la fin de leur plan, qui montent de plan, et ceux qui ne reviennent pas.", adm_ren_rate:"Taux de renouvellement", adm_ren_rate_note:"{r} sur {t} abonnements terminés ont été repayés (même plan ou plus).", adm_ren_line:"<b>{s}</b> même plan · <b>{u}</b> montent · <b>{l}</b> non renouvelés", adm_ren_none:"Aucun plan terminé sur la période.", adm_ren_same:"Renouvelé, même plan", adm_ren_up:"Plan supérieur", adm_ren_down:"Plan inférieur", adm_ren_lost:"Non renouvelé", adm_ren_lost_note:"Abonnement terminé, pas de nouveau paiement.", adm_ren_sum:"Résumé", adm_ren_byplan:"Par plan", adm_ren_paths:"Parcours des plans", adm_ren_soon:"Se termine dans 7 jours", adm_ren_lostlist:"Non renouvelés (derniers)", adm_ren_plan_line:"{f} terminés · {r} repayés · {u} montent", adm_ren_lifetime:"Ne se termine jamais", adm_ren_days:"{n} j", adm_ren_first:"Premier plan", adm_ren_already:"Déjà renouvelé {n} fois", adm_ren_ended:"Terminé le {d}", adm_ren_nosoon:"Aucun plan ne se termine dans les 7 jours.", adm_ren_empty:"Rien pour l'instant.",
+adm_geo_h:"Où paient les clients", adm_geo_haiti:"Haïti", adm_geo_monde:"Monde", adm_per_7:"7 jours", adm_per_filter:"Période", adm_rev_per_prec:"Période précédente : {m}", adm_rev_per_count:"Paiements confirmés · {p}", ov_stripe_per_count:"Paiements Stripe · {p}", ov_stripe_none_per:"Aucun paiement Stripe sur la période.", adm_k_users_per:"Nouveaux inscrits · {p}", adm_k_users_per_note:"Période précédente : {n}.", adm_per_30:"30 jours", adm_per_90:"90 jours", adm_per_all:"Tout", adm_per_jour:"Aujourd'hui", adm_rev_per_lbl:"Revenu confirmé · {p}", ov_stripe_per_lbl:"Encaissé Stripe · {p}", adm_rev_per_note:"{n} paiement(s) validé(s) sur la période.", adm_geo_last:"Dernier paiement", adm_geo_big:"Voir la carte en grand", adm_geo_p:"Chaque paiement réussi, à l'endroit où se trouvait le client au moment de payer (approximatif).", adm_geo_top:"Lieux qui paient le plus", adm_geo_recent:"Derniers paiements réussis", adm_geo_empty:"Pas encore de lieu enregistré. Le premier paiement réussi avec un lieu apparaîtra ici.", adm_geo_n:"{n} paiement(s)", adm_ren_h:"Renouvellement", adm_ren_p:"Clients qui repaient à la fin de leur plan, qui montent de plan, et ceux qui ne reviennent pas.", adm_ren_rate:"Taux de renouvellement", adm_ren_rate_note:"{r} sur {t} abonnements terminés ont été repayés (même plan ou plus).", adm_ren_line:"<b>{s}</b> même plan · <b>{u}</b> montent · <b>{l}</b> non renouvelés", adm_ren_none:"Aucun plan terminé sur la période.", adm_ren_same:"Renouvelé, même plan", adm_ren_up:"Plan supérieur", adm_ren_down:"Plan inférieur", adm_ren_lost:"Non renouvelé", adm_ren_lost_note:"Abonnement terminé, pas de nouveau paiement.", adm_ren_sum:"Résumé", adm_ren_byplan:"Par plan", adm_ren_paths:"Parcours des plans", adm_ren_soon:"Se termine dans 7 jours", adm_ren_lostlist:"Non renouvelés (derniers)", adm_ren_plan_line:"{f} terminés · {r} repayés · {u} montent", adm_ren_lifetime:"Ne se termine jamais", adm_ren_days:"{n} j", adm_ren_first:"Premier plan", adm_ren_already:"Déjà renouvelé {n} fois", adm_ren_ended:"Terminé le {d}", adm_ren_nosoon:"Aucun plan ne se termine dans les 7 jours.", adm_ren_empty:"Rien pour l'instant.",
 adm_rev_tx_h:"Historique des transactions", adm_rev_tx_more:"Charger les plus anciennes",
 adm_settings_h:"Paramètres", adm_settings_p:"Le mot de passe de votre compte admin.",
 adm_settings_pw_h:"Changer le mot de passe",
@@ -1027,7 +1027,7 @@ adm_rev_h:"Revenue", adm_rev_p:"Same figures as the overview page, always in syn
 adm_rev_total:"Total confirmed revenue", adm_rev_total_note:"All time, confirmed payments only.",
 adm_rev_mois:"Revenue this month", adm_rev_paiements:"Confirmed payments this month",
 adm_rev_attente:"Awaiting validation", adm_rev_attente_note:"{n} payment(s) — never counted as revenue until validated.",
-adm_geo_h:"Where customers pay", adm_geo_haiti:"Haiti", adm_geo_monde:"World", adm_per_7:"7 days", adm_per_30:"30 days", adm_per_90:"90 days", adm_per_all:"All", adm_per_jour:"Today", adm_rev_per_lbl:"Confirmed revenue · {p}", ov_stripe_per_lbl:"Stripe collected · {p}", adm_rev_per_note:"{n} confirmed payment(s) in this period.", adm_geo_last:"Latest payment", adm_geo_big:"Open the full map", adm_geo_p:"Every successful payment, at the customer's approximate location when paying.", adm_geo_top:"Top paying places", adm_geo_recent:"Latest successful payments", adm_geo_empty:"No location recorded yet. The first successful payment with a location will appear here.", adm_geo_n:"{n} payment(s)", adm_ren_h:"Renewals", adm_ren_p:"Customers who pay again when their plan ends, who upgrade, and those who don't come back.", adm_ren_rate:"Renewal rate", adm_ren_rate_note:"{r} of {t} ended subscriptions were paid again (same plan or higher).", adm_ren_line:"<b>{s}</b> same plan · <b>{u}</b> upgraded · <b>{l}</b> not renewed", adm_ren_none:"No plan ended in this period.", adm_ren_same:"Renewed, same plan", adm_ren_up:"Upgraded", adm_ren_down:"Downgraded", adm_ren_lost:"Not renewed", adm_ren_lost_note:"Subscription ended, no new payment.", adm_ren_sum:"Summary", adm_ren_byplan:"By plan", adm_ren_paths:"Plan paths", adm_ren_soon:"Ending within 7 days", adm_ren_lostlist:"Not renewed (latest)", adm_ren_plan_line:"{f} ended · {r} paid again · {u} upgraded", adm_ren_lifetime:"Never ends", adm_ren_days:"{n} d", adm_ren_first:"First plan", adm_ren_already:"Renewed {n} time(s) before", adm_ren_ended:"Ended {d}", adm_ren_nosoon:"No plan ends within 7 days.", adm_ren_empty:"Nothing yet.",
+adm_geo_h:"Where customers pay", adm_geo_haiti:"Haiti", adm_geo_monde:"World", adm_per_7:"7 days", adm_per_filter:"Period", adm_rev_per_prec:"Previous period: {m}", adm_rev_per_count:"Confirmed payments · {p}", ov_stripe_per_count:"Stripe payments · {p}", ov_stripe_none_per:"No Stripe payment in this period.", adm_k_users_per:"New sign-ups · {p}", adm_k_users_per_note:"Previous period: {n}.", adm_per_30:"30 days", adm_per_90:"90 days", adm_per_all:"All", adm_per_jour:"Today", adm_rev_per_lbl:"Confirmed revenue · {p}", ov_stripe_per_lbl:"Stripe collected · {p}", adm_rev_per_note:"{n} confirmed payment(s) in this period.", adm_geo_last:"Latest payment", adm_geo_big:"Open the full map", adm_geo_p:"Every successful payment, at the customer's approximate location when paying.", adm_geo_top:"Top paying places", adm_geo_recent:"Latest successful payments", adm_geo_empty:"No location recorded yet. The first successful payment with a location will appear here.", adm_geo_n:"{n} payment(s)", adm_ren_h:"Renewals", adm_ren_p:"Customers who pay again when their plan ends, who upgrade, and those who don't come back.", adm_ren_rate:"Renewal rate", adm_ren_rate_note:"{r} of {t} ended subscriptions were paid again (same plan or higher).", adm_ren_line:"<b>{s}</b> same plan · <b>{u}</b> upgraded · <b>{l}</b> not renewed", adm_ren_none:"No plan ended in this period.", adm_ren_same:"Renewed, same plan", adm_ren_up:"Upgraded", adm_ren_down:"Downgraded", adm_ren_lost:"Not renewed", adm_ren_lost_note:"Subscription ended, no new payment.", adm_ren_sum:"Summary", adm_ren_byplan:"By plan", adm_ren_paths:"Plan paths", adm_ren_soon:"Ending within 7 days", adm_ren_lostlist:"Not renewed (latest)", adm_ren_plan_line:"{f} ended · {r} paid again · {u} upgraded", adm_ren_lifetime:"Never ends", adm_ren_days:"{n} d", adm_ren_first:"First plan", adm_ren_already:"Renewed {n} time(s) before", adm_ren_ended:"Ended {d}", adm_ren_nosoon:"No plan ends within 7 days.", adm_ren_empty:"Nothing yet.",
 adm_rev_tx_h:"Transaction history", adm_rev_tx_more:"Load older ones",
 adm_settings_h:"Settings", adm_settings_p:"Your admin account password.",
 adm_settings_pw_h:"Change password",
@@ -1608,7 +1608,7 @@ adm_rev_h:"Revni", adm_rev_p:"Menm chif ak akèy la, toujou senkwonize — sèlm
 adm_rev_total:"Total revni konfime", adm_rev_total_note:"Tout istorik, sèlman peman ki valide.",
 adm_rev_mois:"Revni mwa sa a", adm_rev_paiements:"Peman konfime mwa sa a",
 adm_rev_attente:"Ap tann validasyon", adm_rev_attente_note:"{n} peman — pa janm konte kòm revni jiskaske li valide.",
-adm_geo_h:"Kote kliyan yo peye", adm_geo_haiti:"Ayiti", adm_geo_monde:"Mond", adm_per_7:"7 jou", adm_per_30:"30 jou", adm_per_90:"90 jou", adm_per_all:"Tout", adm_per_jour:"Jodi a", adm_rev_per_lbl:"Revni konfime · {p}", ov_stripe_per_lbl:"Stripe resevwa · {p}", adm_rev_per_note:"{n} peman valide nan peryòd la.", adm_geo_last:"Dènye peman", adm_geo_big:"Wè kat la an gran", adm_geo_p:"Chak peman reyisi, sou kote kliyan an te ye lè l te peye (apeprè).", adm_geo_top:"Kote ki peye plis", adm_geo_recent:"Dènye peman reyisi", adm_geo_empty:"Pa gen kote ankò. Premye peman reyisi ki gen kote a ap parèt isit la.", adm_geo_n:"{n} peman", adm_ren_h:"Renouvèlman", adm_ren_p:"Kliyan ki repeye lè plan yo fini, ki monte plan, ak sa ki pa tounen.", adm_ren_rate:"To renouvèlman", adm_ren_rate_note:"{r} sou {t} abònman ki fini yo te repeye (menm plan oswa plis).", adm_ren_line:"<b>{s}</b> menm plan · <b>{u}</b> monte · <b>{l}</b> pa renouvle", adm_ren_none:"Pa gen plan ki fini nan peryòd sa a.", adm_ren_same:"Renouvle menm plan", adm_ren_up:"Monte plan", adm_ren_down:"Desann plan", adm_ren_lost:"Pa renouvle", adm_ren_lost_note:"Abònman fini, pa gen nouvo peman.", adm_ren_sum:"Rezime", adm_ren_byplan:"Pa plan", adm_ren_paths:"Chemen plan yo", adm_ren_soon:"Ap fini nan 7 jou", adm_ren_lostlist:"Pa renouvle (dènye yo)", adm_ren_plan_line:"{f} fini · {r} repeye · {u} monte", adm_ren_lifetime:"Pa janm fini", adm_ren_days:"{n} jou", adm_ren_first:"Premye plan", adm_ren_already:"Deja renouvle {n} fwa", adm_ren_ended:"Fini {d}", adm_ren_nosoon:"Okenn plan pa fini nan 7 jou.", adm_ren_empty:"Anyen pou kounye a.",
+adm_geo_h:"Kote kliyan yo peye", adm_geo_haiti:"Ayiti", adm_geo_monde:"Mond", adm_per_7:"7 jou", adm_per_filter:"Peryòd", adm_rev_per_prec:"Peryòd anvan an : {m}", adm_rev_per_count:"Peman konfime · {p}", ov_stripe_per_count:"Peman Stripe · {p}", ov_stripe_none_per:"Pa gen peman Stripe nan peryòd sa a.", adm_k_users_per:"Nouvo enskri · {p}", adm_k_users_per_note:"Peryòd anvan an : {n}.", adm_per_30:"30 jou", adm_per_90:"90 jou", adm_per_all:"Tout", adm_per_jour:"Jodi a", adm_rev_per_lbl:"Revni konfime · {p}", ov_stripe_per_lbl:"Stripe resevwa · {p}", adm_rev_per_note:"{n} peman valide nan peryòd la.", adm_geo_last:"Dènye peman", adm_geo_big:"Wè kat la an gran", adm_geo_p:"Chak peman reyisi, sou kote kliyan an te ye lè l te peye (apeprè).", adm_geo_top:"Kote ki peye plis", adm_geo_recent:"Dènye peman reyisi", adm_geo_empty:"Pa gen kote ankò. Premye peman reyisi ki gen kote a ap parèt isit la.", adm_geo_n:"{n} peman", adm_ren_h:"Renouvèlman", adm_ren_p:"Kliyan ki repeye lè plan yo fini, ki monte plan, ak sa ki pa tounen.", adm_ren_rate:"To renouvèlman", adm_ren_rate_note:"{r} sou {t} abònman ki fini yo te repeye (menm plan oswa plis).", adm_ren_line:"<b>{s}</b> menm plan · <b>{u}</b> monte · <b>{l}</b> pa renouvle", adm_ren_none:"Pa gen plan ki fini nan peryòd sa a.", adm_ren_same:"Renouvle menm plan", adm_ren_up:"Monte plan", adm_ren_down:"Desann plan", adm_ren_lost:"Pa renouvle", adm_ren_lost_note:"Abònman fini, pa gen nouvo peman.", adm_ren_sum:"Rezime", adm_ren_byplan:"Pa plan", adm_ren_paths:"Chemen plan yo", adm_ren_soon:"Ap fini nan 7 jou", adm_ren_lostlist:"Pa renouvle (dènye yo)", adm_ren_plan_line:"{f} fini · {r} repeye · {u} monte", adm_ren_lifetime:"Pa janm fini", adm_ren_days:"{n} jou", adm_ren_first:"Premye plan", adm_ren_already:"Deja renouvle {n} fwa", adm_ren_ended:"Fini {d}", adm_ren_nosoon:"Okenn plan pa fini nan 7 jou.", adm_ren_empty:"Anyen pou kounye a.",
 adm_rev_tx_h:"Istorik tranzaksyon", adm_rev_tx_more:"Chaje pi ansyen yo",
 adm_settings_h:"Paramèt", adm_settings_p:"Modpas kont admin ou.",
 adm_settings_pw_h:"Chanje modpas",
@@ -9808,17 +9808,24 @@ window.VB_statsPronosHtml=function(st,titre,note,lib){
       const nowD=new Date();
       const debutMoisISO=new Date(Date.UTC(nowD.getUTCFullYear(),nowD.getUTCMonth(),1)).toISOString();
       const debutMoisPrecISO=new Date(Date.UTC(nowD.getUTCFullYear(),nowD.getUTCMonth()-1,1)).toISOString();
+      // 03/12 (James) : filtre de période de la page -> la carte Utilisateurs compte les NOUVEAUX
+      // inscrits de la période (badge = comparaison avec la période précédente de même durée).
+      // « Tout » = affichage d'avant (total des comptes, badge = ce mois vs mois précédent).
+      const perK=revPer, wK=perK==='0'?null:fenetresPeriode(perK);
+      const iso=v=>new Date(v).toISOString();
       const [{count:users},{data:subsActivesData},{count:paysPending},{count:tickets},{count:usersMois},{count:usersMoisPrec}]=await Promise.all([
-        sb.from('profiles').select('id',{count:'exact',head:true}),
+        wK?sb.from('profiles').select('id',{count:'exact',head:true}).gte('created_at',iso(wK.debut))
+          :sb.from('profiles').select('id',{count:'exact',head:true}),
         sb.rpc('get_active_subscriptions_count'),
         sb.from('payments').select('id',{count:'exact',head:true}).eq('status','pending'),
         sb.from('tickets').select('id',{count:'exact',head:true}).eq('status','pending'),
-        sb.from('profiles').select('id',{count:'exact',head:true}).gte('created_at',debutMoisISO),
-        sb.from('profiles').select('id',{count:'exact',head:true}).gte('created_at',debutMoisPrecISO).lt('created_at',debutMoisISO)
+        sb.from('profiles').select('id',{count:'exact',head:true}).gte('created_at',wK?iso(wK.debut):debutMoisISO),
+        sb.from('profiles').select('id',{count:'exact',head:true}).gte('created_at',wK?iso(wK.precDebut):debutMoisPrecISO).lt('created_at',wK?iso(wK.precFin):debutMoisISO)
       ]);
+      if(perK!==revPer)return;
       const subsActives=(typeof subsActivesData==='number')?subsActivesData:null;
       box.innerHTML=
-        ovKpi('blue',IC_USERS,badgeVariation(usersMois||0,usersMoisPrec||0),t('adm_k_users'),(users!=null?String(users):'—'),t('adm_k_users_note'),'users') +
+        ovKpi('blue',IC_USERS,badgeVariation(usersMois||0,usersMoisPrec||0),wK?t('adm_k_users_per').replace('{p}',lblPeriode(perK)):t('adm_k_users'),(users!=null?String(users):'—'),wK?t('adm_k_users_per_note').replace('{n}',String(usersMoisPrec||0)):t('adm_k_users_note'),'users') +
         ovKpi('green',IC_CHECK,'',t('adm_k_subs_active'),(subsActives!=null?String(subsActives):'—'),t('adm_k_subs_note'),'users') +
         ovKpi('gold',IC_CLOCK,'',t('adm_k_pay_pending'),(paysPending!=null?String(paysPending):'—'),t('adm_k_pay_note'),'payments') +
         ovKpi('red',IC_TICKET,'',t('adm_k_tickets'),(tickets!=null?String(tickets):'—'),t('adm_k_tickets_note'),'fiches');
@@ -10053,6 +10060,7 @@ window.VB_statsPronosHtml=function(st,titre,note,lib){
   const refCourte=r=>{r=String(r||'');return r.length>22?r.slice(0,12)+'…'+r.slice(-6):(r||'—');};
   const usd=n=>Number(n||0).toLocaleString(currentLang==='en'?'en-US':'fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2}).replace(/\u202f|\u00a0/g,' ')+' $';
   async function renderStripeUsd(){
+    if(revPer!=='0')return periodeStripe();   // 02/12 : filtre de période en haut de page
     // Meme rendu dans la Vue d'ensemble ET dans la page Revenus : un seul appel, memes chiffres.
     const paires=[['admStripeCards','admStripeDetail'],['admStripeCardsFull','admStripeDetailFull']]
       .map(([c,d])=>[document.getElementById(c),document.getElementById(d)]).filter(([c])=>c);
@@ -10062,6 +10070,7 @@ window.VB_statsPronosHtml=function(st,titre,note,lib){
     if(!sb){cartes('<div class="rev-card"><span class="admdash-empty">'+t('adm_k_offline')+'</span></div>');return;}
     try{
       const {data,error}=await sb.rpc('get_stripe_stats');
+      if(revPer!=='0')return;   // période changée pendant la lecture : ne pas écraser
       if(error)throw error;
       const r=data||{};
       cartes(
@@ -10069,7 +10078,6 @@ window.VB_statsPronosHtml=function(st,titre,note,lib){
         revCard(IC_CALENDAR,'green',badgeVariation(Number(r.mois_usd||0),Number(r.prec_usd||0)),t('ov_stripe_mois'),usd(r.mois_usd))+
         revCard(IC_CHECK,'green','',t('ov_stripe_count'),String(r.total_count||0))+
         revCard(IC_CLOCK,'neutre','',t('ov_stripe_verif'),String(r.a_verifier||0),null,t('ov_stripe_verif_note')));
-      majTotalPeriode();
       const nomPlan=id=>{const pl=window.VB_planById?window.VB_planById(id):null;return pl?stripTags(window.VB_planLabel(pl)):String(id||'?');};
       const fmt=iso=>iso?new Date(iso).toLocaleDateString(currentLang==='en'?'en-US':'fr-FR',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):'—';
       const parPlan=(r.par_plan||[]);
@@ -10104,34 +10112,110 @@ window.VB_statsPronosHtml=function(st,titre,note,lib){
     }
     return Date.now()-Number(per)*864e5;
   }
-  async function majTotalPeriode(){
-    const per=revPer;
-    if(per==='0')return;
-    const pays=await chargerPaiements();
-    if(per!==revPer)return;
-    const debut=debutPeriodeRev(per);
-    const lblPer=t(per==='jour'?'adm_per_jour':'adm_per_'+per);
-    const ok=pays.filter(p=>p.status==='confirmed'&&p.confirmed_at&&new Date(p.confirmed_at).getTime()>=debut);
-    const htg=ok.filter(p=>p.provider!=='stripe'), str=ok.filter(p=>p.provider==='stripe');
-    const sHtg=htg.reduce((a,p)=>a+(Number(p.amount_htg)||0),0), sUsd=str.reduce((a,p)=>a+(Number(p.provider_amount)||0),0);
-    const poser=(id,html)=>{const box=document.getElementById(id);const c=box&&box.querySelector('.rev-card');if(c&&!c.querySelector('.admdash-empty'))c.outerHTML=html;};
-    poser('admRevCards',revCard(IC_TREND,null,'',t('adm_rev_per_lbl').replace('{p}',lblPer),money(sHtg)+' <small>HTG</small>','gold',t('adm_rev_per_note').replace('{n}',htg.length)));
-    poser('admStripeCards',revCard(IC_TREND,null,'',t('ov_stripe_per_lbl').replace('{p}',lblPer),usd(sUsd),'gold',t('adm_rev_per_note').replace('{n}',str.length)));
+  const lblPeriode=per=>t(per==='jour'?'adm_per_jour':'adm_per_'+per);
+  // Fenêtre [debut, fin) de la période choisie, et la période précédente de même durée (badges ↑/↓).
+  function fenetresPeriode(per){
+    const debut=debutPeriodeRev(per), fin=Date.now();
+    const duree=per==='jour'?864e5:Number(per)*864e5;
+    return {debut,fin,precDebut:debut-duree,precFin:debut};
   }
-  document.querySelectorAll('#admDash [data-revper]').forEach(b=>{
+  const tsP=iso=>{const v=Date.parse(iso||'');return isNaN(v)?0:v;};
+  // Paiements de la période (et de la période précédente, pour les badges) lus DIRECTEMENT en base,
+  // sans la limite de 300 de chargerPaiements : les chiffres restent justes même avec beaucoup de paiements.
+  // Un seul appel partagé par les cartes MonCash/NatCash et Stripe d'un même affichage (2 s).
+  let payPerMemo=null;
+  function chargerPaiementsPeriode(depuisMs){
+    const sb=window.VB_getSupabase&&window.VB_getSupabase();
+    if(!sb)return Promise.resolve(null);
+    const cle=String(Math.floor(depuisMs/6e4));
+    if(payPerMemo&&payPerMemo.cle===cle&&Date.now()-payPerMemo.t<2000)return payPerMemo.pr;
+    const iso=new Date(depuisMs).toISOString();
+    const cols='id,plan_id,amount_htg,method,status,confirmed_at,created_at,provider,provider_amount';
+    // Deux lectures simples (confirmés dans la fenêtre + créés dans la fenêtre), fusionnées par id.
+    const lire=col=>sb.from('payments').select(cols).gte(col,iso).order(col,{ascending:false}).limit(10000);
+    const pr=Promise.all([lire('confirmed_at'),lire('created_at')]).then(([a,b])=>{
+      if(a.error||b.error||!Array.isArray(a.data)||!Array.isArray(b.data))return null;
+      const m=new Map();a.data.concat(b.data).forEach(p=>m.set(p.id,p));return [...m.values()];
+    },()=>null);
+    payPerMemo={cle,t:Date.now(),pr};
+    return pr;
+  }
+  const ERR_PER='<div class="rev-card"><span class="admdash-empty" style="padding:6px 0">';
+  async function periodeRevenue(){
+    const boxes=[document.getElementById('admRevCards'),document.getElementById('admRevCardsFull')].filter(Boolean);
+    if(!boxes.length)return;
+    const per=revPer, w=fenetresPeriode(per), lbl=lblPeriode(per);
+    const pays=await chargerPaiementsPeriode(w.precDebut);
+    if(per!==revPer)return;
+    if(!pays){boxes.forEach(b=>{b.innerHTML=ERR_PER+t('adm_k_error')+'</span></div>';});return;}
+    const htg=pays.filter(p=>p.provider!=='stripe');
+    const conf=(a,b)=>htg.filter(p=>p.status==='confirmed'&&tsP(p.confirmed_at)>=a&&tsP(p.confirmed_at)<b);
+    const c=conf(w.debut,w.fin+1), cp=conf(w.precDebut,w.precFin);
+    const somme=l=>l.reduce((x,p)=>x+(Number(p.amount_htg)||0),0);
+    const att=htg.filter(p=>p.status==='pending'&&tsP(p.created_at)>=w.debut);
+    const html=
+      revCard(IC_TREND,null,badgeVariation(somme(c),somme(cp)),t('adm_rev_per_lbl').replace('{p}',lbl),money(somme(c))+' <small>HTG</small>','gold',t('adm_rev_per_prec').replace('{m}',money(somme(cp))+' HTG'))+
+      revCard(IC_CHECK,'green',badgeVariation(c.length,cp.length),t('adm_rev_per_count').replace('{p}',lbl),String(c.length))+
+      revCard(IC_CLOCK,'neutre','',t('adm_rev_attente'),money(somme(att))+' <small>HTG</small>',null,t('adm_rev_attente_note').replace('{n}',att.length))+
+      '<div class="rev-card rev-ren" role="button" tabindex="0"><span class="admdash-empty" style="padding:6px 0">'+t('adm_k_loading')+'</span></div>';
+    boxes.forEach(b=>{b.innerHTML=html;});
+    renderCarteRenouvellement();
+  }
+  async function periodeStripe(){
+    const paires=[['admStripeCards','admStripeDetail'],['admStripeCardsFull','admStripeDetailFull']]
+      .map(([c,d])=>[document.getElementById(c),document.getElementById(d)]).filter(([c])=>c);
+    if(!paires.length)return;
+    const per=revPer, w=fenetresPeriode(per), lbl=lblPeriode(per);
+    const pays=await chargerPaiementsPeriode(w.precDebut);
+    if(per!==revPer)return;
+    if(!pays){paires.forEach(([cb,d])=>{cb.innerHTML=ERR_PER+t('adm_k_error')+'</span></div>';if(d)d.innerHTML='';});return;}
+    const st=pays.filter(p=>p.provider==='stripe');
+    const conf=(a,b)=>st.filter(p=>p.status==='confirmed'&&tsP(p.confirmed_at)>=a&&tsP(p.confirmed_at)<b);
+    const c=conf(w.debut,w.fin+1), cp=conf(w.precDebut,w.precFin);
+    const somme=l=>l.reduce((x,p)=>x+(Number(p.provider_amount)||0),0);
+    const aVerif=pays.filter(p=>p.method==='stripe'&&p.status==='pending'&&tsP(p.created_at)>=w.debut).length;
+    const html=
+      revCard(IC_TREND,null,badgeVariation(somme(c),somme(cp)),t('ov_stripe_per_lbl').replace('{p}',lbl),usd(somme(c)),'gold',t('adm_rev_per_prec').replace('{m}',usd(somme(cp))))+
+      revCard(IC_CHECK,'green',badgeVariation(c.length,cp.length),t('ov_stripe_per_count').replace('{p}',lbl),String(c.length))+
+      revCard(IC_CLOCK,'neutre','',t('ov_stripe_verif'),String(aVerif),null,t('ov_stripe_verif_note'));
+    const nomPlan=id=>{const pl=window.VB_planById?window.VB_planById(id):null;return pl?stripTags(window.VB_planLabel(pl)):String(id||'?');};
+    const fmt=iso=>iso?new Date(iso).toLocaleDateString(currentLang==='en'?'en-US':'fr-FR',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):'—';
+    const parPlan={};c.forEach(p=>{const k=p.plan_id||'?';parPlan[k]=parPlan[k]||{n:0,usd:0};parPlan[k].n++;parPlan[k].usd+=Number(p.provider_amount)||0;});
+    const cles=Object.keys(parPlan).sort();
+    const detail=
+      '<div class="ov-sec-h" style="margin-top:4px">'+t('ov_stripe_plans')+'</div>'+
+      (cles.length?'<div class="admdash-list">'+cles.map(k=>
+        '<div class="admdash-row" style="cursor:default"><span class="admdash-row-av">'+stripTags(String(k)).toUpperCase().slice(0,2)+'</span>'+
+        '<span class="admdash-row-tx"><b>'+nomPlan(k)+'</b><span>'+parPlan[k].n+' '+t('ov_stripe_count').toLowerCase()+'</span></span>'+
+        '<span class="admdash-row-badge won">'+usd(parPlan[k].usd)+'</span></div>').join('')+'</div>':'<div class="admdash-empty">'+t('ov_stripe_none_per')+'</div>')+
+      (c.length?'<div class="ov-sec-h" style="margin-top:16px">'+t('ov_stripe_recent')+'</div><div class="admdash-list">'+c.slice().sort((a,b)=>tsP(b.confirmed_at)-tsP(a.confirmed_at)).slice(0,8).map(p=>
+        '<div class="admdash-row" style="cursor:default"><span class="admdash-row-av">'+stripTags(String(p.plan_id||'?')).toUpperCase().slice(0,2)+'</span>'+
+        '<span class="admdash-row-tx"><b>'+nomPlan(p.plan_id)+' — '+usd(p.provider_amount)+'</b><span>'+fmt(p.confirmed_at)+'</span></span></div>').join('')+'</div>':'');
+    paires.forEach(([cb,d])=>{cb.innerHTML=html;if(d)d.innerHTML=detail;});
+  }
+  // 03/12 (James) : UN SEUL filtre en haut de la Vue d'ensemble, de la page Revenus et de la carte,
+  // valable pour toute la page (revenus gourdes, Stripe, Kote kliyan yo peye, inscrits, historique).
+  // Même choix partout (un seul état). « Tout » = affichage d'avant, inchangé.
+  document.querySelectorAll('#admDash [data-per]').forEach(b=>{
     b.addEventListener('click',()=>{
-      revPer=b.dataset.revper;
-      document.querySelectorAll('#admDash [data-revper]').forEach(x=>x.classList.toggle('on',x.dataset.revper===revPer));
-      if(revPer==='0'){renderRevenue();renderStripeUsd();}else majTotalPeriode();
+      if(revPer===b.dataset.per)return;
+      revPer=b.dataset.per;
+      paysCache=null;geoCache=null;payPerMemo=null;   // chiffres toujours relus en base au changement de période
+      document.querySelectorAll('#admDash [data-per]').forEach(x=>x.classList.toggle('on',x.dataset.per===revPer));
+      if(view==='home')renderHome();
+      else if(view==='revenus'){renderRevenue();renderStripeUsd();renderRevenueTransactions(true);}
+      else if(view==='kat')renderGeo();
     });
   });
   async function renderRevenue(){
+    if(revPer!=='0')return periodeRevenue();   // 02/12 : filtre de période en haut de page
     const boxes=[document.getElementById('admRevCards'),document.getElementById('admRevCardsFull')].filter(Boolean);
     const sb=window.VB_getSupabase&&window.VB_getSupabase();
     if(!boxes.length)return;
     if(!sb){boxes.forEach(b=>{b.innerHTML='<div class="rev-card"><span class="admdash-empty">'+t('adm_k_offline')+'</span></div>';});return;}
     try{
       const {data,error}=await sb.rpc('get_revenue_stats');
+      if(revPer!=='0')return;   // période changée pendant la lecture : ne pas écraser
       if(error)throw error;
       const r=(Array.isArray(data)?data[0]:data)||{};
       const totalConfirme=r.total_confirmed!=null?r.total_confirmed:0;
@@ -10148,7 +10232,6 @@ window.VB_statsPronosHtml=function(st,titre,note,lib){
         revCard(IC_CLOCK,'neutre','',t('adm_rev_attente'),money(enAttenteMontant)+' <small>HTG</small>',null,t('adm_rev_attente_note').replace('{n}',enAttenteCount))+
         '<div class="rev-card rev-ren" role="button" tabindex="0"><span class="admdash-empty" style="padding:6px 0">'+t('adm_k_loading')+'</span></div>';
       boxes.forEach(b=>{b.innerHTML=html;});
-      majTotalPeriode();
       renderCarteRenouvellement();
       const heureMaj=t('adm_updated_at').replace('{t}',new Date().toLocaleTimeString(currentLang==='en'?'en-US':'fr-FR',{hour:'2-digit',minute:'2-digit'}));
       const updEl=document.getElementById('admRevUpdated');
@@ -10167,7 +10250,7 @@ window.VB_statsPronosHtml=function(st,titre,note,lib){
   // ============================================================================
   const JOUR_MS=864e5;
   const REN_GRACE_J=3;          // un plan fini depuis moins de 3 jours n'est pas encore compte « perdu »
-  let renPer=30, geoPer=30, geoVue='haiti';
+  let renPer=30, geoVue='haiti';
   function estPaiementTest(p,plan){
     if(p.method==='stripe')return (Number(p.provider_amount)||0)<1;
     const prix=plan&&Number(plan.price_htg);
@@ -10227,7 +10310,7 @@ window.VB_statsPronosHtml=function(st,titre,note,lib){
     if(!cartes.length)return;
     try{
       const {liste}=await paiementsReels();
-      const r=calculRenouvellement(liste,30,Date.now());
+      const r=calculRenouvellement(liste,revPer==='0'?30:(revPer==='jour'?1:Number(revPer)),Date.now());   // 03/12 : suit le filtre de la page
       const badge=(r.c.taux!=null&&r.p.taux!=null)?(r.c.taux>=r.p.taux?'<span class="rev-card-badge up">↑ +'+(r.c.taux-r.p.taux)+'%</span>':'<span class="rev-card-badge down">↓ '+(r.c.taux-r.p.taux)+'%</span>'):'';
       const html='<div class="rev-card-top"><span class="rev-card-ic green">'+icRev(IC_REPEAT)+'</span>'+badge+'</div>'+
         '<div class="rev-card-lbl">'+t('adm_ren_h')+'</div>'+
@@ -10361,7 +10444,8 @@ window.VB_statsPronosHtml=function(st,titre,note,lib){
     const usersById={};users.forEach(u=>{usersById[u.id]=u;});
     const plansById={};plans.forEach(pl=>{plansById[pl.id]=pl;});
     const now=Date.now();
-    const lignes=toutes.filter(p=>!estPaiementTest(p,plansById[p.plan_id])&&(!geoPer||now-(Date.parse(p.confirmed_at||p.created_at)||0)<=geoPer*JOUR_MS));
+    const debutGeo=revPer==='0'?0:debutPeriodeRev(revPer);   // 03/12 : filtre unique de la page (plus de 7/30/Tout propre à la carte)
+    const lignes=toutes.filter(p=>!estPaiementTest(p,plansById[p.plan_id])&&(!debutGeo||(Date.parse(p.confirmed_at||p.created_at)||0)>=debutGeo));
     geoGroupes=groupesGeo(lignes,usersById,plansById);
     const dernier=lignes[0]?geoGroupes.find(g=>g.k===((lignes[0].geo_country||'')+'|'+((lignes[0].geo_city||lignes[0].geo_region||'').trim()||nomPays(lignes[0].geo_country)).toLowerCase())):null;
     if(ok&&!geoMini){geoMini=window.VB_Globe.create(zoneMini,{mini:true,popHtml:popGeo});}
@@ -10383,8 +10467,6 @@ window.VB_statsPronosHtml=function(st,titre,note,lib){
     const tgt=ev.target.closest?ev.target:null;if(!tgt)return;
     const vb=tgt.closest('#admDash [data-geovue]');
     if(vb){geoVue=vb.dataset.geovue;document.querySelectorAll('#admDash [data-geovue]').forEach(x=>x.classList.toggle('on',x.dataset.geovue===geoVue));[geoMini,geoBig].forEach(gl=>{if(gl)gl.setView(geoVue);});return;}
-    const pb=tgt.closest('#admDash [data-geoper]');
-    if(pb){geoPer=Number(pb.dataset.geoper)||0;document.querySelectorAll('#admDash [data-geoper]').forEach(x=>x.classList.toggle('on',x.dataset.geoper===pb.dataset.geoper));renderGeo();return;}
     const row=tgt.closest('#admDash [data-geok]');
     if(row){const g=geoGroupes.find(x=>x.k===row.dataset.geok);if(!g)return;
       const enHaiti=g.cc==='HT',gl=row.closest('[data-adview="kat"]')?geoBig:geoMini;
@@ -10776,18 +10858,23 @@ window.VB_statsPronosHtml=function(st,titre,note,lib){
   // du site) reste modeste, un vrai .range() cote serveur n'apporterait
   // rien de plus fiable ici.
   // ============================================================================
-  let admRevTxOffset=0;
+  let admRevTxOffset=0, admRevTxGen=0;
   const REV_TX_PAGE=15;
   async function renderRevenueTransactions(reset){
     const list=document.getElementById('admRevTxList');
     const moreBtn=document.getElementById('admRevTxMore');
     if(!list)return;
-    if(reset){admRevTxOffset=0;}
+    if(reset){admRevTxOffset=0;admRevTxGen++;}
+    const gen=admRevTxGen;   // 03/12 : un affichage plus récent (autre période) annule celui-ci -> jamais de doublons
     const sb=window.VB_getSupabase&&window.VB_getSupabase();
     if(!sb){list.innerHTML='<div class="admdash-empty">'+t('adm_k_offline')+'</div>';if(moreBtn)moreBtn.style.display='none';return;}
     if(admRevTxOffset===0)list.innerHTML='<div class="admdash-empty">'+t('adm_k_loading')+'</div>';
     try{
-      const [pays,users]=await Promise.all([chargerPaiements(),chargerUsers()]);
+      const [tousPays,users]=await Promise.all([chargerPaiements(),chargerUsers()]);
+      if(gen!==admRevTxGen)return;
+      // 03/12 : filtre de période de la page (date du paiement) ; « Tout » = toute la liste, comme avant.
+      const debutTx=revPer==='0'?0:debutPeriodeRev(revPer);
+      const pays=debutTx?tousPays.filter(p=>(Date.parse(p.created_at)||0)>=debutTx):tousPays;
       const usersById={};users.forEach(u=>{usersById[u.id]=u;});
       if(admRevTxOffset===0)list.innerHTML='';
       if(!pays.length){

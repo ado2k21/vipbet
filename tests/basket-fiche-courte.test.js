@@ -92,6 +92,47 @@ cas('fiche courte impossible -> aucune fiche (jamais l\'ancienne methode qui emp
   if (c.fiche) assert.ok(c.fiche.selections.length <= bot.MAX_SELECTIONS_SANS_NBA);
 });
 
+// 03/12 (James : « sans NBA c'est max 3 ») : fiche du 03/12 = 0 match NBA mais 5 matchs, parce que le
+// pool contenait 1 match NBA (très favori, jamais choisi). limiterFicheSansNBA refait ces fiches à 3 max.
+cas('fiche finale SANS NBA de plus de 3 matchs (pool avec 1 NBA) -> refaite avec 2 ou 3 matchs, toujours sans NBA', () => {
+  let trouvees = 0, refaites = 0;
+  for (let s = 1; s <= 400; s++) {
+    const pool = poolAleatoire(5000 + s, 14).filter(b => b.league !== 'NBA');
+    pool.push({ gameId: 999999, market: 'mk_basket_1x2', pick: 'Victoire : Home', odd: 1.2, league: 'NBA', leagueCountry: 'USA', scoreFiabilite: 0.5, facteurSegment: 0.9 });
+    for (const cible of [10, 15, 18]) {
+      const c = bot.cascadeFicheBasket(pool, cible, graine(s));
+      if (!c.fiche || c.fiche.selections.some(b => b.league === 'NBA') || c.fiche.selections.length <= 3) continue;
+      trouvees++;
+      const l = bot.limiterFicheSansNBA(c, [pool, pool], cible, () => graine(s));
+      assert.ok(l.refaite, 'refaite');
+      refaites++;
+      assert.ok(l.cascade.fiche.selections.length >= 2 && l.cascade.fiche.selections.length <= 3, 'nb ' + l.cascade.fiche.selections.length);
+      assert.ok(!l.cascade.fiche.selections.some(b => b.league === 'NBA'));
+      assert.strictEqual(l.avant, c.fiche.selections.length);
+    }
+  }
+  console.log(`      fiches sans NBA de plus de 3 matchs : ${trouvees}, refaites à 3 max : ${refaites}`);
+  assert.ok(trouvees > 50, 'assez de cas : ' + trouvees);
+});
+cas('fiche AVEC NBA, ou sans NBA déjà <= 3 matchs : jamais touchée (même objet)', () => {
+  for (let s = 1; s <= 200; s++) {
+    const pool = poolAleatoire(7000 + s, 12);
+    const c = bot.cascadeFicheBasket(pool, 8, graine(s));
+    if (!c.fiche) continue;
+    const garde = c.fiche.selections.some(b => b.league === 'NBA') || c.fiche.selections.length <= 3;
+    const l = bot.limiterFicheSansNBA(c, [pool], 8, () => graine(s));
+    if (garde) { assert.strictEqual(l.cascade, c); assert.ok(!l.refaite && !l.erreur); }
+  }
+  const vide = { fiche: null, paliers: [] };
+  assert.strictEqual(bot.limiterFicheSansNBA(vide, [[]], 5, () => graine(1)).cascade, vide);
+});
+cas('impossible de faire 2-3 matchs : fiche d\'origine gardée + erreur notée', () => {
+  const sel = g => ({ gameId: g, market: 'mk_basket_1x2', pick: 'Victoire : Home', odd: 1.5, league: 'Liga', scoreFiabilite: 0.7, facteurSegment: 0.9 });
+  const c = { fiche: { selections: [1, 2, 3, 4, 5].map(sel), coteTotale: 7.6 }, paliers: [8], cibleRetenue: 8 };
+  const l = bot.limiterFicheSansNBA(c, [[sel(1)]], 8, () => graine(1));
+  assert.strictEqual(l.cascade, c); assert.ok(/impossible/.test(l.erreur));
+});
+
 const VIEUX = process.env.VIEUX_BOT;
 if (VIEUX) {
   cas('365 dates (tirage reel 2-20), jour sans NBA : ancien vs nouveau', () => {
