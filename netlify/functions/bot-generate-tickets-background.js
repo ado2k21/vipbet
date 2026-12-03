@@ -1185,6 +1185,17 @@ async function recupererFiabiliteMarches() {
   return carte;
 }
 
+// 03/12 (James) — FICHE DU JOUR : nombre de matchs raisonnable pour une cote de 2 à 15.
+// Bornes des anciens paliers (2 a 6 ; 2 a 4 pour une cote de 4 ou moins) et cote moyenne par match
+// entre 1,30 et 1,90. Ex. : 3 -> 2-4 ; 6 -> 3-6 ; 10 -> 4-6 ; 14 -> 5-6.
+function bornesMatchsFicheDuJour(cote) {
+  const c = Math.max(1.01, Number(cote) || 2);
+  const plafond = c <= 4 ? 4 : 6;
+  const nMin = Math.min(plafond, Math.max(2, Math.ceil(Math.log(c) / Math.log(1.90) - 1e-9)));
+  const nMax = Math.max(nMin, Math.min(plafond, Math.floor(Math.log(c) / Math.log(1.30) + 1e-9)));
+  return [nMin, nMax];
+}
+
 // Score de sélection = mélange entre la probabilité implicite du
 // bookmaker pour CE MATCH précis (1/cote — toujours disponible, vraie
 // donnée de marché) et le taux de réussite RÉEL observé pour ce
@@ -3758,11 +3769,21 @@ async function handler(event) {
   // Style du jour, par palier : 'classique' (ancien systeme) ou 'varie' (nouveau), au hasard.
   const tirerStyle = () => (hasardJour() < 0.5 ? 'classique' : 'varie');
   const style1 = tirerStyle(), style2 = tirerStyle(), style3 = tirerStyle(), stylePauvre = tirerStyle();
+  // 03/12 (James) — FICHE DU JOUR : une seule fiche remplace les paliers 1 et 2 (qui sortaient presque
+  // toujours 2/3 ou 5/6). Cote tirée au hasard entre 2 et 15, et nombre de matchs tiré au hasard, mais
+  // TOUJOURS raisonnable pour la cote (voir bornesMatchsFicheDuJour) : cote 3 -> 2 a 4 matchs ;
+  // 6 -> 3 a 6 ; 10 -> 4 a 6 ; 14 -> 5 ou 6. Jamais 3 en 6, jamais 14 en 2.
+  // Tirages faits APRES tous les autres : les tirages existants du jour ne changent pas.
+  // La grosse cote (palier 3), le basket, le score exact et le jour pauvre ne sont PAS supprimés.
+  const FICHE_DU_JOUR_UNIQUE = true;
+  const cibleFicheDuJour = tirerCible(2, 15);
+  const [nMinFdj, nMaxFdj] = bornesMatchsFicheDuJour(cibleFicheDuJour);
+  const nbMatchsFicheDuJour = tirerEntier(nMinFdj, nMaxFdj);
   stats.ciblesDuJour = { palier1: ciblePalier1, palier2: ciblePalier2, palier3: ciblePalier3, maxPalier3, jourPauvre: cibleJourPauvre,
     nbMatchsPalier1, nbMatchsPalier2, styles: { palier1: style1, palier2: style2, palier3: style3, jourPauvre: stylePauvre },
     fiabiliteDuJour: fiabiliteDuJour == null ? null : Math.round(fiabiliteDuJour * 1000) / 1000 };
 
-  const PALIERS_JOUR_RICHE = [
+  const PALIERS_JOUR_RICHE_AVANT = [
     { nom: `Palier 1 (2-4, vise ${ciblePalier1})`,  cibleMin: ciblePalier1, cibleMax: 4,  avecRepli: true, nbMatchsVise: nbMatchsPalier1,
       style: style1, classique: { cibleMin: 2 } },
     { nom: `Palier 2 (4-15, vise ${ciblePalier2})`, cibleMin: ciblePalier2, cibleMax: 15, avecRepli: false, seuilPublication: 4, nbMatchsVise: nbMatchsPalier2,
@@ -3774,6 +3795,13 @@ async function handler(event) {
       maxSelectionsOverride: maxSelectionsEffortMax, coteMinSelection: 1.25,
       style: style3, classique: { cibleMin: CIBLE_GARANTIE, pousser: true, maxSel: maxSelectionsEffortMax } }
   ];
+  const PALIERS_JOUR_RICHE = FICHE_DU_JOUR_UNIQUE ? [
+    { nom: `Fiche du jour (2-15, vise ${cibleFicheDuJour})`, mode: 'ficheDuJour', cibleMin: cibleFicheDuJour, cibleMax: 15, avecRepli: true, nbMatchsVise: nbMatchsFicheDuJour, nbMatchsPossibles: [nMinFdj, nMaxFdj],
+      classique: { cibleMin: 2 } },
+    Object.assign({}, PALIERS_JOUR_RICHE_AVANT[2], { mode: 'apprenant' })
+  ] : PALIERS_JOUR_RICHE_AVANT;
+  if (FICHE_DU_JOUR_UNIQUE) stats.ciblesDuJour.ficheDuJour = cibleFicheDuJour;
+  if (FICHE_DU_JOUR_UNIQUE) stats.ciblesDuJour.nbMatchsFicheDuJour = nbMatchsFicheDuJour;
   const PALIER_JOUR_PAUVRE = [
     { nom: `Fiche unique (2-15, jour pauvre, vise ${cibleJourPauvre})`, cibleMin: cibleJourPauvre, cibleMax: 15, avecRepli: true,
       style: stylePauvre, classique: { cibleMin: 2 } }
@@ -3957,12 +3985,12 @@ async function handler(event) {
     // Chaque version travaille sur ses PROPRES copies (aucune trace d'une version ecartee).
     const construire = cfg => {
       const buteursV = new Set(buteursUtilises), equipesV = new Map(equipesUtilisees), marchesJourV = new Map(marchesUtiliseesJour);
-      const f = construireFiche(poolFoot, plans[0], {
+      const f = construireFiche(cfg.pool || poolFoot, plans[0], {
         buteursUtilises: buteursV, equipesUtilisees: equipesV, selectionsExclues, selectionsParFixture, matchUsageCount,
         fixturesExclues: partageAvecScoreExact ? fixturesExclusesNormales : fixturesUtiliseesScoreExact,
         scoresExactsParFixture: partageAvecScoreExact ? scoresExactsParFixture : null,
         nbMatchsDisponibles, marchesUtiliseesJour: marchesJourV, marchesHier,
-        cibleMinOverride: cfg.cibleMin, cibleMaxOverride: palier.cibleMax,
+        cibleMinOverride: cfg.cibleMin, cibleMaxOverride: cfg.cibleMax != null ? cfg.cibleMax : palier.cibleMax,
         pousserVersCibleMax: cfg.pousser || false,
         maxSelectionsOverride: cfg.maxSel,
         coteMinSelection: cfg.coteMin,
@@ -4009,7 +4037,112 @@ async function handler(event) {
       return g.valide && g.coteTotale >= seuilS;
     };
     let choisie, styleRetenu;
-    if (palier.style === 'varie') {
+    const arr2 = x => Math.round(x * 100) / 100;
+    if (palier.mode === 'ficheDuJour') {
+      const X = palier.cibleMin;
+      const versions = [construire({ cibleMin: X })];
+      for (let n = 2; n <= 7; n++) versions.push(construire({ cibleMin: X, maxSel: n, coteMin: arr2(Math.max(1.2, Math.pow(X, 1 / n) * 0.9)) }));
+      // Versions au nombre de matchs tiré (et ses voisins dans les bornes) : pronostics dont la cote tourne
+      // autour de X^(1/n), avec plusieurs largeurs de bande pour tenir ce nombre de matchs.
+      const nV = palier.nbMatchsVise;
+      for (const n of [nV, nV - 1, nV + 1]) {
+        if (n < palier.nbMatchsPossibles[0] || n > palier.nbMatchsPossibles[1]) continue;
+        const m = Math.pow(X, 1 / n);
+        for (const f of [1.06, 1.1, 1.15, 1.22, 1.3, 1.45]) {
+          const hi = m * f;
+          // bande centrée, et bande « au-dessus » (chaque match >= cote moyenne : la fiche atteint la cible)
+          for (const lo of [Math.max(1.2, m / f), Math.max(1.2, m)]) {
+            if (lo > hi) continue;
+            for (const cm of [X, X * 0.94])
+              versions.push(construire({ pool: poolFoot.filter(b => b.odd >= lo && b.odd <= hi), cibleMin: arr2(cm), maxSel: n }));
+          }
+        }
+      }
+      const PROCHE = Math.log(1.15); // à 15 % de la cible au plus
+      const [nMinP, nMaxP] = palier.nbMatchsPossibles;
+      const dansBornes = v => v.f.selections.length >= nMinP && v.f.selections.length <= nMaxP;
+      // Raisonnable pour SA propre cote (sert seulement si rien n'est possible dans les bornes de la cible).
+      const raisonnable = v => { const [a, z] = bornesMatchsFicheDuJour(v.f.coteTotale); return v.f.selections.length >= a && v.f.selections.length <= z; };
+      // Toujours : cote >= 2 et nombre de matchs raisonnable pour la cote obtenue.
+      const ok = v => estValide(v) && v.f.coteTotale >= 2 && raisonnable(v);
+      let valides = versions.filter(v => ok(v) && dansBornes(v));
+      if (!valides.length) valides = versions.filter(ok);
+      valides = valides.sort((x, y) => {
+        const px = ecart(x) <= PROCHE, py = ecart(y) <= PROCHE;
+        if (px !== py) return px ? -1 : 1;
+        if (px && py) {
+          const dn = Math.abs(x.f.selections.length - nV) - Math.abs(y.f.selections.length - nV);
+          if (dn) return dn;
+        }
+        return ecart(x) - ecart(y);
+      });
+      // Ne céder des matchs à la grosse cote QUE si elle peut vraiment passer 16 après cette fiche.
+      const coteSuivanteApres = v => {
+        if (!palierSuivant || !palierSuivant.classique) return Infinity;
+        const exclusV = new Set(partageAvecScoreExact ? fixturesExclusesNormales : fixturesUtiliseesScoreExact);
+        const selExclV = new Set(selectionsExclues);
+        v.f.selections.forEach(x => { exclusV.add(x.fixtureId); selExclV.add(`${x.fixtureId}|${x.market}|${x.pick}`); });
+        const g = construireFiche(poolFoot, plans[0], {
+          buteursUtilises: new Set(v.buteursV), equipesUtilisees: new Map(v.equipesV), selectionsExclues: selExclV, selectionsParFixture, matchUsageCount,
+          fixturesExclues: exclusV, scoresExactsParFixture: partageAvecScoreExact ? scoresExactsParFixture : null,
+          nbMatchsDisponibles, marchesUtiliseesJour: new Map(v.marchesJourV), marchesHier,
+          cibleMinOverride: palierSuivant.classique.cibleMin, cibleMaxOverride: palierSuivant.cibleMax,
+          pousserVersCibleMax: palierSuivant.classique.pousser || false, maxSelectionsOverride: palierSuivant.classique.maxSel,
+          buteurBloqueAutreFiche: buteurDejaUtiliseAujourdhuiAilleurs
+        });
+        return g.valide ? g.coteTotale : 0;
+      };
+      const laissePalier3 = valides.find(v => coteSuivanteApres(v) >= 16);
+      const premier = valides[0] || null;
+      // 03/12 (James) : le bot ne doit pas être paresseux pour la grosse cote. Si aucune version ne lui laisse
+      // de quoi passer 16, on garde, parmi les fiches du jour proches de la cible, celle qui lui laisse le plus.
+      let meilleurPourP3 = null;
+      if (premier && !laissePalier3 && coteSuivanteApres(premier) < 16) {
+        const proches = valides.filter(v => ecart(v) <= PROCHE);
+        let best = -1;
+        for (const v of proches) { const c = coteSuivanteApres(v); if (c > best + 0.01) { best = c; meilleurPourP3 = v; } }
+      }
+      choisie = (premier && coteSuivanteApres(premier) >= 16) ? premier : (laissePalier3 || meilleurPourP3 || premier);
+      styleRetenu = choisie ? 'fiche du jour' + (choisie !== premier ? ' (laisse des matchs à la grosse cote)' : '') : null;
+      if (!choisie) { choisie = vClassique || variantes[0]; styleRetenu = 'fiche du jour : secours ancienne construction (hors bornes possible)'; }
+      stats.ficheDuJour = { vise: X, nbMatchsVise: nV, bornes: palier.nbMatchsPossibles, publiee: choisie && choisie.f.valide ? choisie.f.coteTotale : null, matchs: choisie ? choisie.f.selections.length : 0,
+        versions: versions.map(v => `${v.f.selections.length}m:${v.f.coteTotale}${estValide(v) ? '' : '(x)'}`) };
+    } else if (palier.mode === 'apprenant') {
+      const T = palier.cibleMin;
+      // Chance estimée = scoreFiabilite (apprentissage championnat + type de pronostic, inchangé).
+      // 03/12 : une correction « par tranche de cote » avait été essayée ; testée sur le passé (887
+      // pronostics, apprentissage avec les jours d'avant seulement) elle triait MOINS bien (AUC 0,621
+      // contre 0,630) -> retirée (décision James).
+      const poolCorr = poolFoot;
+      const chance = v => v.f.selections.reduce((p, x) => p * Math.min(0.97, x.scoreFiabilite != null ? x.scoreFiabilite : 1 / x.odd), 1);
+      const nMax = Math.min(12, palier.maxSelectionsOverride || 10);
+      const versions = [];
+      for (let n = 3; n <= nMax; n++) {
+        versions.push(construire({ pool: poolCorr, cibleMin: T, maxSel: n, coteMin: palier.coteMinSelection }));
+        const cm = arr2(Math.pow(T, 1 / n) * 0.9);
+        if (cm > (palier.coteMinSelection || 0)) versions.push(construire({ pool: poolCorr, cibleMin: T, maxSel: n, coteMin: cm }));
+      }
+      // 03/12 (relecture) : l'ancienne construction peut aller jusqu'à 18 matchs -> gardée seulement si elle
+      // respecte le maximum de 12 ; sinon elle ne sert que de secours (aucune version de 3 à 12 valide).
+      if (vClassique && vClassique.f.selections.length <= nMax) versions.push(vClassique);
+      const valides = versions.filter(estValide);
+      const parChance = l => l.slice().sort((x, y) => (chance(y) - chance(x)) || (ecart(x) - ecart(y)));
+      const zone = valides.filter(v => v.f.coteTotale >= Math.max(16, 0.75 * T));
+      const au16 = valides.filter(v => v.f.coteTotale >= 16);
+      // 03/12 (James, choix B) : cote visée impossible -> au moins la MOITIE de la cote visée (meilleure chance),
+      // sinon la plus haute cote atteignable au-dessus de 16. Les jours de tirage haut gardent une vraie grosse cote.
+      const moitie = valides.filter(v => v.f.coteTotale >= Math.max(16, 0.5 * T));
+      if (zone.length) { choisie = parChance(zone)[0]; styleRetenu = 'apprenant (zone de la cote visée)'; }
+      else if (moitie.length) { choisie = parChance(moitie)[0]; styleRetenu = 'apprenant (au moins la moitié de la cote visée)'; }
+      else if (au16.length) { choisie = au16.slice().sort((x, y) => y.f.coteTotale - x.f.coteTotale)[0]; styleRetenu = 'apprenant (plus haute cote atteignable au-dessus de 16)'; }
+      else if (valides.length) { choisie = valides.slice().sort((x, y) => y.f.coteTotale - x.f.coteTotale)[0]; styleRetenu = 'apprenant (filet : meilleure cote atteinte)'; }
+      else { choisie = vClassique || variantes[0]; styleRetenu = 'apprenant (secours)'; }
+      const vu = new Set();
+      stats.palier3 = { vise: T, retenue: choisie && choisie.f.valide ? { matchs: choisie.f.selections.length, cote: choisie.f.coteTotale, chances: Math.round(chance(choisie) * 1000) / 10 } : null,
+        versions: valides.map(v => ({ matchs: v.f.selections.length, cote: v.f.coteTotale, chances: Math.round(chance(v) * 1000) / 10 }))
+          .filter(x => { const k = x.matchs + ':' + x.cote; if (vu.has(k)) return false; vu.add(k); return true; })
+          .sort((a, b) => a.matchs - b.matchs).slice(0, 14) };
+    } else if (palier.style === 'varie') {
       if (meilleureVariante && (!estValide(vClassique) || suivantPossibleApres(meilleureVariante) || !suivantPossibleApres(vClassique))) { choisie = meilleureVariante; styleRetenu = 'varie'; }
       else { choisie = vClassique || variantes[0]; styleRetenu = meilleureVariante ? 'classique (garde fiche suivante)' : 'classique (secours)'; }
     } else {
@@ -4163,6 +4296,8 @@ module.exports.API_SPORTS_KEY = API_SPORTS_KEY;
 module.exports.recupererFiabiliteMarches = recupererFiabiliteMarches;
 module.exports.annoterPoolAvecFiabilite = annoterPoolAvecFiabilite;
 module.exports.annoterPoolAvecBSD = annoterPoolAvecBSD;
+// 03/12 : fiche du jour (tests/fiche-du-jour.test.js).
+module.exports.bornesMatchsFicheDuJour = bornesMatchsFicheDuJour;
 // Exports ajoutés (28/08 v5, conversion en fonction Background) — pour que
 // bot-diagnostics.js (fonction normale, synchrone, séparée) puisse
 // reconstruire tous les modes ?diag=... sans dupliquer une seule ligne de
