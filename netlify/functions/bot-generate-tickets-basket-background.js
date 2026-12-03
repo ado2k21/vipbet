@@ -264,6 +264,10 @@ async function apiSportsGetBasketRaw(path, params) {
 const ODDS_API_KEY = (process.env.ODDS_API_KEY || '').trim();
 const ODDS_API_HOST = 'api.the-odds-api.com';
 let _sourceBasketActuelle = 'api-sports'; // trace pour recupererCoteParMatchBasket, jamais lue ailleurs
+// 03/12 (James) : matchs NBA PRÉVUS selon API-Sports (source « mixte »). The Odds API ne liste que les
+// matchs déjà cotés : le 02/12 au soir, 3 NBA prévus le 03/12 mais 1 seul chez The Odds API -> le report
+// à 13h ne s'est pas déclenché. Lu seulement par la décision « reporter à 13h ».
+let _nbaPrevusApiSports = [];
 let _cacheOddsApiBasket = new Map(); // gameId ENTIER NÉGATIF (id The Odds API encodé, voir lib/id-source.js) -> oddsItem à la forme API-Sports
 
 // Mêmes en-têtes de quota qu'API-Sports (x-requests-*, jamais x-ratelimit-*
@@ -590,6 +594,7 @@ const stats = {
 };
 function resetStatsBasket() {
   stats.demarre = new Date().toISOString();
+  _nbaPrevusApiSports = [];
   stats.oddsApi = null; // 20/11 : état The Odds API de CE passage (quota épuisé / cache)
   stats.dateCible = null;
   stats.urgence = false;
@@ -710,6 +715,24 @@ const BASKET_MAX_MINUTES = 23 * 60 + 59;
 // SOUS ce seuil de matchs NBA, les matchs API-Sports (hors NBA, déjà fournie par The Odds API -> jamais de
 // doublon) sont ajoutés. Au-dessus : comportement d'avant, inchangé (The Odds API seule).
 const SEUIL_MATCHS_ODDS_API_SEULE = 4;
+// 03/12 (James : « sans NBA c'est max 3 ») : le 03/12, la fiche n'avait AUCUN match NBA mais 5 matchs
+// (le pool contenait 1 match NBA, donc la règle « jour sans NBA » ne s'appliquait pas). Toute fiche
+// finale SANS match NBA est refaite avec 2 ou 3 matchs : même cote du jour, mêmes réglages que « jour
+// sans NBA », sélections NBA retirées des pools. Fiche avec NBA, ou déjà <= 3 matchs : inchangée.
+// Impossible (très rare) : la fiche d'origine est gardée et l'erreur est notée dans le journal.
+function limiterFicheSansNBA(cascade, pools, cible, hasard) {
+  const estNBAb = b => String((b && b.league) || '').trim().toUpperCase() === 'NBA';
+  const f = cascade && cascade.fiche;
+  if (!f || f.selections.some(estNBAb) || f.selections.length <= MAX_SELECTIONS_SANS_NBA) return { cascade };
+  const essais = [[pools[0], { partTotaux: PART_MIN_TOTAUX, kMax: MAX_SELECTIONS_SANS_NBA }], [pools[0], { kMax: MAX_SELECTIONS_SANS_NBA }]];
+  if (pools[1]) essais.push([pools[1], { kMax: MAX_SELECTIONS_SANS_NBA }]);
+  for (const [pool, opt] of essais) {
+    const c = cascadeFicheBasket((pool || []).filter(b => !estNBAb(b)), cible, hasard(), opt);
+    if (c.fiche) return { cascade: c, refaite: true, avant: f.selections.length };
+  }
+  return { cascade, erreur: `fiche sans NBA : impossible de la refaire avec ${MAX_SELECTIONS_SANS_NBA} matchs — fiche de ${f.selections.length} matchs gardée.` };
+}
+
 async function recupererMatchsBasketJour(dateCible) {
   const reponseOdds = await recupererMatchsBasketJourOddsApi(dateCible);
   if (reponseOdds.length >= SEUIL_MATCHS_ODDS_API_SEULE) {
@@ -726,6 +749,7 @@ async function recupererMatchsBasketJour(dateCible) {
   }
   if (reponseOdds.length && reponseApi.length) {
     const autres = reponseApi.filter(g => String((g && g.league && g.league.name) || '').trim().toUpperCase() !== 'NBA');
+    _nbaPrevusApiSports = reponseApi.filter(g => !autres.includes(g));   // 03/12 : comptage seulement (jamais candidats)
     _sourceBasketActuelle = 'mixte';   // cotes : The Odds API pour SES matchs (cache), API-Sports pour les autres
     stats.sourceBasket = 'mixte';
     stats.sourceMixte = { oddsApi: reponseOdds.length, apiSports: autres.length };
@@ -1548,7 +1572,17 @@ async function handler(event) {
   // 02/12 : décision « reporter à 13h » (19h/22h seulement, jamais à 13h). Cotes NBA lues d'abord
   // (même fonction, mêmes caches : relues gratuitement plus bas si la fiche est faite ce soir).
   const idsNBA = candidats.filter(estMatchNBA);
-  if ((!passage13h && idsNBA.length >= MIN_MATCHS_NBA_REPORT) || (passage13h && !dernierEssaiReport)) {
+  // 03/12 : matchs NBA PRÉVUS = le plus grand des deux comptes (The Odds API ne liste que les matchs
+  // déjà cotés ; API-Sports les liste tous). Mêmes filtres que les candidats : à venir, ce jour-là, heures.
+  const nbaPrevusApiSports = _nbaPrevusApiSports.filter(g => {
+    if (!g || !g.date || STATUTS_ACCEPTES.indexOf(g.status && g.status.short) === -1) return false;
+    const h = heureHaitiDuMatch(g.date);
+    if (!h || h.iso !== dateCible) return false;
+    const mn = h.heureNum * 60 + h.minuteNum;
+    return mn >= minutesMinMatch && mn <= BASKET_MAX_MINUTES;
+  }).length;
+  const nbMatchsNBAPrevus = Math.max(idsNBA.length, nbaPrevusApiSports);
+  if ((!passage13h && nbMatchsNBAPrevus >= MIN_MATCHS_NBA_REPORT) || (passage13h && !dernierEssaiReport)) {
     let nbaCotes = 0;
     for (let i = 0; i < idsNBA.length && nbaCotes < MIN_MATCHS_NBA_REPORT; i++) {
       if (quotaInterneEpuiseBasket) break;
@@ -1556,15 +1590,15 @@ async function handler(event) {
       if (coteUtilisable(await recupererCoteParMatchBasket(idsNBA[i]))) nbaCotes++;
       if (!sansAppel && nbaCotes < MIN_MATCHS_NBA_REPORT && i < idsNBA.length - 1) await attendre(6500);
     }
-    stats.reportNBA = { matchsNBA: idsNBA.length, matchsNBACotes: nbaCotes, reporte: false };
+    stats.reportNBA = { matchsNBA: nbMatchsNBAPrevus, matchsNBAOddsApi: idsNBA.length, matchsNBACotes: nbaCotes, reporte: false };
     if (passage13h) {
       // Essai 13h-15h30 : fiche seulement si au moins 2 matchs NBA sont cotés, sinon on réessaie.
       if (nbaCotes < MIN_MATCHS_NBA_REPORT) {
         await logFinal();
-        return { statusCode: 200, body: `Fiche reportée : ${nbaCotes} match NBA coté sur ${idsNBA.length} — nouvel essai dans 30 min (dernier à 16h).` };
+        return { statusCode: 200, body: `Fiche reportée : ${nbaCotes} match NBA coté sur ${nbMatchsNBAPrevus} — nouvel essai dans 30 min (dernier à 16h).` };
       }
     } else if (nbaCotes < MIN_MATCHS_NBA_REPORT && !quotaInterneEpuiseBasket) {
-      await ecrireCacheBasket(cleReportNBA(dateCible), { reporte: true, matchsNBA: idsNBA.length, matchsNBACotes: nbaCotes, at: new Date().toISOString() });
+      await ecrireCacheBasket(cleReportNBA(dateCible), { reporte: true, matchsNBA: nbMatchsNBAPrevus, matchsNBACotes: nbaCotes, at: new Date().toISOString() });
       // Sécurité : sans marqueur relu, 13h ne saurait pas qu'il faut faire la fiche -> on ne reporte
       // PAS (fiche faite ce soir comme d'habitude). Jamais une journée sans fiche à cause du report.
       let relu = null;
@@ -1573,7 +1607,7 @@ async function handler(event) {
         stats.reportNBA.reporte = true;
         stats.reporte13h = dateCible;
         await logFinal();
-        return { statusCode: 200, body: `${idsNBA.length} matchs NBA le ${dateCible} mais ${nbaCotes} avec une cote — fiche basket reportée à 13h.` };
+        return { statusCode: 200, body: `${nbMatchsNBAPrevus} matchs NBA le ${dateCible} mais ${nbaCotes} avec une cote — fiche basket reportée à 13h.` };
       }
       stats.erreurs.push('report 13h impossible (marqueur non enregistré) — fiche faite ce soir comme d\'habitude.');
     }
@@ -1727,6 +1761,16 @@ async function handler(event) {
     const hasardRepli = pseudoAleatoireBasket(hash32Basket('basket-nb-' + String(dateCible)));
     cascadeBasket = cascadeFicheBasket(avecPrioriteNBA(poolBasketFiltre), cibleDuJour, hasardRepli);
   }
+  // 03/12 (James : « sans NBA c'est max 3 ») : le 03/12, la fiche n'avait AUCUN match NBA mais 5 matchs
+  // (le pool contenait 1 match NBA, donc la règle « jour sans NBA » ne s'appliquait pas). Toute fiche
+  // finale SANS match NBA est donc refaite avec 2 ou 3 matchs (même cote du jour, mêmes réglages que
+  // « jour sans NBA », sélections NBA retirées du pool). Fiche avec NBA : inchangée.
+  {
+    const l = limiterFicheSansNBA(cascadeBasket, [poolRenforceMixte, poolBasketFiltre], cibleDuJour, () => pseudoAleatoireBasket(hash32Basket('basket-nb-' + String(dateCible))));
+    if (l.refaite) stats.sansNBA = { maxMatchs: MAX_SELECTIONS_SANS_NBA, cible: cibleDuJour, cibleAtteinte: l.cascade.cibleRetenue, refaite: l.avant };
+    if (l.erreur) stats.erreurs.push(l.erreur);
+    cascadeBasket = l.cascade;
+  }
   const paliersCascadeBasket = cascadeBasket.paliers;
   let fiche = cascadeBasket.fiche, cibleRetenueBasket = cascadeBasket.cibleRetenue;
   stats.methodeFiche = cascadeBasket.methode; // 'optimisee' (peu de sélections) ou 'classique' — transparence pure
@@ -1804,6 +1848,7 @@ module.exports.tirerCibleDuJourBasket = tirerCibleDuJourBasket;
 module.exports.construireFicheBasket = construireFicheBasket;
 module.exports.cascadeFicheBasket = cascadeFicheBasket;
 module.exports.MAX_SELECTIONS_SANS_NBA = MAX_SELECTIONS_SANS_NBA;
+module.exports.limiterFicheSansNBA = limiterFicheSansNBA;
 module.exports.SEUIL_MATCHS_ODDS_API_SEULE = SEUIL_MATCHS_ODDS_API_SEULE;
 module.exports.construireFicheBasketOptimisee = construireFicheBasketOptimisee;
 module.exports.construireFicheBasketClassique = construireFicheBasketClassique;

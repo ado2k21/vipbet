@@ -2338,8 +2338,10 @@ body:has(:is(.authpage,.dash,.legalpage,.faqpage).open) :is(.lp-nav,.ticker,.lp-
 .dash-fbtn[hidden]{display:none}
 .adm-pay-plans{flex-wrap:wrap;border-radius:18px}
 .adm-pay-plans:empty{display:none}
-.ov-rev-per{margin:-4px 0 12px;gap:6px}
-.ov-rev-per .adm-src-chip{padding:5px 11px;font-size:12px}
+/* 03/12 : un seul filtre de période en haut de page (Vue d'ensemble, Revenus, Carte) */
+.adm-per-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 16px;padding:10px 12px;border:1px solid var(--ov-line,rgba(244,243,237,.08));border-radius:14px;background:var(--ov-card,#0A1324);position:sticky;top:0;z-index:5}
+.adm-per-bar .adm-src-chips{margin:0;gap:6px}
+.adm-per-lbl{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:rgba(244,243,237,.6)}
 .dash-count{margin-left:auto;font-size:12.5px;color:var(--gris);font-family:var(--mono)}
 
 /* --- Fiche (ticket) --- */
@@ -6178,6 +6180,15 @@ html[lang=en] .authpage:not(:has(#authModeLogin.on)) .wiz-head:has(.wiz-node:nth
         </div>
       </div>
 
+      <div class="adm-per-bar" id="admPerHome">
+        <span class="adm-per-lbl" data-i18n="adm_per_filter">Peryòd</span>
+        <div class="adm-src-chips">
+          <button type="button" class="adm-src-chip" data-per="jour" data-i18n="adm_per_jour">Jodi a</button>
+          <button type="button" class="adm-src-chip" data-per="7" data-i18n="adm_per_7">7 jou</button>
+          <button type="button" class="adm-src-chip" data-per="30" data-i18n="adm_per_30">30 jou</button>
+          <button type="button" class="adm-src-chip on" data-per="0" data-i18n="adm_per_all">Tout</button>
+        </div>
+      </div>
       <section class="ov-sec">
         <div class="ov-sec-h" data-i18n="ov_kpis_h">Indicateurs clés</div>
         <div class="ov-kpis" id="admKpisHome">
@@ -6187,12 +6198,6 @@ html[lang=en] .authpage:not(:has(#authModeLogin.on)) .wiz-head:has(.wiz-node:nth
 
       <section class="ov-sec">
         <div class="ov-sec-h" data-i18n="adm_rev_h">Revni</div>
-        <div class="adm-src-chips ov-rev-per">
-          <button type="button" class="adm-src-chip" data-revper="jour" data-i18n="adm_per_jour">Jodi a</button>
-          <button type="button" class="adm-src-chip" data-revper="7" data-i18n="adm_per_7">7 jou</button>
-          <button type="button" class="adm-src-chip" data-revper="30" data-i18n="adm_per_30">30 jou</button>
-          <button type="button" class="adm-src-chip on" data-revper="0" data-i18n="adm_per_all">Tout</button>
-        </div>
         <div class="ov-rev" id="admRevCards">
           <div class="rev-card"><span class="admdash-empty" style="padding:6px 0" data-i18n="adm_k_loading">Chajman...</span></div>
         </div>
@@ -6205,10 +6210,6 @@ html[lang=en] .authpage:not(:has(#authModeLogin.on)) .wiz-head:has(.wiz-node:nth
           <div class="geo-tabs">
             <button type="button" class="adm-src-chip on" data-geovue="haiti" data-i18n="adm_geo_haiti">Ayiti</button>
             <button type="button" class="adm-src-chip" data-geovue="monde" data-i18n="adm_geo_monde">Mond</button>
-            <span class="geo-sp"></span>
-            <button type="button" class="adm-src-chip" data-geoper="7" data-i18n="adm_per_7">7 jou</button>
-            <button type="button" class="adm-src-chip on" data-geoper="30" data-i18n="adm_per_30">30 jou</button>
-            <button type="button" class="adm-src-chip" data-geoper="0" data-i18n="adm_per_all">Tout</button>
           </div>
           <div class="geo-globe" id="admGeoGlobe"></div>
           <div class="geo-leg"><span><i style="background:#F7A21B"></i>NatCash</span><span><i style="background:#E8352B"></i>MonCash</span><span><i style="background:#A78BFA"></i>Stripe</span><span><i style="background:#F4F3ED"></i><span data-i18n="adm_geo_last">Dènye peman</span></span></div>
@@ -6220,12 +6221,6 @@ html[lang=en] .authpage:not(:has(#authModeLogin.on)) .wiz-head:has(.wiz-node:nth
 
       <section class="ov-sec" id="admStripeSec">
         <div class="ov-sec-h" data-i18n="ov_stripe_h">Stripe — paiements par carte (en dollars)</div>
-        <div class="adm-src-chips ov-rev-per">
-          <button type="button" class="adm-src-chip" data-revper="jour" data-i18n="adm_per_jour">Jodi a</button>
-          <button type="button" class="adm-src-chip" data-revper="7" data-i18n="adm_per_7">7 jou</button>
-          <button type="button" class="adm-src-chip" data-revper="30" data-i18n="adm_per_30">30 jou</button>
-          <button type="button" class="adm-src-chip on" data-revper="0" data-i18n="adm_per_all">Tout</button>
-        </div>
         <div class="ov-rev" id="admStripeCards">
           <div class="rev-card"><span class="admdash-empty" style="padding:6px 0" data-i18n="adm_k_loading">Chajman...</span></div>
         </div>
@@ -6305,6 +6300,15 @@ html[lang=en] .authpage:not(:has(#authModeLogin.on)) .wiz-head:has(.wiz-node:nth
         </div>
       </div>
 
+      <div class="adm-per-bar" id="admPerRev">
+        <span class="adm-per-lbl" data-i18n="adm_per_filter">Peryòd</span>
+        <div class="adm-src-chips">
+          <button type="button" class="adm-src-chip" data-per="jour" data-i18n="adm_per_jour">Jodi a</button>
+          <button type="button" class="adm-src-chip" data-per="7" data-i18n="adm_per_7">7 jou</button>
+          <button type="button" class="adm-src-chip" data-per="30" data-i18n="adm_per_30">30 jou</button>
+          <button type="button" class="adm-src-chip on" data-per="0" data-i18n="adm_per_all">Tout</button>
+        </div>
+      </div>
       <section class="ov-sec">
         <div class="ov-sec-h" data-i18n="ov_rev_htg_h">MonCash / NatCash (en gourdes)</div>
         <div class="ov-rev" id="admRevCardsFull">
@@ -6371,15 +6375,20 @@ html[lang=en] .authpage:not(:has(#authModeLogin.on)) .wiz-head:has(.wiz-node:nth
           <button type="button" class="ov-refresh" id="admGeoRefresh"><span data-i18n="adm_refresh">Rafrechi</span></button>
         </div>
       </div>
+      <div class="adm-per-bar" id="admPerKat">
+        <span class="adm-per-lbl" data-i18n="adm_per_filter">Peryòd</span>
+        <div class="adm-src-chips">
+          <button type="button" class="adm-src-chip" data-per="jour" data-i18n="adm_per_jour">Jodi a</button>
+          <button type="button" class="adm-src-chip" data-per="7" data-i18n="adm_per_7">7 jou</button>
+          <button type="button" class="adm-src-chip" data-per="30" data-i18n="adm_per_30">30 jou</button>
+          <button type="button" class="adm-src-chip on" data-per="0" data-i18n="adm_per_all">Tout</button>
+        </div>
+      </div>
       <section class="ov-sec">
         <div class="ov-card geo-card">
           <div class="geo-tabs">
             <button type="button" class="adm-src-chip on" data-geovue="haiti" data-i18n="adm_geo_haiti">Ayiti</button>
             <button type="button" class="adm-src-chip" data-geovue="monde" data-i18n="adm_geo_monde">Mond</button>
-            <span class="geo-sp"></span>
-            <button type="button" class="adm-src-chip" data-geoper="7" data-i18n="adm_per_7">7 jou</button>
-            <button type="button" class="adm-src-chip on" data-geoper="30" data-i18n="adm_per_30">30 jou</button>
-            <button type="button" class="adm-src-chip" data-geoper="0" data-i18n="adm_per_all">Tout</button>
           </div>
           <div class="geo-globe big" id="admGeoGlobeBig"></div>
           <div class="geo-leg"><span><i style="background:#F7A21B"></i>NatCash</span><span><i style="background:#E8352B"></i>MonCash</span><span><i style="background:#A78BFA"></i>Stripe</span><span><i style="background:#F4F3ED"></i><span data-i18n="adm_geo_last">Dènye peman</span></span></div>
@@ -6983,6 +6992,6 @@ html[lang=en] .authpage:not(:has(#authModeLogin.on)) .wiz-head:has(.wiz-node:nth
     </div>
   </div>
 </div>
-<script src="app.js?v=20261202b"></script>
+<script src="app.js?v=20261203a"></script>
 </body>
 </html>

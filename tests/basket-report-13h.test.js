@@ -74,7 +74,7 @@ const AS = [gameAS(501, 'NBA', '19:30'), gameAS(502, 'NBA', '20:00'), gameAS(503
     assert.ok(cache.has(`report-nba-13h:${D}`));
     assert.deepStrictEqual(appelsOddsAS().sort(), [501, 502, 503], 'seulement les cotes NBA, jamais Euroleague');
     assert.strictEqual(journaux.length, 1); assert.strictEqual(journaux[0].reporte13h, D);
-    assert.deepStrictEqual(journaux[0].reportNBA, { matchsNBA: 3, matchsNBACotes: 0, reporte: true });
+    assert.deepStrictEqual(journaux[0].reportNBA, { matchsNBA: 3, matchsNBAOddsApi: 3, matchsNBACotes: 0, reporte: true });
   });
   await cas('19h : marqueur de report non enregistré -> PAS de report, fiche faite ce soir (jamais un jour sans fiche)', async () => {
     SC = { odds: [], as: AS.concat([gameAS(603, 'BBL', '16:30')]), coteAS: [601, 602, 603], cachePanne: true };
@@ -148,6 +148,13 @@ const AS = [gameAS(501, 'NBA', '19:30'), gameAS(502, 'NBA', '20:00'), gameAS(503
     assert.ok(!appelsOddsAS().includes(601) && !appelsOddsAS().includes(602), 'matchs de l\'après-midi déjà trop proches');
     assert.strictEqual(journaux[0].dernierEssaiReport, true);
   });
+  await cas('16h, dernier essai, NBA sans cote et plus aucun autre match : AUCUNE fiche, proprement (pas de plantage)', async () => {
+    SC = { odds: [], as: AS, coteAS: [601, 602] }; await run(H19); tickets = []; journaux = [];
+    const r = await run(Date.UTC(2026, 11, 2, 21, 5));
+    assert.strictEqual(r.statusCode, 200); assert.strictEqual(tickets.length, 0, r.body);
+    assert.strictEqual(journaux.length, 1); assert.strictEqual(journaux[0].fichesPubliees, 0);
+    console.log('      ->', r.body);
+  });
   await cas('16h15 : fenêtre terminée, rien', async () => {
     SC = { odds: [], as: AS }; await run(H19); appels = [];
     const r = await run(Date.UTC(2026, 11, 2, 21, 20));
@@ -165,6 +172,23 @@ const AS = [gameAS(501, 'NBA', '19:30'), gameAS(502, 'NBA', '20:00'), gameAS(503
     assert.ok(/Déjà généré/.test(r.body), r.body); assert.strictEqual(tickets.length, 0);
   });
 
+  // ---- 03/12 (James) : cas réel du 02/12 au soir. 3 matchs NBA prévus le lendemain (API-Sports), mais
+  // The Odds API n'en listait qu'UN (le seul déjà coté) -> l'ancienne version comptait 1 match NBA et
+  // ne reportait pas. Désormais : 3 prévus, 1 coté -> reportée à 13h.
+  const EUROS = [601, 602, 603, 604, 605, 606, 607, 608].map((id, i) => gameAS(id, ['Euroleague', 'BBL', 'ABA League', 'NBL'][i % 4], `${String(12 + (i % 6)).padStart(2, '0')}:${i % 2 ? '30' : '00'}`));
+  await cas('03/12 (cas réel) : 3 NBA prévus, 1 seul listé et coté chez The Odds API -> reportée à 13h', async () => {
+    SC = { odds: [evNBA(1, '00:40', '2026-12-03')], as: AS.concat(EUROS), coteAS: EUROS.map(g => g.id) };
+    const r = await run(H19);
+    assert.ok(/reportée à 13h/.test(r.body), r.body);
+    assert.strictEqual(tickets.length, 0);
+    assert.deepStrictEqual(journaux[0].reportNBA, { matchsNBA: 3, matchsNBAOddsApi: 1, matchsNBACotes: 1, reporte: true });
+    assert.strictEqual(journaux[0].sourceBasket, 'mixte');
+  });
+  await cas('03/12 : 1 seul NBA prévu (coté) -> pas de report, fiche ce soir comme d\'habitude', async () => {
+    SC = { odds: [evNBA(1, '00:40', '2026-12-03')], as: [gameAS(501, 'NBA', '19:40')].concat(EUROS), coteAS: EUROS.map(g => g.id) };
+    const r = await run(H19);
+    assert.strictEqual(tickets.length, 1, r.body); assert.ok(!cache.has(`report-nba-13h:${D}`));
+  });
   // ---- « Comme d'habitude » : comparaison avec l'ancienne version si fournie
   const COMME_AVANT = [
     ['19h : 4 matchs NBA cotés -> fiche créée à 19h comme d\'habitude', () => ({ odds: [evNBA(1, '00:30', '2026-12-03'), evNBA(2, '01:00', '2026-12-03'), evNBA(3, '02:00', '2026-12-03'), evNBA(4, '02:30', '2026-12-03')], as: AS, coteAS: [601, 602] })],
