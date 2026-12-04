@@ -608,6 +608,7 @@ function resetStatsBasket() {
   stats.apprentissage = null;
   stats.nba = null; // 20/11 : priorité NBA (transparence du passage)
   stats.cibleAtteinte = null;
+  stats.choixFiabilite = null; // 05/12
   stats.sourceBasket = null;
   stats.sourceMixte = null;   // 30/11 : détail de la source « mixte »
   stats.passage13h = false;   // 02/12 : essai 13h-16h (fiche reportée)
@@ -1226,6 +1227,21 @@ const ECART_MAX_NB_SELECTIONS = 2;
 // toujours : on ne bloque jamais la fiche.
 // 16/10 : 1,45 -> 1,55 (« plus de gain ») : à cote égale, moins de sélections mais mieux payées.
 const COTE_MOYENNE_MIN_PAR_SELECTION = 1.55;
+// 05/12 (James : « la moyenne d'au moins 1,55 par match, c'est le gros problème qui fait échouer les fiches
+// basket ; c'est la fiabilité qui compte ; rien n'oblige toujours des cotes de 6 »). Constat : 4 fiches
+// gagnées sur 30 ; victoires < 1,40 : 79 % gagnées (78 % prévus), « Moins » 1,70+ : 52 % (57 %),
+// victoires 1,70+ : 41 % (49 %). Avec la moyenne minimum et le tirage qui favorise le moins de matchs,
+// le bot prenait presque toujours des 1,70-2,20. Désormais (FICHE_BASKET_FIABILITE) :
+//  1. plus de moyenne minimum par match (COTE_MOYENNE_MIN_PAR_SELECTION n'est plus appliquée) ;
+//  2. le nombre de matchs (entre kMin et kMin+2, plafonds inchangés : 3 sans NBA) est celui qui donne la
+//     MEILLEURE CHANCE ESTIMÉE (cotes x apprentissage), au lieu d'un tirage 60/30/10 ;
+//  3. la cote de la fiche peut descendre jusqu'à la MOITIÉ de la cote tirée (paliers 100/85/70/50 %)
+//     quand c'est NETTEMENT plus sûr : valeur = chance estimée x cote, un palier plus bas n'est retenu
+//     que s'il dépasse de 5 % la meilleure valeur au-dessus. Jamais une interdiction : une fiche à la cote
+//     tirée reste choisie quand ses matchs sont aussi fiables. Sinon (rien de possible) : cascade d'avant.
+const FICHE_BASKET_FIABILITE = true;
+const FRACTION_MIN_FIABILITE = 0.5;
+const ECART_DESCENTE_FIABILITE = 1.05;
 // 14/11 : totaux de points (voir le handler) — marge minimale de la projection et part minimale
 // de totaux dans la fiche du bot automatique (la generation manuelle n'est pas concernee).
 const ECART_MIN_PROJECTION_TOTAL = 4;
@@ -1312,7 +1328,7 @@ function construireFicheBasketOptimisee(pool, cible, fractionBasse, rnd, maxMeme
   let kMin = null;
   const kMaxOption = (options && Number.isFinite(options.kMax)) ? options.kMax : MAX_SELECTIONS_BASKET; // 26/11 : fiche courte
   const kMaxAbsolu = Math.min(MAX_SELECTIONS_BASKET, kMaxOption, jeux.length);
-  const kMaxCoteMoyenne = Math.floor(Math.log(cible) / Math.log(COTE_MOYENNE_MIN_PAR_SELECTION));
+  const kMaxCoteMoyenne = FICHE_BASKET_FIABILITE ? Infinity : Math.floor(Math.log(cible) / Math.log(COTE_MOYENNE_MIN_PAR_SELECTION));
   for (let k = 2; k <= kMaxAbsolu; k++) {
     // jamais trop de combiné : au plus kMin+2 sélections ET cote moyenne >= 1,45 par sélection
     // (sauf si kMin lui-même est déjà au-delà : la fiche doit toujours pouvoir exister).
@@ -1326,7 +1342,10 @@ function construireFicheBasketOptimisee(pool, cible, fractionBasse, rnd, maxMeme
   }
   if (kMin === null) return null;
   const ksValides = Object.keys(parK).map(Number).sort((a, c) => a - c);
-  const kChoisi = tirerNbSelectionsBasket(ksValides, rnd);
+  // 05/12 : nombre de matchs = meilleure chance estimée (à égalité : le moins de matchs).
+  const kChoisi = FICHE_BASKET_FIABILITE
+    ? ksValides.reduce((m, k) => (parK[k].chance > parK[m].chance * (1 + 1e-9) ? k : m), ksValides[0])
+    : tirerNbSelectionsBasket(ksValides, rnd);
   const meilleur = parK[kChoisi];
   const selections = meilleur.selections;
   const coteTotale = Math.round(meilleur.cote * 100) / 100;
@@ -1348,6 +1367,20 @@ function cascadeFicheBasket(pool, cibleNominale, rnd, options) {
     .map(frac => Math.max(2, Math.round(cibleNominale * frac * 100) / 100))
     .filter((v, i, arr) => arr.indexOf(v) === i); // dédoublonne les paliers qui convergent vers la même valeur
   let fiche = null, cibleRetenue = null, methode = 'classique';
+  // 05/12 (FICHE_BASKET_FIABILITE) : entre la cote tirée et sa moitié, la fiche la plus SÛRE par rapport
+  // à sa cote (chance estimée x cote) ; un palier plus bas doit faire nettement mieux (+5 %).
+  if (FICHE_BASKET_FIABILITE && FICHE_BASKET_MOINS_DE_SELECTIONS) {
+    let retenu = null;
+    for (const cible of paliers) {
+      if (cible < cibleNominale * FRACTION_MIN_FIABILITE - 1e-9) break;
+      const essai = construireFicheBasketOptimisee(pool, cible, 0.93, rnd, 2, options) || construireFicheBasketOptimisee(pool, cible, 0.85, rnd, 2, options)
+        || construireFicheBasketOptimisee(pool, cible, 0.93, rnd, 3, options) || construireFicheBasketOptimisee(pool, cible, 0.85, rnd, 3, options);
+      if (!essai || !essai.valide || !(essai.coteTotale >= cible * 0.85) || !Number.isFinite(essai.chanceEstimee)) continue;
+      const valeur = essai.chanceEstimee * essai.coteTotale;
+      if (!retenu || valeur > retenu.valeur * ECART_DESCENTE_FIABILITE) retenu = { essai, cible, valeur };
+    }
+    if (retenu) return { fiche: retenu.essai, cibleRetenue: retenu.cible, paliers, methode: 'optimisee', choixFiabilite: true };
+  }
   for (const cible of paliers) {
     // 20/09 : d'abord la combinaison avec le MOINS de sélections / la meilleure chance de gain
     // (fourchette 93-105 % de la cote visée, puis 85-105 %), sinon l'ancienne méthode gloutonne.
@@ -1738,7 +1771,7 @@ async function handler(event) {
       cascadeFicheBasket(poolNBA, cibleDuJour, pseudoAleatoireBasket(hash32Basket('basket-nb-' + String(dateCible))), { partTotaux: PART_MIN_TOTAUX }),
       cascadeFicheBasket(poolNBA, cibleDuJour, pseudoAleatoireBasket(hash32Basket('basket-nb-' + String(dateCible))))
     ];
-    const ok = essaisNBA.find(c => c.fiche && c.cibleRetenue === c.paliers[0]);
+    const ok = essaisNBA.find(c => c.fiche && (c.cibleRetenue === c.paliers[0] || c.choixFiabilite)); // 05/12 : ou choix fiabilité (>= moitié de la cote)
     if (ok) { cascadeBasket = ok; stats.nba.ficheNBA = true; }
   }
   const avecPrioriteNBA = pool => pool.map(b => (estNBA(b) ? Object.assign({}, b, { prioriteNBA: true }) : b));
@@ -1779,6 +1812,10 @@ async function handler(event) {
   // décision, uniquement visible dans bot_run_log pour comprendre le
   // résultat obtenu vs la cote cible tirée pour ce jour.
   stats.cibleAtteinte = cibleRetenueBasket;
+  // 05/12 : transparence du choix « fiabilité » (cote tirée -> cote retenue, chance estimée).
+  stats.choixFiabilite = cascadeBasket.choixFiabilite && fiche
+    ? { cibleTirage: cibleDuJour, cibleRetenue: cibleRetenueBasket, cote: fiche.coteTotale, matchs: fiche.selections.length, chance: Math.round(1000 * fiche.chanceEstimee) / 1000 }
+    : null;
 
   if (!fiche) {
     stats.erreurs.push(`DIAGNOSTIC échec fiche : paliers essayés=${paliersCascadeBasket.join(', ')}, matchsDistincts=${poolBasketFiltre.length ? new Set(poolBasketFiltre.map(b => b.gameId)).size : 0}`);
@@ -1847,6 +1884,7 @@ module.exports.CIBLE_MIN_JOUR_BASKET = CIBLE_MIN_JOUR_BASKET;
 module.exports.tirerCibleDuJourBasket = tirerCibleDuJourBasket;
 module.exports.construireFicheBasket = construireFicheBasket;
 module.exports.cascadeFicheBasket = cascadeFicheBasket;
+module.exports.FICHE_BASKET_FIABILITE = FICHE_BASKET_FIABILITE;
 module.exports.MAX_SELECTIONS_SANS_NBA = MAX_SELECTIONS_SANS_NBA;
 module.exports.limiterFicheSansNBA = limiterFicheSansNBA;
 module.exports.SEUIL_MATCHS_ODDS_API_SEULE = SEUIL_MATCHS_ODDS_API_SEULE;

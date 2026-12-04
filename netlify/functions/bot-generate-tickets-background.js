@@ -598,6 +598,8 @@ function resetStats() {
   stats.bsd = { actif: false, evenementsRecuperes: 0, correspondances: 0, repliTente: 0, repliReussi: 0, erreur: null };
   stats.relaisBSD = null;
   stats.erreurs = [];
+  // 05/12 : journal de la fiche du jour vidé à chaque passage (jamais une valeur d'un passage précédent).
+  stats.ficheDuJour = null; stats.gardesFicheDuJour = null; stats.varieteFicheDuJour = null;
   stats.ciblesDuJour = null;     // 14/11 : cotes visees + style du jour (classique / varie)
   stats.stylesPaliers = [];      // 14/11 : style reellement retenu par palier (avec secours)
   // 30/09 : ces drapeaux vivent au niveau du module. Sur un conteneur Netlify
@@ -1196,6 +1198,72 @@ function bornesMatchsFicheDuJour(cote) {
   return [nMin, nMax];
 }
 
+// 04/12 (James) — GARDE-FOUS DE LA FICHE DU JOUR (jamais une interdiction). Type de pronostic x tranche
+// de cote ; facteur = réussite réelle / annoncée sur les 90 derniers jours (foot, sans score exact), lissé
+// vers 1 (K 20) et borné 0,80-1,10 : un type qui perd plus que sa cote pèse moins, et inversement.
+// Recalculé à chaque passage : si un type se met à passer, il revient tout seul.
+const K_GARDE_FDJ = 20, FACTEUR_GARDE_MIN = 0.80, FACTEUR_GARDE_MAX = 1.10, MALUS_MEME_TYPE_FDJ = 0.90;
+// 05/12 (James : « les matchs de CLUB après 20h, en dernier lieu : pas en priorité, rarement choisis ») —
+// jamais une interdiction : à la construction, ils passent APRÈS tous les autres (même un grand championnat),
+// et la fiche du jour préfère la version qui en a le moins. Sélections nationales jamais concernées.
+// (Nos résultats réels 20h-22h : 74,5 % gagnés pour 75 % prévus, 51 pronostics — choix pratique de James.)
+const HEURE_CLUB_TARDIF = 20;
+const RE_COMPETITION_NATIONALE = /(world cup|nations league|qualification|qualifiers|friendlies|euro championship|copa am[eé]rica|africa cup of nations|asian cup|gold cup|olympic)/i;
+function estMatchClubTardif(b) {
+  const h = parseInt(String((b && b.matchTimeHaiti) || '').split(':')[0], 10);
+  if (!(h >= HEURE_CLUB_TARDIF)) return false;
+  const ligue = String((b && b.league) || '');
+  return /club/i.test(ligue) || !RE_COMPETITION_NATIONALE.test(ligue);
+}
+const SEUIL_VARIETE_FDJ = 0.95; // 05/12 : « presque aussi sûre » = au plus 5 % de chance x cote en moins
+function familleGardeFdj(x) {
+  const m = String(x && x.market || ''), p = String(x && x.pick || '');
+  if (m === 'mk_1x2') return 'VICTOIRE';
+  if (m === 'mk_btts') return 'BTTS';
+  if (m === 'mk_double_chance') return 'DC';
+  if (m === 'mk_total_buts') return /^Moins/i.test(p) ? 'MOINS' : 'PLUS';
+  if (m === 'mk_total_domicile' || m === 'mk_total_exterieur') return 'EQUIPE';
+  return m;
+}
+function typeGardeFdj(x) {
+  const f = familleGardeFdj(x);
+  return f === 'VICTOIRE' ? (/away/i.test(String(x.pick || '')) ? 'VICTOIRE_EXT' : 'VICTOIRE_DOM') : f;
+}
+function trancheGardeFdj(odd) { return odd < 1.45 ? 0 : odd < 1.60 ? 1 : 2; }
+function calculerGardesFicheDuJour(lignes) {
+  const t = new Map();
+  (lignes || []).forEach(l => {
+    const o = Number(l.odd);
+    if (!(o > 1) || (l.result !== 'won' && l.result !== 'lost') || l.market === 'mk_score_exact') return;
+    const k = typeGardeFdj(l) + '|' + trancheGardeFdj(o);
+    const x = t.get(k) || { n: 0, g: 0, imp: 0 };
+    x.n++; if (l.result === 'won') x.g++; x.imp += 1 / o; t.set(k, x);
+  });
+  const res = {};
+  t.forEach((x, k) => {
+    const annonce = x.imp / x.n, lisse = (x.g + K_GARDE_FDJ * annonce) / (x.n + K_GARDE_FDJ);
+    res[k] = { n: x.n, g: x.g, facteur: Math.round(1000 * Math.min(FACTEUR_GARDE_MAX, Math.max(FACTEUR_GARDE_MIN, lisse / annonce))) / 1000 };
+  });
+  return res;
+}
+function facteurGardeFdj(gardes, x) {
+  if (!gardes || !x) return 1;
+  const g = gardes[typeGardeFdj(x) + '|' + trancheGardeFdj(Number(x.odd))];
+  return g ? g.facteur : 1;
+}
+async function recupererGardesFicheDuJour() {
+  const depuis = new Date(Date.now() - 90 * 864e5).toISOString();
+  const lignes = [];
+  try {
+    for (let offset = 0; offset < 20000; offset += 1000) {
+      const page = await sbSelect('ticket_legs', `select=market,pick,odd,result,tickets!inner(code)&result=in.(won,lost)&market=neq.mk_score_exact&settled_at=gte.${depuis}&tickets.code=like.BOT-*-FOOT-*&order=id.asc&limit=1000&offset=${offset}`);
+      lignes.push(...(page || []));
+      if (!page || page.length < 1000) break;
+    }
+  } catch (e) { stats.erreurs.push('gardes_fiche_du_jour: ' + e.message); return null; }
+  return calculerGardesFicheDuJour(lignes);
+}
+
 // Score de sélection = mélange entre la probabilité implicite du
 // bookmaker pour CE MATCH précis (1/cote — toujours disponible, vraie
 // donnée de marché) et le taux de réussite RÉEL observé pour ce
@@ -1699,6 +1767,7 @@ function pickCompatibleAvecScore(market, pick, home, away) {
 
 function construireFiche(pool, plan, options) {
   options = options || {};
+  const tardifsEnDernier = !!options.matchsClubTardifsEnDernier; // 05/12 : bot automatique seulement
   const buteursUtilises = options.buteursUtilises || new Set();
   const nbMatchsDisponibles = options.nbMatchsDisponibles || 0;
   // Partie 1/2 (27/08, spec anti-doublon de James) : clé logique
@@ -1885,7 +1954,9 @@ function construireFiche(pool, plan, options) {
       if (b.odd < 1.40) s -= MALUS_BTTS_TRES_BAS;
       else if (b.odd < 1.50) s -= MALUS_BTTS_BAS;
     }
-    if (b.market === 'mk_1x2' && b.odd >= 1.55 && b.odd <= 2.50) s += BONUS_1X2_VALEUR;
+    // 05/12 (James, fiche du jour seulement) : bonus réservé à la victoire À DOMICILE (réel 63,7 % contre
+    // 55,3 % prévus) ; à l'extérieur (49 % contre 56,6 %) plus de bonus — ce n'est PAS un malus ni une interdiction.
+    if (b.market === 'mk_1x2' && b.odd >= 1.55 && b.odd <= 2.50 && !(options.bonus1x2DomicileSeulement && /away/i.test(String(b.pick || '')))) s += BONUS_1X2_VALEUR;
     if (b.market === 'mk_total_buts' && /Plus de 1\.5/i.test(String(b.pick || ''))) s += BONUS_PLUS_15;
     // Amérique du Sud — DEUX mécanismes distincts, désormais de nature
     // différente (16/09, décision explicite de James : "je supprime
@@ -1912,6 +1983,7 @@ function construireFiche(pool, plan, options) {
       if (!meilleur[b.fixtureId] || score(b) > score(meilleur[b.fixtureId])) meilleur[b.fixtureId] = b;
     });
     return Object.values(meilleur).sort((a, b) => {
+      if (tardifsEnDernier && estMatchClubTardif(a) !== estMatchClubTardif(b)) return estMatchClubTardif(a) ? 1 : -1; // 05/12
       if (a.prioritaire !== b.prioritaire) return a.prioritaire ? -1 : 1;
       return score(b) - score(a);
     });
@@ -1951,6 +2023,7 @@ function construireFiche(pool, plan, options) {
       l.slice(0, MAX_CANDIDATS_PAR_MATCH).forEach(b => sortie.push(b));
     });
     return sortie.sort((a, b) => {
+      if (tardifsEnDernier && estMatchClubTardif(a) !== estMatchClubTardif(b)) return estMatchClubTardif(a) ? 1 : -1; // 05/12
       if (a.prioritaire !== b.prioritaire) return a.prioritaire ? -1 : 1;
       return score(b) - score(a);
     });
@@ -2116,9 +2189,11 @@ function construireFiche(pool, plan, options) {
   // plusieurs "Domicile Plus de X buts"/"Extérieur Plus de X buts" dans la
   // même fiche, même à cote basse — un seul suffit, le reste doit venir
   // d'un marché différent pour rester diversifié.
-  const PLAFOND_PAR_MARCHE = cibleMax < 20
+  // 04/12 : la fiche du jour peut demander des plafonds PLUS STRICTS (jamais plus larges) pour une version
+  // « mélangée » (ex. une seule victoire) ; sans cette option, rien ne change.
+  const PLAFOND_PAR_MARCHE = Object.assign(cibleMax < 20
     ? { mk_buteur: 1, mk_total_domicile: 1, mk_total_exterieur: 1 }
-    : { mk_buteur: 1 };
+    : { mk_buteur: 1 }, (options && options.plafondsMarchePlusStricts) || {});
 
   function tenterAjout(bet) {
     if (matchsUtilises.has(bet.fixtureId)) return false; // anti-corrélation : jamais 2 legs du même match dans LA MÊME fiche
@@ -2258,6 +2333,7 @@ function construireFiche(pool, plan, options) {
   while (selections.length < MAX_SELECTIONS) {
     if (arretAnticipeActif && selections.length >= 2 && coteTotale >= cibleMin) break;
     restants.sort((a, b) => {
+      if (tardifsEnDernier && estMatchClubTardif(a) !== estMatchClubTardif(b)) return estMatchClubTardif(a) ? 1 : -1; // 05/12
       if (a.prioritaire !== b.prioritaire) return a.prioritaire ? -1 : 1;
       return scoreDynamique(b) - scoreDynamique(a);
     });
@@ -3743,6 +3819,8 @@ async function handler(event) {
   // fiche creee est publiee (palier 2 : jamais sous 4, comme avant). Si la cote visee n'est pas
   // atteignable ce jour-la, la fiche garde la meilleure cote atteinte, classee selon sa cote.
   const graineJour = String(dateCible).split('').reduce((h, c) => (Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0), 2166136261);
+  // 05/12 : tirage SÉPARÉ pour la variété de la fiche du jour (ne décale jamais les autres tirages du jour).
+  const hasardVarieteFdj = (() => { let a = (graineJour ^ 0x5bd1e995) | 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; })();
   const hasardJour = (() => { let a = graineJour | 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; })();
   const tirerCible = (min, max) => Math.round((min + (max - min) * hasardJour()) * 100) / 100;
   // Fiabilite du jour : moyenne du score de fiabilite des 20 meilleurs pronostics (1 par match).
@@ -3994,6 +4072,9 @@ async function handler(event) {
         pousserVersCibleMax: cfg.pousser || false,
         maxSelectionsOverride: cfg.maxSel,
         coteMinSelection: cfg.coteMin,
+        plafondsMarchePlusStricts: cfg.plafonds,
+        bonus1x2DomicileSeulement: palier.mode === 'ficheDuJour',
+        matchsClubTardifsEnDernier: true,
         buteurBloqueAutreFiche: buteurDejaUtiliseAujourdhuiAilleurs
       });
       return { f, buteursV, equipesV, marchesJourV };
@@ -4031,7 +4112,7 @@ async function handler(event) {
         nbMatchsDisponibles, marchesUtiliseesJour: new Map(v.marchesJourV), marchesHier,
         cibleMinOverride: palierSuivant.classique.cibleMin, cibleMaxOverride: palierSuivant.cibleMax,
         pousserVersCibleMax: palierSuivant.classique.pousser || false, maxSelectionsOverride: palierSuivant.classique.maxSel,
-        buteurBloqueAutreFiche: buteurDejaUtiliseAujourdhuiAilleurs
+        buteurBloqueAutreFiche: buteurDejaUtiliseAujourdhuiAilleurs, matchsClubTardifsEnDernier: true
       });
       const seuilS = palierSuivant.seuilPublication != null ? palierSuivant.seuilPublication : 0;
       return g.valide && g.coteTotale >= seuilS;
@@ -4045,16 +4126,28 @@ async function handler(event) {
       // Versions au nombre de matchs tiré (et ses voisins dans les bornes) : pronostics dont la cote tourne
       // autour de X^(1/n), avec plusieurs largeurs de bande pour tenir ce nombre de matchs.
       const nV = palier.nbMatchsVise;
+      // 04/12 (James) — GARDE-FOUS (jamais une interdiction) : les mêmes constructions sont refaites EN PLUS en
+      // version « mélangée » (une seule victoire et un seul BTTS ; ou un seul pronostic de chaque type) et sans
+      // les pronostics que l'apprentissage juge faibles. La version habituelle reste toujours construite ; le
+      // choix se fait ensuite sur la chance estimée (voir chanceGarde).
+      const fac = b => facteurGardeFdj(gardesFdj, b);
+      const UN_DE_CHAQUE = { mk_1x2: 1, mk_btts: 1, mk_total_buts: 1, mk_double_chance: 1 };
+      const UNE_VICTOIRE_UN_BTTS = { mk_1x2: 1, mk_btts: 1 };
+      const poolsFdj = [{ pool: poolFoot, bandes: [1.06, 1.1, 1.15, 1.22, 1.3, 1.45] },
+        { pool: poolFoot, bandes: [1.06, 1.1, 1.15, 1.22, 1.3, 1.45], plafonds: UN_DE_CHAQUE },
+        { pool: poolFoot, bandes: [1.06, 1.1, 1.15, 1.22, 1.3, 1.45], plafonds: UNE_VICTOIRE_UN_BTTS },
+        { pool: poolFoot.filter(b => fac(b) >= 0.97), bandes: [1.1, 1.22, 1.45], plafonds: UNE_VICTOIRE_UN_BTTS }];
+      for (const { pool: poolF, bandes, plafonds } of poolsFdj)
       for (const n of [nV, nV - 1, nV + 1]) {
         if (n < palier.nbMatchsPossibles[0] || n > palier.nbMatchsPossibles[1]) continue;
         const m = Math.pow(X, 1 / n);
-        for (const f of [1.06, 1.1, 1.15, 1.22, 1.3, 1.45]) {
+        for (const f of bandes) {
           const hi = m * f;
           // bande centrée, et bande « au-dessus » (chaque match >= cote moyenne : la fiche atteint la cible)
           for (const lo of [Math.max(1.2, m / f), Math.max(1.2, m)]) {
             if (lo > hi) continue;
             for (const cm of [X, X * 0.94])
-              versions.push(construire({ pool: poolFoot.filter(b => b.odd >= lo && b.odd <= hi), cibleMin: arr2(cm), maxSel: n }));
+              versions.push(construire({ pool: poolF.filter(b => b.odd >= lo && b.odd <= hi), cibleMin: arr2(cm), maxSel: n, plafonds }));
           }
         }
       }
@@ -4067,15 +4160,69 @@ async function handler(event) {
       const ok = v => estValide(v) && v.f.coteTotale >= 2 && raisonnable(v);
       let valides = versions.filter(v => ok(v) && dansBornes(v));
       if (!valides.length) valides = versions.filter(ok);
+      // Chance estimée = produit des (1/cote x facteur appris), avec un léger malus quand un même type revient
+      // (2 victoires, 2 BTTS, 2 « Moins »...) : mélanger les pronostics le plus possible.
+      const chanceGarde = v => {
+        const fams = new Map();
+        let p = 1;
+        v.f.selections.forEach(x => { p *= Math.min(0.97, Math.min(1, fac(x)) / x.odd); const t = familleGardeFdj(x); fams.set(t, (fams.get(t) || 0) + 1); });
+        fams.forEach(c => { if (c > 1) p *= Math.pow(MALUS_MEME_TYPE_FDJ, c - 1); });
+        return p;
+      };
+      const repeteCote = v => {
+        const n = new Map(); let suite = 0, prec = null;
+        for (const x of v.f.selections) {
+          const c = Math.round(Number(x.odd) * 100);
+          n.set(c, (n.get(c) || 0) + 1);
+          suite = c === prec ? suite + 1 : 1; prec = c;
+          if (n.get(c) > 2 || suite > 2) return true;
+        }
+        return false;
+      };
+      const nbTardifs = v => v.f.selections.filter(estMatchClubTardif).length;
+      const cleChance = new Map();
+      const ch = v => { if (!cleChance.has(v)) cleChance.set(v, chanceGarde(v)); return cleChance.get(v); };
       valides = valides.sort((x, y) => {
         const px = ecart(x) <= PROCHE, py = ecart(y) <= PROCHE;
         if (px !== py) return px ? -1 : 1;
         if (px && py) {
-          const dn = Math.abs(x.f.selections.length - nV) - Math.abs(y.f.selections.length - nV);
-          if (dn) return dn;
+          // 05/12 (relecture) : règle des anciens paliers « jamais plus de 2 fois la même cote dans une fiche,
+          // ni 2 fois de suite » d'abord respectée ; une version qui la relâche (bande de cotes étroite, ex.
+          // 4 x 1,80 le 26/11) ne passe que s'il n'existe rien d'autre de proche — jamais une interdiction.
+          const rx = repeteCote(x), ry = repeteCote(y);
+          if (rx !== ry) return rx ? 1 : -1;
+          const tx = nbTardifs(x), ty = nbTardifs(y);   // 05/12 : le moins de matchs de club après 20h
+          if (tx !== ty) return tx - ty;
+          const vx = Math.abs(x.f.selections.length - nV) <= 1, vy = Math.abs(y.f.selections.length - nV) <= 1;
+          if (vx !== vy) return vx ? -1 : 1;
+          // à cote presque égale, la meilleure chance estimée (chance x cote : compare des cotes un peu différentes)
+          const d = ch(y) * y.f.coteTotale - ch(x) * x.f.coteTotale;
+          if (Math.abs(d) > 1e-9) return d;
         }
         return ecart(x) - ecart(y);
       });
+      // 05/12 (James : « je ne veux pas un système fixe, ex. cote 5 toujours en 4 matchs avec toujours les
+      // mêmes 4 paris ») — VARIÉTÉ À FIABILITÉ ÉGALE : parmi les fiches proches de la cible, qui respectent la
+      // règle des cotes répétées et dont la chance estimée x cote est à 5 % au plus de la meilleure, le bot tire
+      // au hasard du jour (graine propre, n'influence aucun autre tirage) entre les COMPOSITIONS différentes
+      // (types de paris + nombre de matchs). Même fiabilité, formule qui change d'un jour à l'autre.
+      if (valides.length > 1 && ecart(valides[0]) <= PROCHE && !repeteCote(valides[0])) {
+        const tete = valides[0], voisinTete = Math.abs(tete.f.selections.length - nV) <= 1;
+        const ref = ch(tete) * tete.f.coteTotale;
+        const signature = v => v.f.selections.map(familleGardeFdj).sort().join('+') + '/' + v.f.selections.length;
+        const parSignature = new Map();
+        valides.forEach(v => {
+          if (ecart(v) > PROCHE || repeteCote(v) || nbTardifs(v) > nbTardifs(tete) || (Math.abs(v.f.selections.length - nV) <= 1) !== voisinTete) return;
+          if (ch(v) * v.f.coteTotale < ref * SEUIL_VARIETE_FDJ) return;
+          if (!parSignature.has(signature(v))) parSignature.set(signature(v), v);
+        });
+        const equivalentes = Array.from(parSignature.values());
+        if (equivalentes.length > 1) {
+          const elue = equivalentes[Math.floor(hasardVarieteFdj() * equivalentes.length)];
+          valides = [elue].concat(valides.filter(v => v !== elue));
+        }
+        stats.varieteFicheDuJour = { equivalentes: equivalentes.length, compositions: equivalentes.map(signature) };
+      }
       // Ne céder des matchs à la grosse cote QUE si elle peut vraiment passer 16 après cette fiche.
       const coteSuivanteApres = v => {
         if (!palierSuivant || !palierSuivant.classique) return Infinity;
@@ -4088,17 +4235,19 @@ async function handler(event) {
           nbMatchsDisponibles, marchesUtiliseesJour: new Map(v.marchesJourV), marchesHier,
           cibleMinOverride: palierSuivant.classique.cibleMin, cibleMaxOverride: palierSuivant.cibleMax,
           pousserVersCibleMax: palierSuivant.classique.pousser || false, maxSelectionsOverride: palierSuivant.classique.maxSel,
-          buteurBloqueAutreFiche: buteurDejaUtiliseAujourdhuiAilleurs
+          buteurBloqueAutreFiche: buteurDejaUtiliseAujourdhuiAilleurs, matchsClubTardifsEnDernier: true
         });
         return g.valide ? g.coteTotale : 0;
       };
-      const laissePalier3 = valides.find(v => coteSuivanteApres(v) >= 16);
+      // 05/12 : d'abord une version qui respecte la règle des cotes répétées (anciens paliers), sinon n'importe laquelle.
+      const laissePalier3 = valides.find(v => !repeteCote(v) && coteSuivanteApres(v) >= 16) || valides.find(v => repeteCote(v) && coteSuivanteApres(v) >= 16);
       const premier = valides[0] || null;
       // 03/12 (James) : le bot ne doit pas être paresseux pour la grosse cote. Si aucune version ne lui laisse
       // de quoi passer 16, on garde, parmi les fiches du jour proches de la cible, celle qui lui laisse le plus.
       let meilleurPourP3 = null;
       if (premier && !laissePalier3 && coteSuivanteApres(premier) < 16) {
-        const proches = valides.filter(v => ecart(v) <= PROCHE);
+        const prochesTous = valides.filter(v => ecart(v) <= PROCHE);
+        const proches = prochesTous.some(v => !repeteCote(v)) ? prochesTous.filter(v => !repeteCote(v)) : prochesTous; // 05/12
         let best = -1;
         for (const v of proches) { const c = coteSuivanteApres(v); if (c > best + 0.01) { best = c; meilleurPourP3 = v; } }
       }
@@ -4106,7 +4255,8 @@ async function handler(event) {
       styleRetenu = choisie ? 'fiche du jour' + (choisie !== premier ? ' (laisse des matchs à la grosse cote)' : '') : null;
       if (!choisie) { choisie = vClassique || variantes[0]; styleRetenu = 'fiche du jour : secours ancienne construction (hors bornes possible)'; }
       stats.ficheDuJour = { vise: X, nbMatchsVise: nV, bornes: palier.nbMatchsPossibles, publiee: choisie && choisie.f.valide ? choisie.f.coteTotale : null, matchs: choisie ? choisie.f.selections.length : 0,
-        versions: versions.map(v => `${v.f.selections.length}m:${v.f.coteTotale}${estValide(v) ? '' : '(x)'}`) };
+        chance: choisie && choisie.f.valide ? Math.round(chanceGarde(choisie) * 1000) / 10 : null,
+        versions: versions.length };
     } else if (palier.mode === 'apprenant') {
       const T = palier.cibleMin;
       // Chance estimée = scoreFiabilite (apprentissage championnat + type de pronostic, inchangé).
@@ -4225,6 +4375,9 @@ async function handler(event) {
   // si la 1ère a réussi ET que le pool le permet encore — jamais forcée,
   // jamais signalée comme une anomalie si elle échoue.
   const MAX_FICHES_JOUR_PAUVRE = 1; // 20/09 : « une seule cote qui partage avec tous les plans » (demande de James)
+  // 04/12 : garde-fous de la fiche du jour (lecture seule des résultats ; en cas d'échec : facteurs neutres).
+  const gardesFdj = (jourRiche && FICHE_DU_JOUR_UNIQUE) ? await recupererGardesFicheDuJour() : null;
+  if (gardesFdj) stats.gardesFicheDuJour = gardesFdj;
   const paliersATenter = jourRiche ? PALIERS_JOUR_RICHE : PALIER_JOUR_PAUVRE;
   console.log(`[BOT] Jour ${jourRiche ? 'RICHE' : 'PAUVRE'} (${nbMatchsDisponibles} matchs utilisables, seuil=${SEUIL_JOUR_RICHE}) — ${paliersATenter.length} palier(s) à tenter. Effort max toujours actif, vise ${CIBLE_GARANTIE}+ (plafond réel le plus haut des plans, max ${maxSelectionsEffortMax} sélections selon matchs dispo).`);
   for (let ip = 0; ip < paliersATenter.length; ip++) {
@@ -4298,6 +4451,9 @@ module.exports.annoterPoolAvecFiabilite = annoterPoolAvecFiabilite;
 module.exports.annoterPoolAvecBSD = annoterPoolAvecBSD;
 // 03/12 : fiche du jour (tests/fiche-du-jour.test.js).
 module.exports.bornesMatchsFicheDuJour = bornesMatchsFicheDuJour;
+module.exports.calculerGardesFicheDuJour = calculerGardesFicheDuJour;
+module.exports.facteurGardeFdj = facteurGardeFdj;
+module.exports.estMatchClubTardif = estMatchClubTardif;
 // Exports ajoutés (28/08 v5, conversion en fonction Background) — pour que
 // bot-diagnostics.js (fonction normale, synchrone, séparée) puisse
 // reconstruire tous les modes ?diag=... sans dupliquer une seule ligne de
