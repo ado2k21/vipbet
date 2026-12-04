@@ -133,6 +133,32 @@ cas('impossible de faire 2-3 matchs : fiche d\'origine gardée + erreur notée',
   assert.strictEqual(l.cascade, c); assert.ok(/impossible/.test(l.erreur));
 });
 
+// 05/12 (James : « la moyenne de 1,55 par match est le gros problème ; c'est la fiabilité qui compte ;
+// rien n'oblige toujours des cotes de 6 »).
+cas('fiabilité (05/12) : matchs sûrs préférés, cote jamais sous la moitié, sinon la cote tirée', () => {
+  assert.strictEqual(bot.FICHE_BASKET_FIABILITE, true);
+  const sel = (g, odd, f) => ({ gameId: g, market: 'mk_basket_1x2', pick: 'Victoire : Home', odd, league: 'Liga', scoreFiabilite: 1 / odd, facteurSegment: f });
+  // 3 matchs à 1,80 qui perdent plus que leur cote (facteur 0,84) ; 4 matchs à 1,30 fiables (facteur 1,0).
+  const pool = [sel(1, 1.78, 0.84), sel(2, 1.81, 0.84), sel(3, 1.84, 0.84), sel(4, 1.27, 1.0), sel(5, 1.30, 1.0), sel(6, 1.33, 1.0), sel(7, 1.36, 1.0)];
+  const c = bot.cascadeFicheBasket(pool, 6, graine(1));
+  assert.ok(c.fiche && c.choixFiabilite, 'fiche « fiabilité »');
+  assert.ok(c.fiche.selections.every(b => b.odd < 1.4), 'les matchs à 1,27-1,36 sont choisis : ' + c.fiche.selections.map(b => b.odd));
+  assert.ok(c.fiche.coteTotale >= 3 * 0.85 && c.fiche.coteTotale <= 6 * 1.05, 'cote entre la moitié et la cote tirée : ' + c.fiche.coteTotale);
+  // Mêmes matchs mais aussi fiables partout : la cote tirée est gardée (aucune descente sans raison).
+  const egal = pool.map(b => Object.assign({}, b, { facteurSegment: 0.9 }));
+  const e = bot.cascadeFicheBasket(egal, 6, graine(1));
+  assert.ok(e.fiche && e.cibleRetenue === 6, 'cote tirée gardée : ' + e.cibleRetenue);
+  // Jour sans NBA : jamais plus de 3 matchs, même avec la fiabilité.
+  for (let s = 1; s <= 150; s++) {
+    const p = poolAleatoire(8000 + s, 4 + (s % 15));
+    for (const cible of [3, 6, 10, 18]) {
+      const r = bot.cascadeFicheBasket(p, cible, graine(s), { kMax: bot.MAX_SELECTIONS_SANS_NBA });
+      if (r.fiche) assert.ok(r.fiche.selections.length <= 3 && r.fiche.coteTotale <= cible * 1.05);
+      if (r.choixFiabilite) assert.ok(r.fiche.coteTotale >= Math.max(2, cible * 0.5) * 0.85 - 1e-9, 'jamais sous la moitié : ' + r.fiche.coteTotale + ' / ' + cible);
+    }
+  }
+});
+
 const VIEUX = process.env.VIEUX_BOT;
 if (VIEUX) {
   cas('365 dates (tirage reel 2-20), jour sans NBA : ancien vs nouveau', () => {
@@ -156,7 +182,9 @@ if (VIEUX) {
     assert.ok(N.matchs / N.n < A.matchs / A.n, 'moins de matchs par fiche');
   });
 }
-if (VIEUX) {
+// 05/12 : avec FICHE_BASKET_FIABILITE, les fiches changent VOLONTAIREMENT (matchs plus sûrs) ; la comparaison
+// « identique » ne vaut que l'interrupteur coupé (la calibration des segments, elle, reste comparée).
+if (VIEUX && !bot.FICHE_BASKET_FIABILITE) {
   cas('sans kMax : resultat IDENTIQUE a l\'ancienne version (300 pools x 4 cotes)', () => {
     const ancien = require(path.resolve(VIEUX));
     let compares = 0;
@@ -172,6 +200,8 @@ if (VIEUX) {
     }
     assert.strictEqual(compares, 1200);
   });
+}
+if (VIEUX) {
   cas('calibration des SEGMENTS identique a l\'ancienne version', () => {
     const ancienApp = require(path.resolve(path.dirname(VIEUX), 'lib/basket-apprentissage.js'));
     const data = [].concat(lignes('Euroleague', 'Europe', 190, 0.5, 1.5, 1), lignes('NBA', 'USA', 80, 0.7, 1.7, 2), lignes('ABA', 'E', 40, 0.6, 2.05, 3));
