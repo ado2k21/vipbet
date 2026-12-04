@@ -6439,6 +6439,15 @@ document.querySelectorAll('[data-goto]').forEach(btn=>{
    ~400 lignes par requete, adresse courte), en parallele, puis triees comme avant. Une erreur sur
    un paquet = erreur de la lecture entiere (comportement d'avant, jamais une fiche a moitie vide). */
 (function(){
+  /* 05/12 (James : « dans les rapports du jour, les fiches publiées et la landing page, les plus grosses cotes
+     en haut : un match à 1,80 au-dessus d'un match à 1,70 ») — ordre d'AFFICHAGE seulement (la base, le bot et
+     l'éditeur de fiche de l'admin gardent leur ordre). À cote égale : l'heure du match, puis l'ordre d'origine. */
+  window.VB_ordreCote=function(a,b){
+    return (Number(b&&b.odd)||0)-(Number(a&&a.odd)||0)
+      ||(Date.parse((a&&a.kickoff_at)||'')||0)-(Date.parse((b&&b.kickoff_at)||'')||0)
+      ||((a&&a.position)||0)-((b&&b.position)||0);
+  };
+  window.VB_parCote=function(liste){return (Array.isArray(liste)?liste:[]).slice().sort(window.VB_ordreCote);};
   window.VB_legsParPaquets=async function(sb,colonnes,ids,comparer){
     const PAQUET=40, uniques=[...new Set(ids||[])], paquets=[];
     for(let i=0;i<uniques.length;i+=PAQUET)paquets.push(uniques.slice(i,i+PAQUET));
@@ -6712,7 +6721,7 @@ document.querySelectorAll('[data-goto]').forEach(btn=>{
     // 13/11 (James) : plus de pourcentage sur les images TikTok (date + nombre de matchs reussis seulement).
     const entete=opts.entete!=null?opts.entete:(String(date).toUpperCase()+'  ·  '+r.gagnes+'/'+r.total+' ✓'+(opts.tiktok?'':'  ·  '+Math.round(Number(r.taux)||0)+' %'));
     if(entete)ctx.fillText(entete,W/2,525);
-    const tous=Array.isArray(r.matchs)?r.matchs:[];
+    const tous=window.VB_parCote(r.matchs);   // 05/12 : plus grosse cote en haut
     const MAXL=24,legs=tous.slice(0,MAXL),reste=tous.length-legs.length;
     const X=60,LW=W-120,yHaut=575,yBas=H-(opts.tiktok?150:230)-(reste>0?50:0);
     const n=Math.max(1,legs.length),gap=n<=6?26:14;
@@ -6776,7 +6785,7 @@ document.querySelectorAll('[data-goto]').forEach(btn=>{
      TOUS les matchs (✓ vert, ✗ rouge) avec leur cote, logo, et le lien de PARRAINAGE de l'abonne
      (sinon le site). Seul « Pataje TikTok » (admin) garde le format FULL PREDICTION sans lien. */
   async function genererCarteRapportPublic(r,lien){
-    const tous=Array.isArray(r.matchs)?r.matchs:[];
+    const tous=window.VB_parCote(r.matchs);   // 05/12 : plus grosse cote en haut
     const W=1080,Y0=640,HL=128,GAP=14,n=Math.max(1,tous.length),H=Y0+n*(HL+GAP)+300;
     const VERT='#2ED47F',OR='#E8CE8A',ROUGE='#F0735E',BLANC='#F4F3ED';
     const cv=document.createElement('canvas');cv.width=W;cv.height=H;
@@ -7277,7 +7286,7 @@ document.querySelectorAll('[data-goto]').forEach(btn=>{
         const {data:legs,error:errLegs}=await window.VB_legsParPaquets(sb,
           'ticket_id,match_time,kickoff_at,league,league_country,match_label,market,pick,odd,position,result',
           uniques.map(tk=>tk.id),
-          (a,b)=>(Date.parse(a.kickoff_at||'')||0)-(Date.parse(b.kickoff_at||'')||0)||(a.position||0)-(b.position||0));
+          window.VB_ordreCote);   // 05/12 : plus grosse cote en haut
         if(errLegs)throw errLegs;
         selections=legs||[];
       }
@@ -8497,7 +8506,7 @@ document.querySelectorAll('[data-goto]').forEach(btn=>{
     let date=r.play_date;
     try{date=new Date(r.play_date+'T12:00:00Z').toLocaleDateString(loc,{weekday:'long',day:'numeric',month:'short'});}catch(e){}
     const pct=Math.round(Number(r.taux)||0);
-    const m=(Array.isArray(r.matchs)?r.matchs:[]).filter(x=>x.result!=='lost');
+    const m=window.VB_parCote(r.matchs).filter(x=>x.result!=='lost');   // 05/12 : plus grosse cote en haut
     const montres=m.slice(0,5);
     const cle=r.play_date+'|'+(r.portee||'');
     rapportsParCle[cle]=r;
@@ -10557,7 +10566,7 @@ window.VB_statsPronosHtml=function(st,titre,note,lib){
       try{
         const idsMini=[...new Set(sel.filter(a=>!a.capture_path&&a.ticket_id).map(a=>a.ticket_id))];
         if(idsMini.length){
-          const {data:lg}=await sb.from('ticket_legs').select('ticket_id,match_label,market,pick,odd,result,position,kickoff_at').in('ticket_id',idsMini).order('kickoff_at',{ascending:true}).order('position',{ascending:true});
+          const {data:lg}=await sb.from('ticket_legs').select('ticket_id,match_label,market,pick,odd,result,position,kickoff_at').in('ticket_id',idsMini).order('odd',{ascending:false}).order('kickoff_at',{ascending:true}).order('position',{ascending:true}); // 05/12 : plus grosse cote en haut
           const parTk={};(lg||[]).forEach(l=>{(parTk[l.ticket_id]=parTk[l.ticket_id]||[]).push(l);});
           sel.forEach(a=>{if(parTk[a.ticket_id])avisVueParId[a.id].legs=parTk[a.ticket_id];});
         }
@@ -10603,7 +10612,7 @@ window.VB_statsPronosHtml=function(st,titre,note,lib){
      Lecture seule. Le code interne de la fiche n'est montre qu'ici (admin). */
   let avisVueParId={},avVue=null;
   function htmlRapportAvis(r){
-    const esc=escH,pct=Math.round(Number(r.taux)||0),m=Array.isArray(r.matchs)?r.matchs:[];
+    const esc=escH,pct=Math.round(Number(r.taux)||0),m=window.VB_parCote(r.matchs);   // 05/12
     return '<article class="win win-auto win-rapo"><div class="wf wf-dense wf-rapo">'+
       '<div class="wf-top"><span class="wf-brand">VIP<span>BETCOTE</span></span><span class="wf-badge">'+esc(t('rp_badge'))+'</span></div>'+
       '<p class="wf-h">'+esc(t('rp_title'))+'</p><p class="wf-sub">'+esc(fdJour(r.play_date))+' · '+esc(String(r.portee||'').toUpperCase())+'</p>'+
@@ -10659,7 +10668,7 @@ window.VB_statsPronosHtml=function(st,titre,note,lib){
       }
       const tk=v.tk;if(!tk)throw new Error('fiche');
       let legs=v.legs;
-      if(!legs){const {data,error}=await sb.from('ticket_legs').select('match_label,market,pick,odd,result,position,kickoff_at').eq('ticket_id',tk.id).order('kickoff_at',{ascending:true}).order('position',{ascending:true});
+      if(!legs){const {data,error}=await sb.from('ticket_legs').select('match_label,market,pick,odd,result,position,kickoff_at').eq('ticket_id',tk.id).order('odd',{ascending:false}).order('kickoff_at',{ascending:true}).order('position',{ascending:true}); // 05/12
         if(error)throw error;legs=data||[];}
       zone.innerHTML=htmlFicheAvis(tk,legs)+'<p class="av-vue-code">'+esc(t('adm_avis_vue_code'))+' '+esc(codeAffAdmin(tk.code))+'</p>';
     }catch(e){zone.innerHTML='<div class="admdash-empty">'+esc(t('adm_k_error'))+'</div>';}
@@ -13639,7 +13648,7 @@ window.VB_statsPronosHtml=function(st,titre,note,lib){
       const ids=tickets.map(tk=>tk.id);
       const {data:legs}=await window.VB_legsParPaquets(sb,
         'ticket_id,match_label,match_time,kickoff_at,league,league_country,market,pick,odd,position,result,fixture_id',
-        ids,(a,b)=>(a.position||0)-(b.position||0));   // 14/11 : par paquets (limite de 1 000 lignes)
+        ids,window.VB_ordreCote);   // 14/11 : par paquets (limite de 1 000 lignes) ; 05/12 : plus grosse cote en haut
       const parFiche={};
       (legs||[]).forEach(l=>{(parFiche[l.ticket_id]=parFiche[l.ticket_id]||[]).push(l);});
 
@@ -14634,7 +14643,7 @@ window.VB_statsPronosHtml=function(st,titre,note,lib){
       const {data:legs}=await sb.from('ticket_legs')
         .select('ticket_id,league,league_country,match_label,market,pick,odd,result')
         .in('ticket_id',fiches.map(f=>f.id))
-        .order('position',{ascending:true});
+        .order('odd',{ascending:false}).order('position',{ascending:true});   // 05/12 : plus grosse cote en haut
 
       // Une selection annulee (match reporte) n'est pas une preuve.
       const gagnantes=(legs||[]).filter(l=>l.result!=='void').slice(0,12);
@@ -14705,7 +14714,7 @@ window.VB_statsPronosHtml=function(st,titre,note,lib){
       const {data:legs}=await sb.from('ticket_legs')
         .select('ticket_id,match_label,market,pick,odd,result,position')
         .in('ticket_id',fiches.map(f=>f.id))
-        .order('position',{ascending:true});
+        .order('odd',{ascending:false}).order('position',{ascending:true});   // 05/12 : plus grosse cote en haut
       const parFiche={};
       const tousPar={};   // 21/11 : TOUS les matchs (annules compris) pour afficher le match annule / reporte
       (legs||[]).forEach(l=>{(tousPar[l.ticket_id]=tousPar[l.ticket_id]||[]).push(l);if(l.result!=='void')(parFiche[l.ticket_id]=parFiche[l.ticket_id]||[]).push(l);});
@@ -14833,7 +14842,7 @@ window.VB_statsPronosHtml=function(st,titre,note,lib){
       if(!data.length)return;
       const loc=lang==='en'?'en-US':'fr-FR';
       const cartes=data.map(r=>{
-        const m=(Array.isArray(r.matchs)?r.matchs:[]).filter(x=>x.result!=='lost');
+        const m=window.VB_parCote(r.matchs).filter(x=>x.result!=='lost');   // 05/12 : plus grosse cote en haut
         const s=new Set(m.map(x=>(x.sport==='basket'||x.sport==='nba')?'b':'f'));
         const sports=trad(s.size===1?(s.has('b')?'rp_b':'rp_f'):'rp_fb');
         let date=r.play_date;try{date=new Date(r.play_date+'T12:00:00Z').toLocaleDateString(loc,{day:'numeric',month:'short'});}catch(e){}
@@ -14896,7 +14905,7 @@ window.VB_statsPronosHtml=function(st,titre,note,lib){
       if(sansImg.length){
         try{
           const {data:lg}=await sb.from('ticket_legs').select('ticket_id,match_label,market,pick,odd,result,position')
-            .in('ticket_id',sansImg.map(a=>a.ticket_id)).order('position',{ascending:true});
+            .in('ticket_id',sansImg.map(a=>a.ticket_id)).order('odd',{ascending:false}).order('position',{ascending:true}); // 05/12
           (lg||[]).forEach(l=>{if(l.result!=='void')(legsPar[l.ticket_id]=legsPar[l.ticket_id]||[]).push(l);});
         }catch(e){}
       }
