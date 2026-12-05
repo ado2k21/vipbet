@@ -48,52 +48,129 @@ function lancerJour(jour, nbMatchs, fichierReel) {
   return JSON.parse(r.stdout.trim().split('\n').pop());
 }
 
-cas('30 jours riches fictifs : fiche du jour dans les bornes, grosse cote toujours publiée', () => {
-  const nbParMatchs = {};
+// 05/12 (James : « on annule les modifs de la fiche du jour ; palier 1/2 réuni en une seule fiche, même configuration,
+// petites améliorations : cote 2 en 2-3 matchs, jamais trop de matchs pour la cote, effort vers 15 les jours riches,
+// apprentissage des pronostics qui échouent ») — palier 1/2 réuni.
+function verifierPalier12(r, jour) {
+  const normales = r.fiches.filter(f => !/EXACT/.test(f.code));
+  const p12 = normales.find(f => f.cote <= 15.99), grosse = normales.find(f => f !== p12);
+  assert.ok(p12, `${jour} : une fiche palier 1/2 réuni, vu ${normales.map(f => f.code + ' ' + f.cote)}`);
+  assert.ok(p12.cote >= 2 && p12.cote <= 15.75, `${jour} : cote ${p12.cote} entre 2 et 15`);
+  assert.ok(p12.legs >= 2 && p12.legs <= 8, `${jour} : ${p12.legs} matchs (2 à 8)`);
+  const secours = (r.styles || []).some(x => /secours/.test(x) && /Palier 1\/2/.test(x));
+  // Nombre de matchs raisonnable pour la cote (cote 2 : 2-3 ; 3-6 : 3-4 ; 6-9 : 4-5 ; 9-12 : 5-6 ; 12-15 : 5-7).
+  if (!secours) {
+    const [, z] = bot.bornesMatchsPalier12(p12.cote), [a0, z0] = r.palier12.bornes;
+    assert.ok(p12.legs <= z && p12.legs >= a0 && p12.legs <= z0, `${jour} : cote ${p12.cote} en ${p12.legs} matchs (visée ${r.palier12.vise}, bornes ${a0}-${z0})`);
+  }
+  // 05/12 : BTTS + victoire dans la même fiche seulement s'il n'y avait aucune autre fiche possible.
+  const permis = (r.styles || []).some(x => /aucune autre fiche/.test(x));
+  if (!permis) assert.ok(!(p12.types.includes('btts') && p12.types.includes('1x2')), `${jour} : combinaison BTTS + victoire ${p12.types}`);
+  const parCote = {}; let suite = 0, prec = null;
+  p12.odds.forEach(o => { const c = Math.round(o * 100); parCote[c] = (parCote[c] || 0) + 1; suite = c === prec ? suite + 1 : 1; prec = c;
+    assert.ok(parCote[c] <= 2 && suite <= 2, `${jour} : cote répétée ${p12.odds}`); });
+  if (grosse) assert.strictEqual(p12.fids.filter(x => grosse.fids.includes(x)).length, 0, `${jour} : un match n'est jamais dans les deux fiches`);
+  // 05/12 : « Plus de 2.5 » 1,30-1,94 : palier 1/2 réuni (un seul par fiche) et grosse cote ; ailleurs comme avant (1,95-2,40).
+  // Victoire 1,30-1,54 : palier 1/2 réuni seulement.
+  assert.ok(p12.p25.length <= 1, `${jour} : ${p12.p25.length} « Plus de 2.5 » dans la fiche`);
+  assert.ok(p12.vict.length <= 1, `${jour} : ${p12.vict.length} victoires dans la fiche palier 1/2 (une seule)`);
+  const mh = r.cibles && r.cibles.palier12Reuni && r.cibles.palier12Reuni.maxHauts;
+  const mvg = r.cibles && r.cibles.maxVictoiresGrosse;
+  if (grosse && mvg) assert.ok(grosse.vict.length <= mvg, `${jour} : ${grosse.vict.length} victoires dans la grosse cote pour ${mvg} permises ce jour`);
+  if (mh && !secours) assert.ok(p12.hauts <= mh, `${jour} : ${p12.hauts} paris hauts pour ${mh} permis ce jour`);
+  if (!secours) p12.surs.forEach(o => assert.ok(o.plafond == null || o.odd <= o.plafond + 1e-9, `${jour} : pari sûr ${o.pick} à ${o.odd} au-dessus de l'ancienne zone (${o.plafond})`));
+  r.fiches.filter(f => f !== p12 && f !== grosse).forEach(f => f.p25.forEach(o => assert.ok(o >= 1.95, `${jour} : « Plus de 2.5 » à ${o} hors palier 1/2 (${f.code})`)));
+  r.fiches.filter(f => f !== p12).forEach(f => f.vict.forEach(o => assert.ok(o >= 1.55, `${jour} : victoire à ${o} hors palier 1/2 (${f.code})`)));
+  return { p12, grosse, secours };
+}
+
+cas('30 jours riches fictifs : palier 1/2 réuni (cote visée tirée, matchs selon la cote) + grosse cote', () => {
+  const nbParMatchs = {}, formules = {}, cotes = [];
+  let secours = 0;
   for (let i = 0; i < 30; i++) {
     const jour = '2027-01-' + String(1 + i).padStart(2, '0');
     const r = lancerJour(jour, 24);
-    const normales = r.fiches.filter(f => !/EXACT/.test(f.code));
-    assert.strictEqual(normales.length, 2, `${jour} : 2 fiches normales (fiche du jour + grosse cote), vu ${normales.map(f => f.code)}`);
-    const fdj = normales.find(f => f.cote <= 15.99), grosse = normales.find(f => f !== fdj);
-    assert.ok(fdj && grosse, `${jour} : une fiche du jour et une grosse cote`);
-    const [a, z] = bot.bornesMatchsFicheDuJour(fdj.cote);
-    assert.ok(fdj.cote >= 2, `${jour} : fiche du jour >= 2 (${fdj.cote})`);
-    assert.ok(fdj.legs >= a && fdj.legs <= z, `${jour} : fiche du jour ${fdj.cote} en ${fdj.legs} matchs (bornes ${a}-${z})`);
-    assert.ok(Math.abs(Math.log(fdj.cote / r.vise)) <= Math.log(1.15) + 1e-9, `${jour} : fiche du jour ${fdj.cote} proche de la cible ${r.vise}`);
-    // Matchs inventés moins riches que les vrais : la grosse cote peut rester sous 16 ici (option B :
-    // meilleure cote atteinte, publiée quand même). Le seuil de 16 est vérifié sur le vrai jour ci-dessous.
-    assert.ok(grosse.legs >= 2 && grosse.legs <= 12, `${jour} : grosse cote en 2 à 12 matchs (${grosse.legs})`);
-    const communs = fdj.fids.filter(x => grosse.fids.includes(x));
-    assert.strictEqual(communs.length, 0, `${jour} : un match n'est jamais dans les deux fiches`);
-    nbParMatchs[fdj.legs] = (nbParMatchs[fdj.legs] || 0) + 1;
-    // 05/12 : règle des anciens paliers — jamais plus de 2 fois la même cote, ni 2 fois de suite.
-    const parCote = {}; let suite = 0, prec = null;
-    fdj.odds.forEach(o => { const c = Math.round(o * 100); parCote[c] = (parCote[c] || 0) + 1; suite = c === prec ? suite + 1 : 1; prec = c;
-      assert.ok(parCote[c] <= 2 && suite <= 2, `${jour} : fiche du jour avec une cote répétée ${fdj.odds}`); });
+    assert.strictEqual(r.ficheDuJour, null, `${jour} : la fiche du jour est éteinte`);
+    const v = verifierPalier12(r, jour);
+    assert.ok(v.grosse && v.grosse.legs >= 2 && v.grosse.legs <= 12, `${jour} : grosse cote publiée en 2 à 12 matchs`);
+    if (v.secours) secours++;
+    nbParMatchs[v.p12.legs] = (nbParMatchs[v.p12.legs] || 0) + 1;
+    const k = v.p12.types.slice().sort().join('+'); formules[k] = (formules[k] || 0) + 1;
+    cotes.push(v.p12.cote);
   }
-  assert.ok(Object.keys(nbParMatchs).length >= 3, `nombre de matchs varié : ${JSON.stringify(nbParMatchs)}`);
-  // 05/12 (James : « pas un système fixe, toujours les mêmes 4 paris ») : compositions variées d'un jour à l'autre.
-  const formules = {};
-  for (let i = 0; i < 30; i++) { const r = lancerJour('2027-01-' + String(1 + i).padStart(2, '0'), 24); const f = r.fiches.find(x => !/EXACT/.test(x.code) && x.cote <= 15.99); const k = f.types.slice().sort().join('+'); formules[k] = (formules[k] || 0) + 1; }
-  const plusFrequente = Math.max.apply(null, Object.values(formules));
-  console.log('      compositions de la fiche du jour :', Object.keys(formules).length, 'différentes sur 30 jours, la plus fréquente', plusFrequente, 'fois');
-  assert.ok(Object.keys(formules).length >= 10 && plusFrequente <= 6, 'formules variées : ' + JSON.stringify(formules));
-  console.log('      matchs de la fiche du jour :', JSON.stringify(nbParMatchs));
+  console.log('      matchs du palier 1/2 :', JSON.stringify(nbParMatchs), '| secours :', secours);
+  console.log('      cotes : min', Math.min(...cotes), 'max', Math.max(...cotes), '| compositions :', Object.keys(formules).length, 'différentes, la plus fréquente', Math.max(...Object.values(formules)));
+  // Matchs inventés pauvres en pronostics de 1,35 et plus (filtres du bot) : la cote reste basse ici ; la montée vers 15
+  // les jours riches est vérifiée sur le vrai jour enregistré ci-dessous.
+  // Matchs inventés aux cotes très serrées (beaucoup de 1,30) : le secours (ancienne fiche poussée) peut servir plus que sur les vrais jours.
+  assert.ok(secours <= 6, `ancienne fiche en secours ${secours} fois sur 30`);
 });
 
-cas('vrai jour enregistré (02/12, cotes publiques) : fiche du jour + grosse cote >= 16', () => {
+cas('vrai jour enregistré (02/12, cotes publiques) : palier 1/2 réuni + grosse cote >= 16', () => {
   const r = lancerJour('2026-12-02', 0, path.join(__dirname, 'donnees', 'foot-2026-12-02.txt'));
   const normales = r.fiches.filter(f => !/EXACT/.test(f.code));
   assert.strictEqual(normales.length, 2, `2 fiches normales, vu ${normales.map(f => f.code + ' ' + f.cote)}`);
-  const fdj = normales.find(f => f.cote <= 15.99), grosse = normales.find(f => f !== fdj);
-  const [a, z] = bot.bornesMatchsFicheDuJour(fdj.cote);
-  assert.ok(fdj.cote >= 2 && fdj.legs >= a && fdj.legs <= z, `fiche du jour ${fdj.cote} en ${fdj.legs} matchs`);
+  const { p12, grosse } = verifierPalier12(r, '2026-12-02');
+  assert.ok(p12.cote >= 6 && p12.cote >= 0.85 * r.palier12.viseFinal, `jour riche : effort vers 15 (cote ${p12.cote}, visée ${r.palier12.vise})`);
   assert.ok(grosse.cote >= 16 && grosse.legs <= 12, `grosse cote ${grosse.cote} en ${grosse.legs} matchs`);
   assert.ok(grosse.cote >= 0.5 * r.palier3.vise || grosse.cote >= Math.max(...r.palier3.versions.map(v => v.cote)) - 0.01,
     `choix B : au moins la moitié de la cote visée (${r.palier3.vise}) ou la plus haute possible`);
-  assert.strictEqual(fdj.fids.filter(x => grosse.fids.includes(x)).length, 0, 'aucun match dans les deux fiches');
-  console.log(`      fiche du jour ${fdj.cote} (${fdj.legs} matchs) | grosse cote ${grosse.cote} (${grosse.legs} matchs, visée ${r.palier3.vise})`);
+  console.log(`      palier 1/2 ${p12.cote} (${p12.legs} matchs) | grosse cote ${grosse.cote} (${grosse.legs} matchs, visée ${r.palier3.vise})`);
+});
+
+cas('« Plus de 2.5 » (05/12) : un seul par fiche dans le palier 1/2, autres fiches inchangées', () => {
+  const sel = (id, odd) => ({ fixtureId: id, market: 'mk_total_buts', pick: 'Plus de 2.5 buts', odd, tier: 'PREMIUM', league: 'Ligue fictive ' + id, leagueCountry: 'Pays fictif',
+    equipeDomicileId: id * 10, equipeExterieurId: id * 10 + 1, kickoffUtc: '2026-12-05T18:00:00Z', matchTimeHaiti: '15:00', prioritaire: false });
+  const plan = { rank: 1, min_total_odd: 1.2, max_total_odd: 15, max_leg_odd: 1.9, includes_exact_score: false };
+  const pool = [sel(1, 1.45), sel(2, 1.47)];
+  const n = o => bot.construireFiche(pool, plan, Object.assign({ cibleMinOverride: 5, cibleMaxOverride: 15, maxSelectionsOverride: 2 }, o)).selections.length;
+  assert.strictEqual(n({}), 2, 'autres fiches : comportement inchangé');
+  assert.strictEqual(n({ unPlus25ParFiche: true }), 1, 'palier 1/2 : un seul « Plus de 2.5 »');
+});
+
+cas('victoire (05/12) : une seule par fiche dans le palier 1/2, malus extérieur ≥ 1,60, autres fiches inchangées', () => {
+  const sel = (id, odd, pick) => ({ fixtureId: id, market: 'mk_1x2', pick, odd, tier: 'SAFE', league: 'Ligue fictive ' + id, leagueCountry: 'Pays fictif',
+    equipeDomicileId: id * 10, equipeExterieurId: id * 10 + 1, kickoffUtc: '2026-12-05T18:00:00Z', matchTimeHaiti: '15:00', prioritaire: false });
+  const plan = { rank: 1, min_total_odd: 1.2, max_total_odd: 15, max_leg_odd: 2.5, includes_exact_score: false };
+  const pool = [sel(1, 1.62, 'Victoire : Home'), sel(2, 1.70, 'Victoire : Away')];
+  const n = o => bot.construireFiche(pool, plan, Object.assign({ cibleMinOverride: 5, cibleMaxOverride: 15, maxSelectionsOverride: 2 }, o)).selections.length;
+  assert.strictEqual(n({}), 2, 'autres fiches : comportement inchangé');
+  assert.strictEqual(n({ unVictoireParFiche: true }), 1, 'palier 1/2 : une seule victoire');
+  const r = bot.estVictoireExtRisquee;
+  assert.ok(r(sel(3, 1.60, 'Victoire : Away')) && r(sel(3, 1.95, 'Victoire : Away')), 'extérieur 1,60+ : malus');
+  assert.ok(!r(sel(3, 1.59, 'Victoire : Away')) && !r(sel(3, 1.80, 'Victoire : Home')), 'extérieur < 1,60 et domicile : pas de malus');
+});
+
+cas('choix A (05/12) : paris sûrs aux cotes d\'avant, paris hauts par nature limités par un tirage du jour', () => {
+  const pl = bot.plafondSurPalier12, h = bot.estHautParNature;
+  const x = (market, pick, odd) => ({ market, pick, odd });
+  assert.strictEqual(pl(x('mk_total_buts', 'Plus de 1.5 buts', 1.72)), 1.40, 'Plus 1.5 : 1,40 au plus');
+  assert.strictEqual(pl(x('mk_total_buts', 'Moins de 3.5 buts', 1.73)), 1.50, 'Moins 3.5 : 1,50 au plus');
+  assert.strictEqual(pl(x('mk_total_buts', 'Moins de 4.5 buts', 1.6)), 1.45);
+  assert.strictEqual(pl(x('mk_double_chance', 'Double chance : 12', 1.5)), 1.40);
+  [x('mk_1x2', 'Victoire : Home', 2), x('mk_btts', 'Les deux équipes marquent : Oui', 2), x('mk_total_buts', 'Plus de 2.5 buts', 2)]
+    .forEach(y => { assert.strictEqual(pl(y), Infinity, y.pick + ' : seuil inchangé'); assert.ok(h(y), y.pick + ' : haut par nature'); });
+  assert.ok(!h(x('mk_total_buts', 'Plus de 1.5 buts', 1.3)) && !h(x('mk_double_chance', 'Double chance : 12', 1.3)), 'paris sûrs : pas hauts');
+  const sel = (id, market, pick, odd) => ({ fixtureId: id, market, pick, odd, tier: 'SAFE', league: 'Ligue fictive ' + id, leagueCountry: 'Pays fictif',
+    equipeDomicileId: id * 10, equipeExterieurId: id * 10 + 1, kickoffUtc: '2026-12-05T18:00:00Z', matchTimeHaiti: '15:00', prioritaire: false });
+  const plan = { rank: 1, min_total_odd: 1.2, max_total_odd: 15, max_leg_odd: 2.5, includes_exact_score: false };
+  const pool = [sel(1, 'mk_btts', 'Les deux équipes marquent : Oui', 1.6), sel(2, 'mk_total_buts', 'Plus de 2.5 buts', 1.62), sel(3, 'mk_btts', 'Les deux équipes marquent : Oui', 1.65)];
+  const n = o => bot.construireFiche(pool, plan, Object.assign({ cibleMinOverride: 10, cibleMaxOverride: 15, maxSelectionsOverride: 3 }, o)).selections.length;
+  assert.strictEqual(n({}), 3, 'autres fiches : comportement inchangé');
+  [1, 2, 3].forEach(m => assert.strictEqual(n({ maxHautsParFiche: m }), m, `tirage du jour ${m} : au plus ${m} paris hauts`));
+  const poolV = [1, 2, 3].map(i => sel(i, 'mk_1x2', 'Victoire : Home', 1.6 + i / 100));
+  const nv = o => bot.construireFiche(poolV, plan, Object.assign({ cibleMinOverride: 10, cibleMaxOverride: 15, maxSelectionsOverride: 3 }, o)).selections.length;
+  [1, 2].forEach(m => assert.strictEqual(nv({ maxVictoiresParFiche: m }), m, `grosse cote, tirage ${m} : au plus ${m} victoires`));
+});
+
+cas('palier 1/2 réuni : bornes du nombre de matchs selon la cote', () => {
+  const b = bot.bornesMatchsPalier12;
+  assert.deepStrictEqual(b(2), [2, 3], 'cote 2 : 2 ou 3 matchs, jamais 4');
+  assert.deepStrictEqual(b(3), [3, 4], 'cote 3-4 : jamais 5 ou 6 matchs');
+  assert.deepStrictEqual(b(5.5), [3, 5], 'cote 4-6 : jamais 6 matchs');
+  assert.deepStrictEqual(b(6), [4, 6], 'cote 6 : jamais 7 matchs');
+  assert.deepStrictEqual(b(10), [5, 7]);
+  assert.deepStrictEqual(b(15), [6, 8], 'cote 15 : 8 matchs au maximum (choix A)');
 });
 
 cas('garde-fous (04/12) : apprentissage borné, jamais une interdiction, revient tout seul', () => {
@@ -108,6 +185,12 @@ cas('garde-fous (04/12) : apprentissage borné, jamais une interdiction, revient
   assert.ok(vExt < 1 && vExt >= 0.80, `victoire extérieur qui perd : pèse moins, jamais exclue (${vExt})`);
   assert.ok(btts > 1 && btts <= 1.10, `BTTS 1,80 qui gagne : pas pénalisé (${btts})`);
   assert.strictEqual(moins, 1, 'sans historique : neutre');
+  // 05/12 : chaque ligne de « Moins » est apprise à part (4.5 ne se mélange pas avec 3.5).
+  const g3 = calc(lignes('Moins de 4.5 buts', 'mk_total_buts', 1.50, 5, 25));
+  assert.ok(fac(g3, { market: 'mk_total_buts', pick: 'Moins de 4.5 buts', odd: 1.52 }) < 1, 'Moins de 4.5 qui perd : pèse moins');
+  assert.strictEqual(fac(g3, { market: 'mk_total_buts', pick: 'Moins de 3.5 buts', odd: 1.52 }), 1, 'Moins de 3.5 : pas touché par les résultats du 4.5');
+  const g4 = calc(lignes('Plus de 1.5 buts', 'mk_total_buts', 1.50, 30, 0));
+  assert.strictEqual(fac(g4, { market: 'mk_total_buts', pick: 'Plus de 2.5 buts', odd: 1.52 }), 1, 'Plus de 2.5 : ne profite jamais des bons résultats du 1.5');
   assert.ok(!Object.keys(g).some(k => /score_exact/.test(k)), 'le score exact ne compte pas');
   assert.strictEqual(fac(null, { market: 'mk_1x2', pick: 'Victoire : Home', odd: 1.6 }), 1, 'lecture en échec : neutre');
   // Le type se reprend : le facteur remonte tout seul.
@@ -245,7 +328,7 @@ function simulerUnJour(jour, nbMatchs, fichierReel) {
     await b.handler({ queryStringParameters: { token: 'jeton-fictif' } });
     console.log = logOrig;
     const fdj = logStats && logStats.ficheDuJour;
-    process.stdout.write(JSON.stringify({ vise: fdj ? fdj.vise : null, ficheDuJour: fdj || null, palier3: logStats && logStats.palier3,
-      fiches: fiches.map(f => ({ code: f.t.code, cote: Number(f.t.total_odd), legs: f.legs.length, fids: f.legs.map(l => l.fixture_id), odds: f.legs.map(l => Number(l.odd)), types: f.legs.map(l => l.market === 'mk_total_buts' ? (/^Moins/.test(l.pick) ? 'Moins' : 'Plus') : l.market.replace('mk_', '')) })) }) + '\n');
+    process.stdout.write(JSON.stringify({ vise: fdj ? fdj.vise : null, ficheDuJour: fdj || null, palier3: logStats && logStats.palier3, palier12: logStats && logStats.palier12, styles: logStats && logStats.stylesPaliers,
+      fiches: fiches.map(f => ({ code: f.t.code, cote: Number(f.t.total_odd), legs: f.legs.length, fids: f.legs.map(l => l.fixture_id), odds: f.legs.map(l => Number(l.odd)), vict: f.legs.filter(l => l.market === 'mk_1x2').map(l => Number(l.odd)), hauts: f.legs.filter(l => b.estHautParNature(l)).length, surs: f.legs.map(l => ({ pick: l.pick, odd: Number(l.odd), plafond: b.plafondSurPalier12(l) })), p25: f.legs.filter(l => /^Plus de 2\.5/.test(l.pick)).map(l => Number(l.odd)), types: f.legs.map(l => l.market === 'mk_total_buts' ? (/^Moins/.test(l.pick) ? 'Moins' : 'Plus') : l.market.replace('mk_', '')) })) }) + '\n');
   })().catch(e => { process.stderr.write(String(e && e.stack || e)); process.exit(1); });
 }
