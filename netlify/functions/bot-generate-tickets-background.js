@@ -599,7 +599,7 @@ function resetStats() {
   stats.relaisBSD = null;
   stats.erreurs = [];
   // 05/12 : journal de la fiche du jour vidé à chaque passage (jamais une valeur d'un passage précédent).
-  stats.ficheDuJour = null; stats.gardesFicheDuJour = null; stats.varieteFicheDuJour = null;
+  stats.ficheDuJour = null; stats.gardesFicheDuJour = null; stats.varieteFicheDuJour = null; stats.palier12 = null;
   stats.ciblesDuJour = null;     // 14/11 : cotes visees + style du jour (classique / varie)
   stats.stylesPaliers = [];      // 14/11 : style reellement retenu par palier (avec secours)
   // 30/09 : ces drapeaux vivent au niveau du module. Sur un conteneur Netlify
@@ -1098,7 +1098,7 @@ function annoterPoolAvecBSD(poolFoot, noms, evenementsBSD) {
 // league.id/name/country depuis /fixtures — BSD n'a aucun ID commun avec
 // API-Sports, jamais de championnat deviné).
 // ============================================================================
-function extraireMarchesBSD(evenementBSD, dateCible, infosFixture, prioritaire) {
+function extraireMarchesBSD(evenementBSD, dateCible, infosFixture, prioritaire, optionsCollecte) {
   if (!infosFixture || !infosFixture.league) return [];
   const h = heureHaitiDuMatch(infosFixture.kickoffUtc);
   if (!h || h.iso !== dateCible) return [];
@@ -1132,6 +1132,10 @@ function extraireMarchesBSD(evenementBSD, dateCible, infosFixture, prioritaire) 
   const cOver25 = parseFloat(evenementBSD.odds_over_25);
   if (isFinite(cOver25) && cOver25 >= 1.95 && cOver25 <= 2.40) {
     trouvees.push(Object.assign({}, base, { market: 'mk_total_buts', pick: 'Plus de 2.5 buts', odd: cOver25, tier: 'PREMIUM' }));
+  }
+  // 05/12 : « Plus de 2.5 » plus fiable (1,30-1,94), seulement à la demande du bot automatique (voir PLUS25_FIABLE_MIN).
+  if (optionsCollecte && optionsCollecte.plus25Fiable && isFinite(cOver25) && cOver25 >= PLUS25_FIABLE_MIN && cOver25 < 1.95) {
+    trouvees.push(Object.assign({}, base, { market: 'mk_total_buts', pick: 'Plus de 2.5 buts', odd: cOver25, tier: 'PREMIUM', plus25Fiable: true }));
   }
 
   // BTTS — mêmes bornes que extraireMarchesFoot (id 8).
@@ -1215,6 +1219,58 @@ function estMatchClubTardif(b) {
   const ligue = String((b && b.league) || '');
   return /club/i.test(ligue) || !RE_COMPETITION_NATIONALE.test(ligue);
 }
+// 05/12 (James) — palier 1/2 réuni : nombre de matchs raisonnable pour la cote. Cote 2 : 2 ou 3 matchs (jamais 4) ;
+// 3 à 6 : 3 ou 4 (jamais 5/6) ; 6 à 9 : 4 ou 5 (jamais 7) ; 9 à 12 : 5 ou 6 ; 12 à 15 : 5 à 7.
+function bornesMatchsPalier12(c) {
+  if (c < 2.6) return [2, 3];
+  if (c < 4) return [3, 4];
+  if (c < 6) return [3, 5];
+  // 05/12 (choix A, James : « toujours 15 comme max, augmente le nombre de matchs à 8 ») : fourchettes plus larges pour
+  // les cotes hautes, jamais un nombre fixe — le nombre retenu dépend de la chance estimée de chaque version.
+  if (c < 9) return [4, 6];
+  if (c < 12) return [5, 7];
+  return [6, 8];
+}
+// 05/12 (choix A) — paris « hauts par nature » (victoire, BTTS, Plus 2.5 et plus, Moins 2.5 et moins) : leur nombre
+// maximum par fiche du palier 1/2 réuni est tiré chaque jour (1, 2 ou 3), jamais un format fixe ; le bot peut en
+// prendre moins (ou aucun) selon la fiabilité.
+function estHautParNature(x) {
+  if (!x) return false;
+  if (x.market === 'mk_1x2' || x.market === 'mk_btts') return true;
+  if (x.market !== 'mk_total_buts') return false;
+  const m = /^(Plus|Moins) de ([\d.]+)/i.exec(String(x.pick || ''));
+  return !!m && (/^Plus/i.test(m[1]) ? Number(m[2]) >= 2.5 : Number(m[2]) <= 2.5);
+}
+// 05/12 — « Plus de 2.5 » fiable : cote la plus basse collectée en plus (jusqu'à 1,94 ; de 1,95 à 2,40 inchangé).
+const PLUS25_FIABLE_MIN = 1.30;
+const VICTOIRE_FIABLE_MIN = 1.30; // 05/12 : victoire de grand favori 1,30-1,54 (palier 1/2 réuni)
+// 05/12 (James, captures du 04/12 : 4 victoires perdues sur 4) — garde-fous victoire du palier 1/2 réuni, jamais une
+// interdiction : une seule victoire par fiche (`unVictoireParFiche`) et fiabilité × 0,85 pour la victoire À L'EXTÉRIEUR
+// à 1,60 ou plus (historique réel 10/27 gagnées = 37 % pour ~58 % annoncés ; l'apprentissage, borné à −20 %, ne suffit pas).
+const MALUS_VICTOIRE_EXT = 0.85;
+function estVictoire(x) { return !!x && x.market === 'mk_1x2'; }
+function estVictoireExtRisquee(x) { return estVictoire(x) && /Away$/.test(String(x.pick || '')) && Number(x.odd) >= 1.60; }
+// 05/12 (James : « la configuration d'avant doit toujours suivre ; certains pronos sont le plus souvent entre 1,20 et
+// 1,40 ; un Plus 1.5 à 1,72 ce n'est pas logique ; la fiabilité doit toujours primer ») — palier 1/2 réuni : les paris
+// « sûrs » restent dans la zone où l'ancien palier 1/2 les prenait réellement (fiches publiées avant le 04/12 :
+// Plus 1.5 médiane 1,22 / 90 % ≤ 1,33 ; double chance 1,22 / 1,33 ; Moins 4.5 max 1,44 ; Moins 3.5 90 % ≤ 1,50).
+// Victoire, BTTS, Plus 2.5, Moins 2.5 (cotes hautes par nature) et totaux d'équipe (déjà ≤ 1,30) : inchangés.
+function plafondSurPalier12(x) {
+  if (!x) return Infinity;
+  if (x.market === 'mk_double_chance') return 1.40;
+  if (x.market !== 'mk_total_buts') return Infinity;
+  const m = /^(Plus|Moins) de ([\d.]+)/i.exec(String(x.pick || ''));
+  if (!m) return Infinity;
+  const ligne = Number(m[2]);
+  if (/^Plus/i.test(m[1])) return ligne <= 1.5 ? 1.40 : Infinity;
+  if (ligne >= 4.5) return 1.45;
+  if (ligne === 3.5) return 1.50;
+  return Infinity;
+}
+const ROTATION_PLUS25_VEILLE = 0.93; // fiabilité × 0,93 le lendemain d'un « Plus de 2.5 » (rotation, jamais une exclusion)
+function estPlus25(x) { return !!x && x.market === 'mk_total_buts' && /^Plus de 2\.5/i.test(String(x.pick || '')); }
+// 05/12 — palier 1/2 réuni actif (le bot automatique collecte alors aussi les « Plus de 2.5 » 1,30-1,94).
+const PALIER_12_REUNI_ACTIF = true;
 const SEUIL_VARIETE_FDJ = 0.95; // 05/12 : « presque aussi sûre » = au plus 5 % de chance x cote en moins
 function familleGardeFdj(x) {
   const m = String(x && x.market || ''), p = String(x && x.pick || '');
@@ -1227,7 +1283,13 @@ function familleGardeFdj(x) {
 }
 function typeGardeFdj(x) {
   const f = familleGardeFdj(x);
-  return f === 'VICTOIRE' ? (/away/i.test(String(x.pick || '')) ? 'VICTOIRE_EXT' : 'VICTOIRE_DOM') : f;
+  if (f === 'VICTOIRE') return /away/i.test(String(x.pick || '')) ? 'VICTOIRE_EXT' : 'VICTOIRE_DOM';
+  // 05/12 (James : « les moins de 4.5 à surveiller selon l'apprentissage du site ») : chaque ligne de « Moins » apprise
+  // à part (Moins de 2.5 / 3.5 / 4.5 ne réussissent pas pareil).
+  if (f === 'MOINS') { const m = /Moins de ([\d.]+)/i.exec(String(x.pick || '')); return m ? 'MOINS_' + m[1] : f; }
+  // 05/12 : idem pour « Plus de 1.5 » / « Plus de 2.5 » (le 2.5 ne profite jamais des bons résultats du 1.5).
+  if (f === 'PLUS') { const m = /Plus de ([\d.]+)/i.exec(String(x.pick || '')); return m ? 'PLUS_' + m[1] : f; }
+  return f;
 }
 function trancheGardeFdj(odd) { return odd < 1.45 ? 0 : odd < 1.60 ? 1 : 2; }
 function calculerGardesFicheDuJour(lignes) {
@@ -1348,7 +1410,7 @@ function traduireButs(value) {
   return `${mot} de ${m[2]} buts`;
 }
 
-function extraireMarchesFoot(oddsItem, dateCible, infosFixture) {
+function extraireMarchesFoot(oddsItem, dateCible, infosFixture, optionsCollecte) {
   const fixture = oddsItem.fixture;
   const league = oddsItem.league;
   if (!fixture || !league) { rejeter('donnees_incompletes'); return []; }
@@ -1447,6 +1509,15 @@ function extraireMarchesFoot(oddsItem, dateCible, infosFixture) {
     if (betType.id === 1) {
       betType.values.forEach(v => {
         const c = parseFloat(v.odd);
+        // 05/12 (James : « victoire à 1,30-1,54 aussi, c'est logique ») : grand favori, sur demande du bot automatique
+        // seulement (marqué victoireFiable, réservé au palier 1/2 réuni) — bot manuel, diagnostic, autres fiches inchangés.
+        if (optionsCollecte && optionsCollecte.plus25Fiable && c >= VICTOIRE_FIABLE_MIN && c < 1.55 && (v.value === 'Home' || v.value === 'Away')) {
+          trouvees.push({
+            fixtureId: fixture.id, league: league.name, leagueCountry: league.country || null, equipeDomicileId: infosFixture.equipeDomicileId, equipeExterieurId: infosFixture.equipeExterieurId, market: 'mk_1x2',
+            pick: `Victoire : ${v.value}`, odd: c, tier: 'SAFE', victoireFiable: true,
+            kickoffUtc: fixture.date, matchTimeHaiti: h.heure, prioritaire
+          });
+        }
         if (c >= 1.55 && c <= 2.50 && (v.value === 'Home' || v.value === 'Away')) {
           trouvees.push({
             fixtureId: fixture.id, league: league.name, leagueCountry: league.country || null, equipeDomicileId: infosFixture.equipeDomicileId, equipeExterieurId: infosFixture.equipeExterieurId, market: 'mk_1x2',
@@ -1471,6 +1542,19 @@ function extraireMarchesFoot(oddsItem, dateCible, infosFixture) {
           trouvees.push({
             fixtureId: fixture.id, league: league.name, leagueCountry: league.country || null, equipeDomicileId: infosFixture.equipeDomicileId, equipeExterieurId: infosFixture.equipeExterieurId, market: 'mk_total_buts',
             pick: 'Plus de 2.5 buts', odd: c, tier: 'PREMIUM',
+            kickoffUtc: fixture.date, matchTimeHaiti: h.heure, prioritaire
+          });
+        }
+        // 05/12 (James : « le plus de 2.5 total, je le vois presque pas ; option très bonne aussi, à ajouter avec toute
+        // la fiabilité possible, mais jamais chaque jour si l'analyse ne le juge pas fiable ») : jusqu'ici collecté
+        // seulement entre 1,95 et 2,40 (sa zone la plus risquée). En plus, sur demande du bot automatique : de 1,30 à
+        // 1,94 (matchs où beaucoup de buts sont attendus), marqué plus25Fiable — réservé au palier 1/2 réuni, où
+        // l'apprentissage (ligne « Plus de 2.5 » apprise à part) décide. Bot manuel, diagnostic, score exact et autres
+        // fiches : inchangés.
+        if (optionsCollecte && optionsCollecte.plus25Fiable && c >= PLUS25_FIABLE_MIN && c < 1.95 && v.value === 'Over 2.5') {
+          trouvees.push({
+            fixtureId: fixture.id, league: league.name, leagueCountry: league.country || null, equipeDomicileId: infosFixture.equipeDomicileId, equipeExterieurId: infosFixture.equipeExterieurId, market: 'mk_total_buts',
+            pick: 'Plus de 2.5 buts', odd: c, tier: 'PREMIUM', plus25Fiable: true,
             kickoffUtc: fixture.date, matchTimeHaiti: h.heure, prioritaire
           });
         }
@@ -2235,6 +2319,11 @@ function construireFiche(pool, plan, options) {
     // viser 20+ avec des pronostics plus grands (2,10 · 1,70 · 1,90…) au lieu d'empiler des 1,20. Parmi ces
     // cotes, la fiabilite decide toujours (meme tri). Absent = comportement d'avant (paliers 1 et 2).
     if (options.coteMinSelection && bet.odd < options.coteMinSelection && bet.tier !== 'EXACT_SCORE') return false;
+    // 05/12 : palier 1/2 réuni — un seul « Plus de 2.5 buts » par fiche.
+    if (options.unPlus25ParFiche && estPlus25(bet) && selections.some(estPlus25)) return false;
+    if (options.unVictoireParFiche && estVictoire(bet) && selections.some(estVictoire)) return false;
+    if (options.maxVictoiresParFiche && estVictoire(bet) && selections.filter(estVictoire).length >= options.maxVictoiresParFiche) return false;
+    if (options.maxHautsParFiche && estHautParNature(bet) && selections.filter(estHautParNature).length >= options.maxHautsParFiche) return false;
     // ANTI-DOUBLON EN CHAÎNE (11/09, demande explicite de James) — deux
     // règles distinctes, toutes deux dures (jamais un simple malus, la
     // répétition visible de cotes identiques est un défaut d'affichage, pas
@@ -2341,7 +2430,8 @@ function construireFiche(pool, plan, options) {
     // Passage 1 : règles de variation actives. Passage 2 (uniquement si le
     // premier n'a rien pu retenir) : règles de variation neutralisées, pour
     // ne jamais perdre un match à cause d'une simple répétition de cote.
-    for (const souple of [false, true]) {
+    // 05/12 : palier 1/2 réuni (poussé vers 15) — jamais de passage souple : la fiche s'arrête plutôt que de répéter une cote.
+    for (const souple of (options.coteJamaisRepetee ? [false] : [false, true])) {
       varieteSouple = souple;
       for (let i = 0; i < restants.length; i++) {
         if (tenterAjout(restants[i])) {
@@ -3515,7 +3605,7 @@ async function handler(event) {
     // Relais : l'évènement est connu par son id exact (jamais d'appariement flou).
     const evt = (evenementsRelaisParId && evenementsRelaisParId.get(c.fixtureId)) || trouverEvenementBSD(infos.label, evenementsBSD);
     if (!evt) return;
-    const picks = extraireMarchesBSD(evt, dateCible, infos, c.prioritaire);
+    const picks = extraireMarchesBSD(evt, dateCible, infos, c.prioritaire, { plus25Fiable: PALIER_12_REUNI_ACTIF });
     if (picks.length) {
       poolFoot = poolFoot.concat(picks);
       stats.bsd.repliReussi++;
@@ -3545,7 +3635,7 @@ async function handler(event) {
     const c = candidats[indexTraite];
     const oddsItem = await recupererCoteParFixture(c.fixtureId);
     if (oddsItem) {
-      poolFoot = poolFoot.concat(extraireMarchesFoot(oddsItem, dateCible, noms[c.fixtureId]));
+      poolFoot = poolFoot.concat(extraireMarchesFoot(oddsItem, dateCible, noms[c.fixtureId], { plus25Fiable: PALIER_12_REUNI_ACTIF }));
     } else {
       // Repli BSD (session suivante) : Bet365 n'a rien renvoyé pour CE
       // match précis — jamais un abandon total tant que BSD peut couvrir
@@ -3582,6 +3672,11 @@ async function handler(event) {
     annoterPoolAvecFiabilite(poolFoot, carteFiabilite);
   }
 
+  // 05/12 : les « Plus de 2.5 » 1,30-1,94 (plus25Fiable) sont mis à part, annotés comme les autres : seul le palier
+  // 1/2 réuni les voit ; toutes les autres fiches (score exact compris) gardent exactement le même pool qu'avant.
+  const poolPlus25Fiable = poolFoot.filter(b => b.plus25Fiable);
+  const poolVictoireFiable = poolFoot.filter(b => b.victoireFiable);
+  poolFoot = poolFoot.filter(b => !b.plus25Fiable && !b.victoireFiable);
   // --- Diagnostic : taille réelle du pool de sélections après tous les filtres ---
   const parTierCompte = t => poolFoot.filter(b => b.tier === t).length;
   stats.poolFinal = {
@@ -3619,8 +3714,10 @@ async function handler(event) {
   try {
     const d = new Date(dateCible + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() - 1);
     const veille = d.toISOString().slice(0, 10);
-    const lignes = await sbSelect('ticket_legs', `select=market,tickets!inner(play_date,sport,published)&tickets.play_date=eq.${veille}&tickets.sport=eq.foot&tickets.published=eq.true`);
-    (Array.isArray(lignes) ? lignes : []).forEach(l => { if (l.market) marchesHier.set(l.market, (marchesHier.get(l.market) || 0) + 1); });
+    const lignes = await sbSelect('ticket_legs', `select=market,pick,tickets!inner(play_date,sport,published)&tickets.play_date=eq.${veille}&tickets.sport=eq.foot&tickets.published=eq.true`);
+    (Array.isArray(lignes) ? lignes : []).forEach(l => { if (l.market) marchesHier.set(l.market, (marchesHier.get(l.market) || 0) + 1);
+      // 05/12 : « Plus de 2.5 » joué la veille (rotation du palier 1/2 réuni : jamais chaque jour sans raison).
+      if (l.market === 'mk_total_buts' && estPlus25(l)) marchesHier.set('plus25', (marchesHier.get('plus25') || 0) + 1); });
   } catch (e) { console.log('[BOT] marchés de la veille non lus :', e.message); }
   // Partie 1/2/9 : sélections déjà utilisées AUJOURD'HUI, relues depuis la
   // base (pas seulement depuis ce lot en mémoire) — protège aussi contre
@@ -3853,10 +3950,41 @@ async function handler(event) {
   // 6 -> 3 a 6 ; 10 -> 4 a 6 ; 14 -> 5 ou 6. Jamais 3 en 6, jamais 14 en 2.
   // Tirages faits APRES tous les autres : les tirages existants du jour ne changent pas.
   // La grosse cote (palier 3), le basket, le score exact et le jour pauvre ne sont PAS supprimés.
-  const FICHE_DU_JOUR_UNIQUE = true;
+  // 05/12 (James : « on annule toutes les modifs de ce palier qui remplace le palier 1/2 ; on réunit le palier
+  // 1/2 ensemble, une seule fiche, toujours avec la même configuration du palier 1/2. La seule chose qu'on modifie :
+  // avant, après la cote min il s'arrêtait ; tu forces pour essayer d'arriver au max ») — la fiche du jour est
+  // remplacée par UNE fiche « palier 1/2 réuni » : l'ancienne construction exacte (pronostics triés par fiabilité,
+  // mêmes règles), avec de petites améliorations : cote visée tirée (plus haute les jours riches), nombre de matchs
+  // raisonnable pour la cote, apprentissage des pronostics qui échouent — détail dans le bloc « palier12 ».
+  // Fiche du jour éteinte (code gardé).
+  const PALIER_12_REUNI = PALIER_12_REUNI_ACTIF;
+  const FICHE_DU_JOUR_UNIQUE = !PALIER_12_REUNI;
   const cibleFicheDuJour = tirerCible(2, 15);
   const [nMinFdj, nMaxFdj] = bornesMatchsFicheDuJour(cibleFicheDuJour);
   const nbMatchsFicheDuJour = tirerEntier(nMinFdj, nMaxFdj);
+  // 05/12 (palier 1/2 réuni) : cote visée tirée chaque jour entre 2 et 15, JAMAIS une fourchette fixe ; les jours riches
+  // (40 matchs et plus) le tirage penche un peu vers le haut (cote visée médiane ~10 au lieu de ~8,5), sans plancher.
+  const richesseP12 = Math.min(1, Math.max(0, (nbMatchsDisponibles - 10) / 30));
+  // 05/12 (choix A, « la fiabilité doit primer ») : cote visée le plus souvent basse (médiane ~5 un jour normal),
+  // plus haute les jours riches (médiane ~8,5), toujours jusqu'à 15 au maximum ; jamais une fourchette fixe.
+  // 05/12 (James : « cote 15/14 possible, par exemple les week-ends des grands championnats ou en semaine quand ils
+  // jouent ; c'est là que les cotes comptent le plus pour les parieurs ») : plus il y a de matchs des grands
+  // championnats (TOP_LEAGUES_FOOT) dans le pool, plus le tirage penche vers le haut (médiane ~10 un grand jour riche) et
+  // plus un 3e pari « haut » est souvent permis. Toujours un tirage, jamais une cote fixe ; la fiabilité décide ensuite
+  // (cote visée redescendue si les pronostics fiables ne suffisent pas).
+  const nbGrandsMatchs = new Set(poolFoot.filter(b => b.prioritaire).map(b => b.fixtureId)).size;
+  const grandJourP12 = Math.min(1, nbGrandsMatchs / 12);
+  // 05/12 (James : « le samedi et le dimanche, c'est le moment le plus important des parieurs ») : le week-end pousse
+  // encore le tirage vers le haut (même poids qu'un grand jour), toujours sous la décision de la fiabilité.
+  const jourSemaineP12 = new Date(String(dateCible).slice(0, 10) + 'T12:00:00Z').getUTCDay();
+  const weekEndP12 = jourSemaineP12 === 0 || jourSemaineP12 === 6 ? 1 : 0;
+  const ciblePalier12 = Math.round((2 + 13 * Math.pow(hasardJour(), 2 / (1 + richesseP12 + grandJourP12 + weekEndP12))) * 100) / 100;
+  const penteHauts = Math.min(1.5, grandJourP12 + 0.5 * weekEndP12);
+  const tirageHauts = hasardJour();
+  const maxHautsPalier12 = tirageHauts < 0.3 - 0.1 * penteHauts ? 1 : tirageHauts < 0.8 - 0.2 * penteHauts ? 2 : 3;
+  // 05/12 (James : « même dans la grosse cote, évite d'avoir toujours deux victoires ; elles échouent vraiment ») :
+  // nombre maximum de victoires de la grosse cote tiré chaque jour (1 six jours sur dix, sinon 2), jamais un format fixe.
+  const maxVictoiresGrosse = hasardJour() < 0.6 ? 1 : 2;
   stats.ciblesDuJour = { palier1: ciblePalier1, palier2: ciblePalier2, palier3: ciblePalier3, maxPalier3, jourPauvre: cibleJourPauvre,
     nbMatchsPalier1, nbMatchsPalier2, styles: { palier1: style1, palier2: style2, palier3: style3, jourPauvre: stylePauvre },
     fiabiliteDuJour: fiabiliteDuJour == null ? null : Math.round(fiabiliteDuJour * 1000) / 1000 };
@@ -3873,13 +4001,19 @@ async function handler(event) {
       maxSelectionsOverride: maxSelectionsEffortMax, coteMinSelection: 1.25,
       style: style3, classique: { cibleMin: CIBLE_GARANTIE, pousser: true, maxSel: maxSelectionsEffortMax } }
   ];
-  const PALIERS_JOUR_RICHE = FICHE_DU_JOUR_UNIQUE ? [
+  const PALIERS_JOUR_RICHE = PALIER_12_REUNI ? [
+    { nom: `Palier 1/2 réuni (2-15, vise ${ciblePalier12})`, mode: 'palier12', cibleMin: ciblePalier12, cibleMax: 15, avecRepli: true, style: 'classique',
+      classique: { cibleMin: 2 } },
+    Object.assign({}, PALIERS_JOUR_RICHE_AVANT[2], { mode: 'apprenant' })
+  ] : FICHE_DU_JOUR_UNIQUE ? [
     { nom: `Fiche du jour (2-15, vise ${cibleFicheDuJour})`, mode: 'ficheDuJour', cibleMin: cibleFicheDuJour, cibleMax: 15, avecRepli: true, nbMatchsVise: nbMatchsFicheDuJour, nbMatchsPossibles: [nMinFdj, nMaxFdj],
       classique: { cibleMin: 2 } },
     Object.assign({}, PALIERS_JOUR_RICHE_AVANT[2], { mode: 'apprenant' })
   ] : PALIERS_JOUR_RICHE_AVANT;
   if (FICHE_DU_JOUR_UNIQUE) stats.ciblesDuJour.ficheDuJour = cibleFicheDuJour;
   if (FICHE_DU_JOUR_UNIQUE) stats.ciblesDuJour.nbMatchsFicheDuJour = nbMatchsFicheDuJour;
+  if (PALIER_12_REUNI) stats.ciblesDuJour.maxVictoiresGrosse = maxVictoiresGrosse;
+  if (PALIER_12_REUNI) stats.ciblesDuJour.palier12Reuni = { vise: ciblePalier12, maxHauts: maxHautsPalier12, nbGrandsMatchs, weekEnd: !!weekEndP12, richesse: Math.round(richesseP12 * 100) / 100, nbMatchsDisponibles };
   const PALIER_JOUR_PAUVRE = [
     { nom: `Fiche unique (2-15, jour pauvre, vise ${cibleJourPauvre})`, cibleMin: cibleJourPauvre, cibleMax: 15, avecRepli: true,
       style: stylePauvre, classique: { cibleMin: 2 } }
@@ -4074,6 +4208,11 @@ async function handler(event) {
         coteMinSelection: cfg.coteMin,
         plafondsMarchePlusStricts: cfg.plafonds,
         bonus1x2DomicileSeulement: palier.mode === 'ficheDuJour',
+        coteJamaisRepetee: palier.mode === 'palier12',
+        unPlus25ParFiche: palier.mode === 'palier12',
+        unVictoireParFiche: palier.mode === 'palier12',
+        maxHautsParFiche: palier.mode === 'palier12' ? maxHautsPalier12 : 0,
+        maxVictoiresParFiche: palier.mode === 'apprenant' ? maxVictoiresGrosse : 0,
         matchsClubTardifsEnDernier: true,
         buteurBloqueAutreFiche: buteurDejaUtiliseAujourdhuiAilleurs
       });
@@ -4257,13 +4396,92 @@ async function handler(event) {
       stats.ficheDuJour = { vise: X, nbMatchsVise: nV, bornes: palier.nbMatchsPossibles, publiee: choisie && choisie.f.valide ? choisie.f.coteTotale : null, matchs: choisie ? choisie.f.selections.length : 0,
         chance: choisie && choisie.f.valide ? Math.round(chanceGarde(choisie) * 1000) / 10 : null,
         versions: versions.length };
+    } else if (palier.mode === 'palier12') {
+      // 05/12 (James : « on ne change rien dans la configuration du palier 1/2, seulement de petites modifs qui
+      // améliorent les résultats. 4 matchs pour une cote 2 c'est risqué : pour une cote 2, 2 ou 3 matchs avec des
+      // cotes jugées fiables (1,40/1,50, ou un mélange 1,20/1,60) ; pas 7 matchs pour une cote 5/6, ni 5/6 matchs pour
+      // 3/4/5. Les jours avec beaucoup de matchs, effort pour s'approcher de 15. Le vrai problème : le manque
+      // d'apprentissage pour changer les pronostics qui échouent le plus ») :
+      //  • construction INCHANGÉE (construireFiche, pronostics triés par fiabilité, mêmes règles) ;
+      //  • apprentissage : la fiabilité de chaque pronostic est multipliée par le facteur appris de son type et de sa
+      //    tranche de cote (90 jours, 0,80 à 1,10 ; chaque ligne de « Moins » à part) — un type qui échoue passe
+      //    derrière, jamais exclu ; « Moins de 3.5 » choisi comme avant (aucun plafond) ;
+      //  • BTTS + victoire dans la même fiche évités (voir plus bas) ;
+      //  • nombre de matchs selon la cote (bornesMatchsPalier12) ; plages de cote par pari INCHANGÉES ; plusieurs
+      //    constructions comparées (classique, « variée » d'avant, cotes minimum intermédiaires) -> mélanges variés ;
+      //  • choix : parmi les versions à au moins 85 % de la cote visée, la plus forte chance estimée (à chance presque
+      //    égale : moins de matchs). Aucune -> cote visée redescendue de 20 % (jusqu'à 2) ; rien -> ancienne fiche.
+      const facP = b => facteurGardeFdj(gardesFdj, b);
+      // 05/12 (James : « le plus de 2.5, jamais chaque jour si ce n'est pas fiable ») : le lendemain d'un « Plus de 2.5 »,
+      // sa fiabilité est un peu réduite (rotation) ; l'apprentissage (ligne 2.5 apprise à part) fait le reste.
+      const plus25Hier = (marchesHier.get('plus25') || 0) > 0;
+      const poolP = poolFoot.concat(poolPlus25Fiable, poolVictoireFiable).filter(b => Number(b.odd) <= plafondSurPalier12(b) + 1e-9).map(b => { const f = facP(b) * (plus25Hier && estPlus25(b) ? ROTATION_PLUS25_VEILLE : 1) * (estVictoireExtRisquee(b) ? MALUS_VICTOIRE_EXT : 1); if (f === 1) return b;
+        return Object.assign({}, b, { scoreFiabilite: (b.scoreFiabilite != null ? b.scoreFiabilite : 1 / b.odd) * f }); });
+      // Chance estimée : la fiabilité du pool appris (déjà × facteur) ; un facteur > 1 n'augmente jamais la chance (plafond 1).
+      const chanceP = v => v.f.selections.reduce((p, x) => { const f = facP(x);
+        return p * Math.min(0.97, (x.scoreFiabilite != null ? x.scoreFiabilite : 1 / x.odd) * (f > 1 ? 1 / f : 1)); }, 1);
+      const poolSansBtts = poolP.filter(b => b.market !== 'mk_btts'), poolSans1x2 = poolP.filter(b => b.market !== 'mk_1x2');
+      const T = palier.cibleMin;
+      const tri = (x, y) => { const d = chanceP(y) - chanceP(x); return Math.abs(d) > 0.005 * Math.max(chanceP(x), chanceP(y)) ? d : x.f.selections.length - y.f.selections.length; };
+      // Cote visée hors d'atteinte (pas assez de pronostics fiables) : on redescend par pas de 20 % jusqu'à 2,
+      // avec à chaque fois les bornes de matchs de la nouvelle cote.
+      // 05/12 (James : « on évite les combinaisons BTTS et victoire dans une même fiche, une des deux échoue souvent »)
+      // : 1er passage sans cette combinaison (même avec une cote visée plus basse) ; 2e passage, seulement si rien
+      // n'a été trouvé, la combinaison est permise — jamais une interdiction.
+      const combo = v => v.f.selections.some(x => x.market === 'mk_btts') && v.f.selections.some(x => x.market === 'mk_1x2');
+      const versionsParCible = new Map();
+      const versionsPour = t => {
+        const cle = arr2(t);
+        if (!versionsParCible.has(cle)) {
+          const [a, z] = bornesMatchsPalier12(t), vs = [];
+          for (let n = a; n <= z; n++) {
+            // Plages de cote par pari INCHANGÉES (celles du palier 1/2 d'avant). Pour que la fiche ne soit jamais un
+            // modèle fixe, plusieurs constructions sont comparées : la classique (aucune cote minimum), la « variée » de
+            // l'ancien palier 1 (chaque pronostic >= cote^(1/n)), et des cotes minimum intermédiaires (1,25 … 1,50,
+            // ~cote^(1/n) × 0,9) qui donnent des mélanges (1,23 · 1,30 · 1,50 · 1,70…). Le choix se fait ensuite sur la
+            // chance estimée (fiabilité réelle + apprentissage), jamais au hasard.
+            const cms = new Set([0, 1.25, 1.3, 1.35, 1.4, 1.45, 1.5, arr2(Math.pow(t, 1 / n) * 0.9), Math.round(Math.pow(t, 1 / n) * 100) / 100]);
+            // Mêmes versions refaites sans BTTS, puis sans victoire (fiches sans la combinaison BTTS + victoire).
+            [poolP, poolSansBtts, poolSans1x2].forEach(pl => cms.forEach(cm => vs.push(construire({ pool: pl, cibleMin: t, maxSel: n, coteMin: cm || undefined }))));
+          }
+          versionsParCible.set(cle, vs);
+        }
+        return versionsParCible.get(cle);
+      };
+      let tVise = T, nMin = 0, nMax = 0;
+      for (const comboPermis of [false, true]) {
+        tVise = T;
+        // Cote visée hors d'atteinte (pas assez de pronostics fiables) : on redescend par pas de 20 % jusqu'à 2,
+        // avec à chaque fois les bornes de matchs de la nouvelle cote.
+        for (let essai = 0; essai < 12 && !choisie; essai++) {
+          [nMin, nMax] = bornesMatchsPalier12(tVise);
+          // Bornes vérifiées sur la cote visée ET sur la cote réellement obtenue (jamais 5 matchs pour une cote 5,2).
+          const proches = versionsPour(tVise).filter(v => { if (!estValide(v) || v.f.coteTotale < 2 || v.f.coteTotale < 0.85 * tVise) return false;
+            if (!comboPermis && combo(v)) return false;
+            const k = v.f.selections.length, [, z] = bornesMatchsPalier12(v.f.coteTotale); return k >= nMin && k <= nMax && k <= z; });
+          if (proches.length) { choisie = proches.sort(tri)[0]; styleRetenu = 'palier 1/2 réuni' + (tVise === T ? '' : ` (cote visée ramenée à ${arr2(tVise)})`) + (comboPermis ? ' (BTTS + victoire : aucune autre fiche)' : ''); break; }
+          if (tVise <= 2) break;
+          tVise = Math.max(2, tVise * 0.8);
+        }
+        if (choisie) break;
+      }
+      if (!choisie) { choisie = estValide(vClassique) ? vClassique : (vClassique || variantes[0]); styleRetenu = 'palier 1/2 réuni (ancienne fiche, secours)'; }
+      stats.palier12 = { vise: T, viseFinal: arr2(tVise), bornes: [nMin, nMax], apprentissage: !!gardesFdj,
+        retenue: choisie && choisie.f.valide ? { matchs: choisie.f.selections.length, cote: choisie.f.coteTotale, chance: Math.round(chanceP(choisie) * 1000) / 10 } : null };
     } else if (palier.mode === 'apprenant') {
       const T = palier.cibleMin;
       // Chance estimée = scoreFiabilite (apprentissage championnat + type de pronostic, inchangé).
       // 03/12 : une correction « par tranche de cote » avait été essayée ; testée sur le passé (887
       // pronostics, apprentissage avec les jours d'avant seulement) elle triait MOINS bien (AUC 0,621
       // contre 0,630) -> retirée (décision James).
-      const poolCorr = poolFoot;
+      // 05/12 (James : « le plus de 2.5 est valable aussi pour la grosse cote ») : les « Plus de 2.5 » 1,30-1,94 y entrent
+      // aussi (tri par fiabilité inchangé ; la victoire 1,30-1,54 reste réservée au palier 1/2 réuni).
+      // 05/12 (James : victoires de la grosse cote « selon apprentissage, améliorer ») : pour la VICTOIRE seulement,
+      // fiabilité × facteur appris (domicile / extérieur × tranche de cote, 90 jours, borné 0,80-1,10) et × 0,85 à
+      // l'extérieur à 1,60+ (37 % réels). Autres paris : tri inchangé (décision du 03/12).
+      const poolCorr = poolFoot.concat(poolPlus25Fiable).map(b => { if (!estVictoire(b)) return b;
+        const f = Math.min(1, facteurGardeFdj(gardesFdj, b)) * (estVictoireExtRisquee(b) ? MALUS_VICTOIRE_EXT : 1); if (f === 1) return b;
+        return Object.assign({}, b, { scoreFiabilite: (b.scoreFiabilite != null ? b.scoreFiabilite : 1 / b.odd) * f }); });
       const chance = v => v.f.selections.reduce((p, x) => p * Math.min(0.97, x.scoreFiabilite != null ? x.scoreFiabilite : 1 / x.odd), 1);
       const nMax = Math.min(12, palier.maxSelectionsOverride || 10);
       const versions = [];
@@ -4376,7 +4594,7 @@ async function handler(event) {
   // jamais signalée comme une anomalie si elle échoue.
   const MAX_FICHES_JOUR_PAUVRE = 1; // 20/09 : « une seule cote qui partage avec tous les plans » (demande de James)
   // 04/12 : garde-fous de la fiche du jour (lecture seule des résultats ; en cas d'échec : facteurs neutres).
-  const gardesFdj = (jourRiche && FICHE_DU_JOUR_UNIQUE) ? await recupererGardesFicheDuJour() : null;
+  const gardesFdj = (jourRiche && (FICHE_DU_JOUR_UNIQUE || PALIER_12_REUNI)) ? await recupererGardesFicheDuJour() : null;
   if (gardesFdj) stats.gardesFicheDuJour = gardesFdj;
   const paliersATenter = jourRiche ? PALIERS_JOUR_RICHE : PALIER_JOUR_PAUVRE;
   console.log(`[BOT] Jour ${jourRiche ? 'RICHE' : 'PAUVRE'} (${nbMatchsDisponibles} matchs utilisables, seuil=${SEUIL_JOUR_RICHE}) — ${paliersATenter.length} palier(s) à tenter. Effort max toujours actif, vise ${CIBLE_GARANTIE}+ (plafond réel le plus haut des plans, max ${maxSelectionsEffortMax} sélections selon matchs dispo).`);
@@ -4484,3 +4702,7 @@ module.exports.enregistrerQuotaReel = enregistrerQuotaReel;
 // mise à jour ensuite — le getter, lui, lit la valeur réelle à chaque appel.
 module.exports.getQuotaInterneEpuise = () => quotaInterneEpuise;
 module.exports.QUOTA_MAX_JOUR = QUOTA_MAX_JOUR;
+module.exports.bornesMatchsPalier12 = bornesMatchsPalier12;
+module.exports.estVictoireExtRisquee = estVictoireExtRisquee;
+module.exports.plafondSurPalier12 = plafondSurPalier12;
+module.exports.estHautParNature = estHautParNature;
