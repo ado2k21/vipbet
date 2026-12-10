@@ -7286,7 +7286,7 @@ document.querySelectorAll('[data-goto]').forEach(btn=>{
         const {data:legs,error:errLegs}=await window.VB_legsParPaquets(sb,
           'ticket_id,match_time,kickoff_at,league,league_country,match_label,market,pick,odd,position,result',
           uniques.map(tk=>tk.id),
-          window.VB_ordreCote);   // 05/12 : plus grosse cote en haut
+          (a,b)=>(Date.parse(a.kickoff_at||'')||0)-(Date.parse(b.kickoff_at||'')||0)||(a.position||0)-(b.position||0));   // 10/12 : ordre d'origine (heure) ; plus grosse cote en haut seulement pour une fiche GAGNÉE (plus bas)
         if(errLegs)throw errLegs;
         selections=legs||[];
       }
@@ -7294,7 +7294,9 @@ document.querySelectorAll('[data-goto]').forEach(btn=>{
       selections.forEach(l=>{(parFiche[l.ticket_id]=parFiche[l.ticket_id]||[]).push(l);});
 
       DATA.tickets=uniques.map(tk=>{
-        const brut=parFiche[tk.id]||[];
+        // 10/12 (James : « plus grosse cote en haut : pas obligé pour les fiches du jour en cours, mais obligé pour les fiches
+        // gagnées publiées et la capture d'une fiche gagnée ») : seule une fiche GAGNÉE est triée par cote (sa carte, son image).
+        const brut=tk.status==='won'?window.VB_parCote(parFiche[tk.id]||[]):(parFiche[tk.id]||[]);
         return {
           uid:tk.id,
           id:tk.code||String(tk.id).slice(0,8).toUpperCase(),
@@ -13648,9 +13650,11 @@ window.VB_statsPronosHtml=function(st,titre,note,lib){
       const ids=tickets.map(tk=>tk.id);
       const {data:legs}=await window.VB_legsParPaquets(sb,
         'ticket_id,match_label,match_time,kickoff_at,league,league_country,market,pick,odd,position,result,fixture_id',
-        ids,window.VB_ordreCote);   // 14/11 : par paquets (limite de 1 000 lignes) ; 05/12 : plus grosse cote en haut
+        ids,(a,b)=>(a.position||0)-(b.position||0));   // 14/11 : par paquets (limite de 1 000 lignes) ; 10/12 : ordre d'origine
       const parFiche={};
       (legs||[]).forEach(l=>{(parFiche[l.ticket_id]=parFiche[l.ticket_id]||[]).push(l);});
+      // 10/12 : une fiche GAGNÉE garde la plus grosse cote en haut (comme côté abonné) ; en cours / perdue : ordre d'origine.
+      tickets.forEach(tk=>{if(tk.status==='won'&&parFiche[tk.id])parFiche[tk.id]=window.VB_parCote(parFiche[tk.id]);});
 
       if(admFichesTab==='day'){
         // Vue du jour (session suivante, demande explicite de James : plus
