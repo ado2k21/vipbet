@@ -133,6 +133,37 @@ cas('impossible de faire 2-3 matchs : fiche d\'origine gardée + erreur notée',
   assert.strictEqual(l.cascade, c); assert.ok(/impossible/.test(l.erreur));
 });
 
+// 08/12 (James, fiche du 08/12 : 1 NBA + 4 autres) : « cela ne doit pas dépasser trois autres ».
+cas('fiche AVEC NBA de plus de 3 matchs hors NBA -> refaite avec 3 hors NBA au plus', () => {
+  let trouvees = 0, refaites = 0, gardees = 0;
+  for (let s = 1; s <= 400; s++) {
+    const pool = poolAleatoire(9000 + s, 16);
+    for (const cible of [10, 15, 18]) {
+      const c = bot.cascadeFicheBasket(pool, cible, graine(s));
+      if (!c.fiche) continue;
+      const hors = c.fiche.selections.filter(b => b.league !== 'NBA').length;
+      const l = bot.limiterHorsNBAFicheMixte(c, [pool, pool], cible, () => graine(s));
+      if (!c.fiche.selections.some(b => b.league === 'NBA') || hors <= 3) { assert.strictEqual(l.cascade, c); gardees++; continue; }
+      trouvees++;
+      if (l.erreur) { assert.strictEqual(l.cascade, c); continue; }
+      assert.ok(l.refaite); refaites++;
+      const f = l.cascade.fiche;
+      assert.ok(f.selections.filter(b => b.league !== 'NBA').length <= 3, 'hors NBA ' + f.selections.map(b => b.league));
+      assert.ok(f.coteTotale <= cible * 1.05 + 1e-9);
+      assert.strictEqual(l.avant, hors);
+    }
+  }
+  console.log(`      fiches avec NBA et plus de 3 hors NBA : ${trouvees}, refaites : ${refaites}, autres fiches non touchées : ${gardees}`);
+  assert.ok(trouvees >= 10 && refaites >= trouvees * 0.9, `cas ${trouvees}, refaites ${refaites}`);
+});
+cas('option maxHorsNBA : jamais plus de N matchs hors NBA, NBA non limitée', () => {
+  const sel = (g, nba) => ({ gameId: g, market: 'mk_basket_1x2', pick: 'Victoire : Home', odd: 1.5, league: nba ? 'NBA' : 'Liga', scoreFiabilite: 0.66, facteurSegment: 0.9 });
+  const pool = [1, 2, 3, 4, 5, 6].map(g => sel(g, false)).concat([7, 8].map(g => sel(g, true)));
+  const c = bot.cascadeFicheBasket(pool, 7.6, graine(3), { maxHorsNBA: 3 });   // 1,5^5 = 7,6 : 5 matchs dont 2 NBA
+  assert.ok(c.fiche, 'fiche');
+  assert.ok(c.fiche.selections.filter(b => b.league !== 'NBA').length <= 3);
+});
+
 // 05/12 (James : « la moyenne de 1,55 par match est le gros problème ; c'est la fiabilité qui compte ;
 // rien n'oblige toujours des cotes de 6 »).
 cas('fiabilité (05/12) : matchs sûrs préférés, cote jamais sous la moitié, sinon la cote tirée', () => {
@@ -210,4 +241,17 @@ if (VIEUX) {
     assert.strictEqual(b.global, a.global);
   });
 }
+cas('victoire NBA 1,60+ (10/12) : chance réduite, jamais exclue ; autres sélections inchangées', () => {
+  const r = bot.estVictoireNBARisquee, f = bot.facteurSelectionBasket;
+  const v = (league, odd, market) => ({ league, odd, market: market || 'mk_basket_1x2', facteurSegment: 0.9 });
+  assert.ok(r(v('NBA', 1.60)) && r(v('NBA', 1.95)), 'NBA victoire 1,60+ : malus');
+  assert.ok(!r(v('NBA', 1.59)) && !r(v('Euroleague', 1.80)) && !r(v('NBA', 1.80, 'mk_basket_total')), 'autres : pas de malus');
+  assert.ok(Math.abs(f(v('NBA', 1.70)) - 0.9 * 0.88) < 1e-9, 'facteur × 0,88');
+  assert.strictEqual(f(v('NBA', 1.50)), 0.9, 'sous 1,60 : inchangé');
+  // Jamais exclue : seule sélection possible -> prise.
+  const seul = [{ gameId: 1, league: 'NBA', market: 'mk_basket_1x2', pick: 'Victoire : Home', odd: 1.75, facteurSegment: 0.9 },
+    { gameId: 2, league: 'NBA', market: 'mk_basket_1x2', pick: 'Victoire : Away', odd: 1.70, facteurSegment: 0.9 }];
+  const c = bot.cascadeFicheBasket(seul, 2.9, () => 0.5);
+  assert.ok(c.fiche && c.fiche.selections.length === 2, 'fiche faite avec les victoires 1,60+ quand il n\'y a rien d\'autre');
+});
 console.log(`\n${ok} cas OK`);

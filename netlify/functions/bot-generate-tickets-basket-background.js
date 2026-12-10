@@ -721,6 +721,22 @@ const SEUIL_MATCHS_ODDS_API_SEULE = 4;
 // finale SANS match NBA est refaite avec 2 ou 3 matchs : même cote du jour, mêmes réglages que « jour
 // sans NBA », sélections NBA retirées des pools. Fiche avec NBA, ou déjà <= 3 matchs : inchangée.
 // Impossible (très rare) : la fiche d'origine est gardée et l'erreur est notée dans le journal.
+// 08/12 (James : « un match NBA et 4 autres, cela ne doit pas dépasser trois autres ») : fiche finale AVEC
+// NBA mais plus de 3 matchs hors NBA -> refaite (même cote du jour, mêmes pools) avec au plus 3 matchs hors
+// NBA (option maxHorsNBA). Impossible (très rare) : fiche d'origine gardée, erreur notée dans le journal.
+function limiterHorsNBAFicheMixte(cascade, pools, cible, hasard) {
+  const f = cascade && cascade.fiche;
+  if (!f || !f.selections.some(estLigueNBA)) return { cascade };
+  const avant = f.selections.filter(b => !estLigueNBA(b)).length;
+  if (avant <= MAX_HORS_NBA_FICHE_MIXTE) return { cascade };
+  const essais = [[pools[0], { partTotaux: PART_MIN_TOTAUX, maxHorsNBA: MAX_HORS_NBA_FICHE_MIXTE }], [pools[0], { maxHorsNBA: MAX_HORS_NBA_FICHE_MIXTE }]];
+  if (pools[1]) essais.push([pools[1], { maxHorsNBA: MAX_HORS_NBA_FICHE_MIXTE }]);
+  for (const [pool, opt] of essais) {
+    const c = cascadeFicheBasket(pool || [], cible, hasard(), opt);
+    if (c.fiche && c.fiche.selections.filter(b => !estLigueNBA(b)).length <= MAX_HORS_NBA_FICHE_MIXTE) return { cascade: c, refaite: true, avant };
+  }
+  return { cascade, erreur: `fiche avec NBA : impossible de la refaire avec ${MAX_HORS_NBA_FICHE_MIXTE} matchs hors NBA au plus — fiche gardée (${avant} hors NBA).` };
+}
 function limiterFicheSansNBA(cascade, pools, cible, hasard) {
   const estNBAb = b => String((b && b.league) || '').trim().toUpperCase() === 'NBA';
   const f = cascade && cascade.fiche;
@@ -1195,8 +1211,16 @@ const LIMITE_NOEUDS_OPTIMISATION = 300000;  // borne de calcul : jamais un temps
 
 // 14/11 : facteur appris par segment (type de pari x tranche de cote, voir lib/basket-apprentissage.js).
 // Sans apprentissage (table absente, generation manuelle) : l'ancien facteur fixe 0,91.
+// 10/12 (B3, James : « tu peux ») : victoire NBA à 1,60 ou plus = 50 % de réussite réelle sur le site (42 matchs), contre
+// 81-82 % sous 1,60 ; la cote en annonce ~57 %. Chance estimée × 0,88 : le bot la choisit moins souvent, jamais exclue
+// (un jour sans autre choix, elle reste possible). Les autres sélections : inchangées.
+const MALUS_VICTOIRE_NBA_160 = 0.88;
+function estVictoireNBARisquee(b) {
+  return !!b && b.market === 'mk_basket_1x2' && Number(b.odd) >= 1.60 && String(b.league || '').trim().toUpperCase() === 'NBA';
+}
 function facteurSelectionBasket(b) {
-  return (b && Number.isFinite(b.facteurSegment)) ? b.facteurSegment : FACTEUR_MARGE_PAR_SELECTION;
+  const base = (b && Number.isFinite(b.facteurSegment)) ? b.facteurSegment : FACTEUR_MARGE_PAR_SELECTION;
+  return estVictoireNBARisquee(b) ? base * MALUS_VICTOIRE_NBA_160 : base;
 }
 // 20/11 (James : « les matchs NBA toujours en priorité ») : dans une fiche MIXTE (pas assez de NBA
 // pour la cote du jour), une sélection NBA garde un léger avantage (+0,03) — la NBA réussit mieux
@@ -1251,9 +1275,17 @@ const PART_MIN_TOTAUX = 1 / 3;
 // mais 2, 3 ou 4 matchs seulement (nombre toujours tire au hasard) — 30/11 : 2 ou 3 matchs. Jour avec NBA : systeme d'avant,
 // inchange. Impossible -> ancienne fiche (jamais un jour sans fiche de plus qu'avant).
 const MAX_SELECTIONS_SANS_NBA = 3;   // 30/11 (James) : « jour sans NBA : 2 ou 3 matchs »
+// 08/12 (James, fiche du 08/12 : 1 match NBA + 4 autres) : « un match NBA et 4 autres, cela ne doit pas
+// dépasser trois autres ». Dans une fiche AVEC NBA, au plus 3 matchs hors NBA (les matchs NBA, eux, ne
+// sont pas limités par cette règle). Même plafond que la fiche sans NBA.
+const MAX_HORS_NBA_FICHE_MIXTE = 3;
+function estLigueNBA(b) { return String((b && b.league) || '').trim().toUpperCase() === 'NBA'; }
 
-function meilleureCombinaisonPourK(jeux, cible, bas, haut, k, KF, maxMeme, minTotaux) {
+function meilleureCombinaisonPourK(jeux, cible, bas, haut, k, KF, maxMeme, minTotaux, maxHorsNBA) {
   const n = jeux.length;
+  // 08/12 (James) : nombre MAXIMUM de matchs hors NBA dans la fiche (Infinity = libre).
+  const plafondHors = Number.isFinite(maxHorsNBA) ? maxHorsNBA : Infinity;
+  let hors = 0;
   minTotaux = minTotaux || 0; // 14/11 : nombre MINIMUM de totaux de points dans la fiche (0 = libre)
   let best = null, noeuds = 0;
   const nbTotaux = choix => choix.reduce((x, b) => x + (estMarchePointsBasket(b.market) ? 1 : 0), 0); // 20/11 : points d'une équipe comptent aussi
@@ -1283,10 +1315,14 @@ function meilleureCombinaisonPourK(jeux, cible, bas, haut, k, KF, maxMeme, minTo
       if (c > haut) continue;
       const cle = cleCoteBasket(b.odd);
       if ((compte.get(cle) || 0) >= maxMeme) continue;              // jamais plus de 'maxMeme' sélections à la même cote
+      const horsNBA = !estLigueNBA(b);
+      if (horsNBA && hors >= plafondHors) continue;                 // 08/12 : jamais plus de 'maxHorsNBA' matchs hors NBA
       compte.set(cle, (compte.get(cle) || 0) + 1);
+      if (horsNBA) hors++;
       choix.push(b);
       explorer(i + 1, c, chance * probaSelectionBasket(b) * facteurSelectionBasket(b), choix);
       choix.pop();
+      if (horsNBA) hors--;
       compte.set(cle, compte.get(cle) - 1);
     }
     explorer(i + 1, cote, chance, choix);                           // ne pas prendre ce match
@@ -1337,7 +1373,7 @@ function construireFicheBasketOptimisee(pool, cible, fractionBasse, rnd, maxMeme
     // qui proposent un total eligible.
     const matchsAvecTotal = jeux.filter(l => l.some(b => estMarchePointsBasket(b.market))).length;
     const minTot = partTotaux > 0 ? Math.min(matchsAvecTotal, Math.max(1, Math.floor(k * partTotaux))) : 0;
-    const c = meilleureCombinaisonPourK(jeux, cible, bas, haut, k, KF, maxMeme, minTot);
+    const c = meilleureCombinaisonPourK(jeux, cible, bas, haut, k, KF, maxMeme, minTot, options && options.maxHorsNBA);
     if (c) { parK[k] = c; if (kMin === null) kMin = k; }
   }
   if (kMin === null) return null;
@@ -1392,7 +1428,7 @@ function cascadeFicheBasket(pool, cibleNominale, rnd, options) {
       if (essai) methodeEssai = 'optimisee';
     }
     // 26/11 : fiche courte (options.kMax) -> jamais l'ancienne methode gloutonne (elle empile les matchs)
-    if (!essai) essai = (options && Number.isFinite(options.kMax)) ? { valide: false } : construireFicheBasket(pool, cible);
+    if (!essai) essai = (options && (Number.isFinite(options.kMax) || Number.isFinite(options.maxHorsNBA))) ? { valide: false } : construireFicheBasket(pool, cible);
     const dernierPalier = cible === paliers[paliers.length - 1];
     // Palier retenu si la cote atteinte s'approche vraiment de CE palier (>=85 % de sa valeur) ;
     // sur le tout dernier palier, on accepte le meilleur résultat valide même en dessous.
@@ -1804,6 +1840,13 @@ async function handler(event) {
     if (l.erreur) stats.erreurs.push(l.erreur);
     cascadeBasket = l.cascade;
   }
+  // 08/12 (James) : fiche AVEC NBA -> au plus 3 matchs hors NBA.
+  {
+    const l = limiterHorsNBAFicheMixte(cascadeBasket, [poolRenforceMixte, avecPrioriteNBA(poolBasketFiltre)], cibleDuJour, () => pseudoAleatoireBasket(hash32Basket('basket-nb-' + String(dateCible))));
+    if (l.refaite) stats.horsNBAMixte = { max: MAX_HORS_NBA_FICHE_MIXTE, avant: l.avant, cibleAtteinte: l.cascade.cibleRetenue };
+    if (l.erreur) stats.erreurs.push(l.erreur);
+    cascadeBasket = l.cascade;
+  }
   const paliersCascadeBasket = cascadeBasket.paliers;
   let fiche = cascadeBasket.fiche, cibleRetenueBasket = cascadeBasket.cibleRetenue;
   stats.methodeFiche = cascadeBasket.methode; // 'optimisee' (peu de sélections) ou 'classique' — transparence pure
@@ -1887,6 +1930,10 @@ module.exports.cascadeFicheBasket = cascadeFicheBasket;
 module.exports.FICHE_BASKET_FIABILITE = FICHE_BASKET_FIABILITE;
 module.exports.MAX_SELECTIONS_SANS_NBA = MAX_SELECTIONS_SANS_NBA;
 module.exports.limiterFicheSansNBA = limiterFicheSansNBA;
+module.exports.estVictoireNBARisquee = estVictoireNBARisquee;
+module.exports.facteurSelectionBasket = facteurSelectionBasket;
+module.exports.limiterHorsNBAFicheMixte = limiterHorsNBAFicheMixte;
+module.exports.MAX_HORS_NBA_FICHE_MIXTE = MAX_HORS_NBA_FICHE_MIXTE;
 module.exports.SEUIL_MATCHS_ODDS_API_SEULE = SEUIL_MATCHS_ODDS_API_SEULE;
 module.exports.construireFicheBasketOptimisee = construireFicheBasketOptimisee;
 module.exports.construireFicheBasketClassique = construireFicheBasketClassique;

@@ -1,5 +1,7 @@
 'use strict';
-/* 03/12 (James : « une seule fiche du jour remplace les paliers 1 et 2, cote 2-15 au hasard, nombre de
+/* 10/12 : mode DEUX PALIERS (retour demandé par James) vérifié de bout en bout ; les règles du palier 1/2 réuni (éteint,
+   code gardé) restent testées par leurs cas unitaires.
+   03/12 (James : « une seule fiche du jour remplace les paliers 1 et 2, cote 2-15 au hasard, nombre de
    matchs au hasard mais raisonnable ; la grosse cote n'est jamais supprimée, choisit son nombre de matchs par la meilleure chance, et vise au moins
    la moitié de sa cote tirée (choix B) ; jour pauvre, score exact et basket inchangés ») — test du bot foot.
    1. bornes du nombre de matchs : jamais une cote 3 en 6 matchs, jamais une cote 14 en 2 matchs ;
@@ -84,38 +86,57 @@ function verifierPalier12(r, jour) {
   return { p12, grosse, secours };
 }
 
-cas('30 jours riches fictifs : palier 1/2 réuni (cote visée tirée, matchs selon la cote) + grosse cote', () => {
-  const nbParMatchs = {}, formules = {}, cotes = [];
-  let secours = 0;
+// 10/12 (James : « on revient aux deux paliers comme avant, avec seulement la correction du petit bug qui faisait qu'il
+// n'atteignait jamais le max » ; garde-fous des victoires gardés) — deux paliers + grosse cote actuelle.
+function verifierDeuxPaliers(r, jour) {
+  const normales = r.fiches.filter(f => !/EXACT/.test(f.code));
+  // La grosse cote est la fiche retenue par le palier 3 (elle peut rester sous 16 un jour pauvre en cotes : filet).
+  const ret3 = r.palier3 && r.palier3.retenue;
+  const grosse = ret3 ? normales.slice().reverse().find(f => Math.abs(f.cote - ret3.cote) < 0.011 && f.legs === ret3.matchs) : normales.find(f => f.cote > 15.99);
+  const petites = normales.filter(f => f !== grosse);
+  assert.ok(r.cibles && r.cibles.deuxPaliers, `${jour} : mode deux paliers`);
+  assert.strictEqual(r.palier12, null, `${jour} : palier 1/2 réuni éteint`);
+  assert.ok(petites.length >= 1 && petites.length <= 2, `${jour} : 1 ou 2 fiches paliers 1/2, vu ${normales.map(f => f.code + ' ' + f.cote)}`);
+  petites.forEach(f => assert.ok(f.cote >= 2 && f.cote <= 15.75 && f.legs >= 2, `${jour} : ${f.code} cote ${f.cote} en ${f.legs} matchs`));
+  // Un match n'est jamais dans deux fiches normales.
+  const vus = new Set(); normales.forEach(f => f.fids.forEach(x => { assert.ok(!vus.has(x), `${jour} : match ${x} dans deux fiches`); vus.add(x); }));
+  // Pool d'avant pour les paliers 1/2 : « Plus de 2.5 » 1,95+ et victoires 1,55+ seulement (les 1,30-1,94 restent à la grosse cote).
+  petites.forEach(f => { f.p25.forEach(o => assert.ok(o >= 1.95, `${jour} : « Plus de 2.5 » à ${o} dans ${f.code}`));
+    f.vict.forEach(o => assert.ok(o >= 1.55, `${jour} : victoire à ${o} dans ${f.code}`)); });
+  const mvg = r.cibles && r.cibles.maxVictoiresGrosse;
+  if (grosse && mvg) assert.ok(grosse.vict.length <= mvg, `${jour} : ${grosse.vict.length} victoires dans la grosse cote pour ${mvg} permises`);
+  // Correctif du 10/12 : en style classique, le palier 2 atteint la cote tirée (sinon repli signalé, cote 4+).
+  const st2 = (r.styles || []).find(x => /^Palier 2 /.test(x)) || '';
+  const p2 = petites.find(f => f.cote > 4.2);
+  const repli2 = (r.classiqueRepli || []).some(x => /^Palier 2 /.test(x));
+  if (p2 && /: classique$/.test(st2) && !repli2) assert.ok(p2.cote >= r.cibles.palier2 - 0.01, `${jour} : palier 2 classique à ${p2.cote} pour ${r.cibles.palier2} visé`);
+  return { petites, grosse, p2, st2, repli2 };
+}
+
+cas('30 jours riches fictifs : deux paliers (comme avant) + grosse cote ; le palier 2 classique vise sa cote', () => {
+  let deux = 0, classiquesAtteints = 0, replis = 0; const cotes2 = [];
   for (let i = 0; i < 30; i++) {
     const jour = '2027-01-' + String(1 + i).padStart(2, '0');
     const r = lancerJour(jour, 24);
     assert.strictEqual(r.ficheDuJour, null, `${jour} : la fiche du jour est éteinte`);
-    const v = verifierPalier12(r, jour);
-    assert.ok(v.grosse && v.grosse.legs >= 2 && v.grosse.legs <= 12, `${jour} : grosse cote publiée en 2 à 12 matchs`);
-    if (v.secours) secours++;
-    nbParMatchs[v.p12.legs] = (nbParMatchs[v.p12.legs] || 0) + 1;
-    const k = v.p12.types.slice().sort().join('+'); formules[k] = (formules[k] || 0) + 1;
-    cotes.push(v.p12.cote);
+    const v = verifierDeuxPaliers(r, jour);
+    // Matchs inventés aux cotes très serrées (beaucoup de 1,30) : la grosse cote n'y passe pas toujours 16 (vérifiée sur le vrai jour).
+    if (v.grosse) assert.ok(v.grosse.legs >= 2 && v.grosse.legs <= 12, `${jour} : grosse cote en ${v.grosse.legs} matchs`);
+    if (v.petites.length === 2) deux++;
+    if (v.p2) cotes2.push(v.p2.cote);
+    if (v.p2 && /: classique$/.test(v.st2) && !v.repli2) classiquesAtteints++;
+    if (v.repli2) replis++;
   }
-  console.log('      matchs du palier 1/2 :', JSON.stringify(nbParMatchs), '| secours :', secours);
-  console.log('      cotes : min', Math.min(...cotes), 'max', Math.max(...cotes), '| compositions :', Object.keys(formules).length, 'différentes, la plus fréquente', Math.max(...Object.values(formules)));
-  // Matchs inventés pauvres en pronostics de 1,35 et plus (filtres du bot) : la cote reste basse ici ; la montée vers 15
-  // les jours riches est vérifiée sur le vrai jour enregistré ci-dessous.
-  // Matchs inventés aux cotes très serrées (beaucoup de 1,30) : le secours (ancienne fiche poussée) peut servir plus que sur les vrais jours.
-  assert.ok(secours <= 6, `ancienne fiche en secours ${secours} fois sur 30`);
+  console.log('      jours à deux fiches :', deux, '/ 30 | palier 2 :', cotes2.length ? 'min ' + Math.min(...cotes2) + ' max ' + Math.max(...cotes2) : '-', '| classique à la cote tirée :', classiquesAtteints, '| replis :', replis);
+  assert.ok(deux >= 1, `deux fiches certains jours riches fictifs (${deux}/30)`);
 });
 
-cas('vrai jour enregistré (02/12, cotes publiques) : palier 1/2 réuni + grosse cote >= 16', () => {
+cas('vrai jour enregistré (02/12, cotes publiques) : deux paliers + grosse cote >= 16', () => {
   const r = lancerJour('2026-12-02', 0, path.join(__dirname, 'donnees', 'foot-2026-12-02.txt'));
-  const normales = r.fiches.filter(f => !/EXACT/.test(f.code));
-  assert.strictEqual(normales.length, 2, `2 fiches normales, vu ${normales.map(f => f.code + ' ' + f.cote)}`);
-  const { p12, grosse } = verifierPalier12(r, '2026-12-02');
-  assert.ok(p12.cote >= 6 && p12.cote >= 0.85 * r.palier12.viseFinal, `jour riche : effort vers 15 (cote ${p12.cote}, visée ${r.palier12.vise})`);
-  assert.ok(grosse.cote >= 16 && grosse.legs <= 12, `grosse cote ${grosse.cote} en ${grosse.legs} matchs`);
-  assert.ok(grosse.cote >= 0.5 * r.palier3.vise || grosse.cote >= Math.max(...r.palier3.versions.map(v => v.cote)) - 0.01,
-    `choix B : au moins la moitié de la cote visée (${r.palier3.vise}) ou la plus haute possible`);
-  console.log(`      palier 1/2 ${p12.cote} (${p12.legs} matchs) | grosse cote ${grosse.cote} (${grosse.legs} matchs, visée ${r.palier3.vise})`);
+  const { petites, grosse } = verifierDeuxPaliers(r, '2026-12-02');
+  assert.strictEqual(petites.length, 2, `2 fiches paliers 1/2, vu ${petites.map(f => f.code + ' ' + f.cote)}`);
+  assert.ok(grosse && grosse.cote >= 16 && grosse.legs <= 12, `grosse cote ${grosse && grosse.cote}`);
+  console.log(`      palier 1 ${petites[0].cote} (${petites[0].legs} m) | palier 2 ${petites[1].cote} (${petites[1].legs} m, visée ${r.cibles.palier2}, ${(r.styles || [])[1]}) | grosse ${grosse.cote} (${grosse.legs} m)`);
 });
 
 cas('« Plus de 2.5 » (05/12) : un seul par fiche dans le palier 1/2, autres fiches inchangées', () => {
@@ -328,7 +349,7 @@ function simulerUnJour(jour, nbMatchs, fichierReel) {
     await b.handler({ queryStringParameters: { token: 'jeton-fictif' } });
     console.log = logOrig;
     const fdj = logStats && logStats.ficheDuJour;
-    process.stdout.write(JSON.stringify({ vise: fdj ? fdj.vise : null, ficheDuJour: fdj || null, palier3: logStats && logStats.palier3, palier12: logStats && logStats.palier12, styles: logStats && logStats.stylesPaliers,
+    process.stdout.write(JSON.stringify({ vise: fdj ? fdj.vise : null, ficheDuJour: fdj || null, palier3: logStats && logStats.palier3, palier12: (logStats && logStats.palier12) || null, styles: logStats && logStats.stylesPaliers, cibles: logStats && logStats.ciblesDuJour, classiqueRepli: logStats && logStats.classiqueRepli,
       fiches: fiches.map(f => ({ code: f.t.code, cote: Number(f.t.total_odd), legs: f.legs.length, fids: f.legs.map(l => l.fixture_id), odds: f.legs.map(l => Number(l.odd)), vict: f.legs.filter(l => l.market === 'mk_1x2').map(l => Number(l.odd)), hauts: f.legs.filter(l => b.estHautParNature(l)).length, surs: f.legs.map(l => ({ pick: l.pick, odd: Number(l.odd), plafond: b.plafondSurPalier12(l) })), p25: f.legs.filter(l => /^Plus de 2\.5/.test(l.pick)).map(l => Number(l.odd)), types: f.legs.map(l => l.market === 'mk_total_buts' ? (/^Moins/.test(l.pick) ? 'Moins' : 'Plus') : l.market.replace('mk_', '')) })) }) + '\n');
   })().catch(e => { process.stderr.write(String(e && e.stack || e)); process.exit(1); });
 }
