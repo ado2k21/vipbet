@@ -456,7 +456,7 @@ async function passageResultats(cfg, fetchEnvoi, dormir) {
    ============================================================================ */
 const VITRINE_DES = '2026-12-01';   // James (01/12) : commence avec les fiches du jour (score exact du 1/12)
 const MAX_VITRINES_PAR_PASSAGE = 6;
-const NOMS_PLANS_DEFAUT = { 1: 'VIP 7 JOU', 2: 'VIP 21 JOU', 3: 'VIP 30 JOU', 4: 'LIFETIME VIP A VIE' };
+const NOMS_PLANS_DEFAUT = { 1: 'VIP 7 JOU', 2: 'VIP 21 JOU', 3: 'VIP 30 JOU', 4: 'VIP 12 MWA' };   // 14/12 : nom réel lu en base (table plans)
 const LIEN_PLANS = 'https://vipbetcote.com/plans';
 
 // Plus petit rang de plan qui recoit la fiche (meme exception basket >= 16 que le dashboard).

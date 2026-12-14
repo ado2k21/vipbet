@@ -3778,6 +3778,8 @@ footer.lp-foot{border-top:1px solid var(--lp-line);padding:64px 0 calc(32px + en
 .lp-life-emblem{width:60px;height:60px;border-radius:16px}
 .lp-life-emblem svg{width:30px;height:30px}
 .lp-life-buy .prix{font-size:36px}
+/* 14/12 (#9) : « ≈ 208 HTG pa mwa » sous le prix du plan VIP 12 MWA (ajouté par app.js seulement pour un plan en mois) */
+.prix .prix-mois{display:block;margin-top:4px;font-size:13px;font-weight:600;letter-spacing:0;opacity:.78}
 .lp-paybar{margin-top:18px;padding:12px 18px}
 
 @media (max-width:1100px){
@@ -4629,12 +4631,12 @@ html[lang=en] .authpage:not(:has(#authModeLogin.on)) .wiz-head:has(.wiz-node:nth
       <div class="lp-life-main">
         <div class="lp-life-emblem" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0Z"/><path d="M8 6H5v1.5A3 3 0 0 0 8 10.5M16 6h3v1.5a3 3 0 0 1-3 3M12 13v4M8.5 20h7M10 17h4"/></svg></div>
         <div>
-          <div class="plan-top"><h3 data-i18n="pl4_name">LIFETIME VIP A VIE</h3></div>
+          <div class="plan-top"><h3 data-i18n="pl4_name">VIP 12 MWA</h3></div>
           <div class="lp-life-sub" data-i18n="pl4_sub">FULL ACCESS</div>
-          <div class="per" data-i18n="pl4_per">Tout cotes yo disponib pou tout tan</div>
+          <div class="per" data-i18n="pl4_per">12 mwa aksè</div>
         </div>
       </div>
-      <ul class="lp-feats lp-life-feats"><li data-i18n="pl4_f1">Score exact</li><li data-i18n="pl4_f2">Betcote 1xBet</li><li data-i18n="pl4_f3">Fich illimité</li><li data-i18n="pl4_foot">Aksè a tout fich yo pou tout tan</li></ul>
+      <ul class="lp-feats lp-life-feats"><li data-i18n="pl4_f1">Score exact</li><li data-i18n="pl4_f2">Betcote 1xBet</li><li data-i18n="pl4_f3">Fich illimité</li><li data-i18n="pl4_foot">Aksè a tout fich yo pandan 12 mwa</li></ul>
       <div class="lp-life-buy">
         <div class="prix"><span class="prix-old">4 999 <small>Gdes</small></span>2 500 <small>HTG</small></div>
         <button class="btn lp-btn lp-btn-gold" data-plan="p4" data-i18n="ab_btn_lifetime">S&rsquo;ABONNER</button>
@@ -5038,7 +5040,7 @@ html[lang=en] .authpage:not(:has(#authModeLogin.on)) .wiz-head:has(.wiz-node:nth
         <summary><span data-i18n="faq5_q">Puis-je annuler mon abonnement ?</span>
           <span class="pl"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>
         </summary>
-        <p data-i18n="faq5_a">Oui. Les abonnements mensuels s'arrêtent simplement à leur date d'expiration si vous ne renouvelez pas. Le plan Lifetime est un paiement unique, sans renouvellement.</p>
+        <p data-i18n="faq5_a">Oui. Les abonnements mensuels s'arrêtent simplement à leur date d'expiration si vous ne renouvelez pas. Le plan VIP 12 MOIS est un paiement unique pour 12 mois, renouvelable 14 jours avant la fin.</p>
       </details>
       <details>
         <summary><span data-i18n="faq6_q">Comment vais-je recevoir les Cote ?</span>
@@ -6046,7 +6048,7 @@ html[lang=en] .authpage:not(:has(#authModeLogin.on)) .wiz-head:has(.wiz-node:nth
             <li data-i18n="parr_how_2">Zanmi w kreye kont li ak lyen sa a</li>
             <li data-i18n="parr_how_3">Lè premye peman li konfime, jou yo ajoute sou plan ou otomatikman</li>
           </ol>
-          <p class="parr-regle" data-i18n="parr_regle">• Maksimòm 10 rekonpans pa mwa.<br>• Se sèlman premye plan zanmi w lan ki konte.<br>• Kont an doub oswa fwod pa konte.<br>• Si w renouvle oswa chanje plan anvan li fini, jou parenaj ou poko itilize yo ap pase sou nouvo plan an.<br>• Zanmi w lan dwe louvri lyen ou epi kreye kont li sou menm telefòn nan (nan 7 jou).<br>• Si w gen plan Lifetime, aksè ou deja san limit : jou parenaj yo pa ajoute.<br>• W ap resevwa yon imèl ak yon notifikasyon pou chak rekonpans.</p>
+          <p class="parr-regle" data-i18n="parr_regle">• Maksimòm 10 rekonpans pa mwa.<br>• Se sèlman premye plan zanmi w lan ki konte.<br>• Kont an doub oswa fwod pa konte.<br>• Si w renouvle oswa chanje plan anvan li fini, jou parenaj ou poko itilize yo ap pase sou nouvo plan an.<br>• Zanmi w lan dwe louvri lyen ou epi kreye kont li sou menm telefòn nan (nan 7 jou).<br>• Si w gen yon ansyen plan a vi, aksè ou deja san limit : jou parenaj yo pa ajoute.<br>• W ap resevwa yon imèl ak yon notifikasyon pou chak rekonpans.</p>
         </div>
         <div class="parr-card">
           <div class="parr-lbl" data-i18n="parr_filleuls_h">Zanmi ou yo</div>
@@ -6763,7 +6765,7 @@ html[lang=en] .authpage:not(:has(#authModeLogin.on)) .wiz-head:has(.wiz-node:nth
         <div>
           <span class="ov-eyebrow"><span class="ov-live"></span><span data-i18n="ov_live">En direct</span></span>
           <h2 data-i18n="adm_parr_h">Parrainage</h2>
-          <p data-i18n="adm_parr_p">Parrains, filleuls et jours offerts (2 j P1 · 5 j P2 · 7 j P3 · 15 j Lifetime).</p>
+          <p data-i18n="adm_parr_p">Paren, fiyèl ak jou gratis (2 j P1 · 5 j P2 · 7 j P3 · 15 j VIP 12 mwa).</p>
         </div>
         <div class="ov-head-act">
           <button type="button" class="ov-refresh" id="admParrRefresh">
@@ -6992,6 +6994,6 @@ html[lang=en] .authpage:not(:has(#authModeLogin.on)) .wiz-head:has(.wiz-node:nth
     </div>
   </div>
 </div>
-<script src="app.js?v=20261210a"></script>
+<script src="app.js?v=20261214b"></script>
 </body>
 </html>

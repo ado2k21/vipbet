@@ -1126,7 +1126,7 @@ function extraireMarchesBSD(evenementBSD, dateCible, infosFixture, prioritaire, 
   // Total buts — SAFE (Over 1.5) et PREMIUM (Over 2.5), mêmes bornes que
   // extraireMarchesFoot (id 5). Pas d'équivalent BSD pour "Under 4.5".
   const cOver15 = parseFloat(evenementBSD.odds_over_15);
-  if (isFinite(cOver15) && cOver15 >= 1.20 && cOver15 <= 1.70) {
+  if (isFinite(cOver15) && cOver15 >= 1.20 && cOver15 <= PLAFOND_PLUS15_MATCH) {
     trouvees.push(Object.assign({}, base, { market: 'mk_total_buts', pick: traduireButs('Over 1.5'), odd: cOver15, tier: 'SAFE' }));
   }
   const cOver25 = parseFloat(evenementBSD.odds_over_25);
@@ -1243,6 +1243,10 @@ function estHautParNature(x) {
 }
 // 05/12 — « Plus de 2.5 » fiable : cote la plus basse collectée en plus (jusqu'à 1,94 ; de 1,95 à 2,40 inchangé).
 const PLUS25_FIABLE_MIN = 1.30;
+// 14/12 (#9 « REGLE -4,5 », James : « 1.45 plutôt ») : cote max d'un « Moins de 3.5 / 4.5 buts » sur le match ENTIER.
+const PLAFOND_MOINS_MATCH = 1.45;
+// 14/12 (#9, James : « 1,5 plafond 1.60 ») : cote max d'un « Plus de 1.5 buts » sur le match entier (avant 1,70).
+const PLAFOND_PLUS15_MATCH = 1.60;
 const VICTOIRE_FIABLE_MIN = 1.30; // 05/12 : victoire de grand favori 1,30-1,54 (palier 1/2 réuni)
 // 05/12 (James, captures du 04/12 : 4 victoires perdues sur 4) — garde-fous victoire du palier 1/2 réuni, jamais une
 // interdiction : une seule victoire par fiche (`unVictoireParFiche`) et fiabilité × 0,85 pour la victoire À L'EXTÉRIEUR
@@ -1552,7 +1556,10 @@ function extraireMarchesFoot(oddsItem, dateCible, infosFixture, optionsCollecte)
     if (betType.id === 5) {
       betType.values.forEach(v => {
         const c = parseFloat(v.odd);
-        if (c >= 1.20 && c <= 1.70 && ['Over 1.5', 'Under 4.5'].includes(v.value)) {
+        // 14/12 (#9 « REGLE -4,5 », James, après Real Madrid – Osasuna « Moins de 4.5 buts » à 1,50 perdu :
+        // « 1.45 plutôt ») : « Moins de » du MATCH ENTIER plafonné à 1,45 (PLAFOND_MOINS_MATCH) ; « Plus de 1.5 »
+        // plafonné à 1,60 (PLAFOND_PLUS15_MATCH, avant 1,70). « Moins de » par ÉQUIPE inchangé (1,30). Avant : Under 4.5 jusqu'à 1,70.
+        if (c >= 1.20 && ((v.value === 'Over 1.5' && c <= PLAFOND_PLUS15_MATCH) || (v.value === 'Under 4.5' && c <= PLAFOND_MOINS_MATCH))) {
           trouvees.push({
             fixtureId: fixture.id, league: league.name, leagueCountry: league.country || null, equipeDomicileId: infosFixture.equipeDomicileId, equipeExterieurId: infosFixture.equipeExterieurId, market: 'mk_total_buts',
             pick: traduireButs(v.value), odd: c, tier: 'SAFE',
@@ -1588,7 +1595,8 @@ function extraireMarchesFoot(oddsItem, dateCible, infosFixture, optionsCollecte)
         // interdiction, toujours selon l'analyse) — même donnée déjà
         // récupérée via ce même appel /odds, aucun coût de quota
         // supplémentaire.
-        if (c >= 1.20 && c <= 1.90 && v.value === 'Under 3.5') {
+        // 14/12 (#9) : plafond 1,45 (PLAFOND_MOINS_MATCH) au lieu de 1,90.
+        if (c >= 1.20 && c <= PLAFOND_MOINS_MATCH && v.value === 'Under 3.5') {
           trouvees.push({
             fixtureId: fixture.id, league: league.name, leagueCountry: league.country || null, equipeDomicileId: infosFixture.equipeDomicileId, equipeExterieurId: infosFixture.equipeExterieurId, market: 'mk_total_buts',
             pick: 'Moins de 3.5 buts', odd: c, tier: c <= 1.30 ? 'SAFE' : 'PREMIUM',
