@@ -88,7 +88,7 @@ function verifierPalier12(r, jour) {
 
 // 10/12 (James : « on revient aux deux paliers comme avant, avec seulement la correction du petit bug qui faisait qu'il
 // n'atteignait jamais le max » ; garde-fous des victoires gardés) — deux paliers + grosse cote actuelle.
-function verifierDeuxPaliers(r, jour) {
+function verifierDeuxPaliers(r, jour, opts) {
   const normales = r.fiches.filter(f => !/EXACT/.test(f.code));
   // La grosse cote est la fiche retenue par le palier 3 (elle peut rester sous 16 un jour pauvre en cotes : filet).
   const ret3 = r.palier3 && r.palier3.retenue;
@@ -109,7 +109,12 @@ function verifierDeuxPaliers(r, jour) {
   const st2 = (r.styles || []).find(x => /^Palier 2 /.test(x)) || '';
   const p2 = petites.find(f => f.cote > 4.2);
   const repli2 = (r.classiqueRepli || []).some(x => /^Palier 2 /.test(x));
-  if (p2 && /: classique$/.test(st2) && !repli2) assert.ok(p2.cote >= r.cibles.palier2 - 0.01, `${jour} : palier 2 classique à ${p2.cote} pour ${r.cibles.palier2} visé`);
+  // 14/12 (#9, choix A de James) : un vrai jour peut manquer de paris assez hauts depuis les plafonds des « Moins de »
+  // (1,45) et « Plus de 1.5 » (1,60) du match entier -> le palier 2 peut rester sous sa cote visée (jamais sous 4).
+  if (p2 && /: classique$/.test(st2) && !repli2) {
+    if (opts && opts.sousViseePermis) assert.ok(p2.cote >= 4, `${jour} : palier 2 classique à ${p2.cote}`);
+    else assert.ok(p2.cote >= r.cibles.palier2 - 0.01, `${jour} : palier 2 classique à ${p2.cote} pour ${r.cibles.palier2} visé`);
+  }
   return { petites, grosse, p2, st2, repli2 };
 }
 
@@ -133,7 +138,7 @@ cas('30 jours riches fictifs : deux paliers (comme avant) + grosse cote ; le pal
 
 cas('vrai jour enregistré (02/12, cotes publiques) : deux paliers + grosse cote >= 16', () => {
   const r = lancerJour('2026-12-02', 0, path.join(__dirname, 'donnees', 'foot-2026-12-02.txt'));
-  const { petites, grosse } = verifierDeuxPaliers(r, '2026-12-02');
+  const { petites, grosse } = verifierDeuxPaliers(r, '2026-12-02', { sousViseePermis: true });
   assert.strictEqual(petites.length, 2, `2 fiches paliers 1/2, vu ${petites.map(f => f.code + ' ' + f.cote)}`);
   assert.ok(grosse && grosse.cote >= 16 && grosse.legs <= 12, `grosse cote ${grosse && grosse.cote}`);
   console.log(`      palier 1 ${petites[0].cote} (${petites[0].legs} m) | palier 2 ${petites[1].cote} (${petites[1].legs} m, visée ${r.cibles.palier2}, ${(r.styles || [])[1]}) | grosse ${grosse.cote} (${grosse.legs} m)`);

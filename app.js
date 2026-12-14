@@ -214,7 +214,7 @@ faq1_q:"Comment sont sélectionnés les pronostics ?", faq1_a:"Chaque pronostic 
 faq2_a:"Après analyse et selon nos statistiques, nous affichons un score de <span data-stat=\"rate\">83 %</span> de fiches validées et plus de <span data-stat=\"won\">6 390</span> fiches réussies. Notre historique complet reste consultable, fiches perdantes comprises.",
 faq3_q:"Comment payer mon abonnement ?", faq3_a:"Via MonCash, NatCash, Carte/PayPal. Selon le mode choisi, l'abonnement est activé automatiquement ou après validation par l'administrateur.",
 faq4_q:"Quels sports et quels types de paris sont couverts ?", faq4_a:"Football, NBA, etc. Marchés disponibles sur ParyajPam, ParyajLakay, 1xBet, etc. : 1X2, Double Chance, Les deux équipes marquent, Plus/Moins de buts, Handicap, Buteur, Total NBA, etc.",
-faq5_q:"Puis-je annuler mon abonnement ?", faq5_a:"Oui. Les abonnements mensuels s'arrêtent simplement à leur date d'expiration si vous ne renouvelez pas. Le plan Lifetime est un paiement unique, sans renouvellement.",
+faq5_q:"Puis-je annuler mon abonnement ?", faq5_a:"Oui. Les abonnements mensuels s'arrêtent simplement à leur date d'expiration si vous ne renouvelez pas. Le plan VIP 12 MOIS est un paiement unique pour 12 mois, renouvelable 14 jours avant la fin.",
 ctaf_h2a:"Prêt à jouer", ctaf_h2b:"plus intelligemment&nbsp;?",
 ctaf_p:"Créez votre compte gratuitement, consultez l'historique, puis choisissez l'abonnement qui vous correspond.",
 ctaf_btn:"Créer mon compte",
@@ -223,10 +223,11 @@ foot_plans:"Plan yo", foot_rezilta:"Rezilta", foot_accueil:"Retounen nan Akèy",
 foot_h_legal:"Légal", foot_cgu:"Conditions d'utilisation", foot_confid:"Confidentialité", foot_jeu_resp:"Jeu responsable",
 pl1_name:"VIP 7 JOURS", pl1_per:"7 jours d’accès",
 plan_per_days:"{n} jours d'accès", plan_name_days:"VIP {n} JOURS",
+plan_per_months:"{n} mois d'accès", plan_name_months:"VIP {n} MOIS", plan_par_mois:"≈ {p} HTG par mois", pl4_foot_mois:"Accès à toutes les fiches pendant {n} mois",
 pl2_name:"VIP 21 JOURS", pl2_per:"21 jours d’accès",
 pl3_name:"VIP 30 JOURS", pl3_per:"30 jours d’accès",
-pl4_name:"LIFETIME VIP A VIE", pl4_sub:"FULL ACCESS", pl4_per:"Toutes les cotes, pour toujours",
-pl4_f1:"Score exact", pl4_f2:"Betcote 1xBet", pl4_f3:"Fiches illimitées", pl4_foot:"Accès à toutes les fiches pour toujours",
+pl4_name:"VIP 12 MOIS", pl4_sub:"FULL ACCESS", pl4_per:"12 mois d'accès",
+pl4_f1:"Score exact", pl4_f2:"Betcote 1xBet", pl4_f3:"Fiches illimitées", pl4_foot:"Accès à toutes les fiches pendant 12 mois",
 pf_c515:"Cotes 5 / 10 / 15", pf_c1580:"Cotes 15 / 30 / 60 / 80",
 pf_c1000:"Cotes 100 / 1000+", pf_c1000p:"Cotes 100 / 1000+", pf_c20:"Cotes 20 / 100 / 1000+",
 pf_betcote:"Betcote ParyajPam &amp; Paryaj Lakay", pf_lien:"Liens &amp; captures des fiches",
@@ -296,7 +297,7 @@ wiz_lock_r1:"Vous devez d'abord créer un compte pour accéder au tableau de bor
 wiz_lock_r2:"Votre adresse e-mail n'est pas encore vérifiée. Terminez la vérification pour continuer.",
 wiz_lock_r3:"Aucun abonnement actif. Réglez votre abonnement pour débloquer le tableau de bord.",
 dash_session_fini_h:"Session expirée", dash_session_fini_p:"Reconnectez-vous pour voir vos fiches.", dash_t_today:"Fiches du jour", dash_t_history:"Historique", dash_t_stats:"Statistiques", dash_t_sub:"Mon abonnement",
-dash_t_parrain:"Parrainage", parr_h:"Parrainage", parr_p:"Invitez vos amis, gagnez des jours VIP offerts.", parr_hero_t:"Chaque ami qui paie = des jours VIP pour vous", parr_hero_p:"Quand un ami crée son compte avec votre lien et paie son premier plan, vous recevez des jours offerts sur votre plan.", parr_lien_lbl:"Votre lien personnel", parr_copier:"Copier", parr_copie:"Copié ✓", parr_st_inscrits:"Inscrits", parr_st_payants:"Ont payé", parr_st_jours:"Jours gagnés", parr_bareme_h:"Jours gagnés selon le plan de votre ami", parr_how_1:"Partagez votre lien", parr_how_2:"Votre ami crée son compte avec ce lien", parr_how_3:"Dès son premier paiement confirmé, les jours sont ajoutés automatiquement à votre plan", parr_regle:"• Maximum 10 récompenses par mois.<br>• Seul le premier plan de votre ami compte.<br>• Les comptes en double ou frauduleux ne comptent pas.<br>• Si vous renouvelez ou changez de plan avant la fin, vos jours de parrainage non utilisés sont reportés sur le nouveau plan.<br>• Votre ami doit ouvrir votre lien et créer son compte sur le même téléphone (dans les 7 jours).<br>• Si vous avez le plan Lifetime, votre accès est déjà illimité : les jours de parrainage ne s'ajoutent pas.<br>• Vous êtes prévenu par email et notification à chaque récompense.", parr_filleuls_h:"Vos amis", parr_vide:"Aucun ami inscrit pour le moment. Partagez votre lien !", parr_attente:"{n} jour(s) en attente : ils seront ajoutés dès que vous aurez un plan actif.", parr_s_inscrit:"Pas encore payé", parr_s_rec:"+{n} j", parr_s_plafond:"Plafond du mois", parr_s_hors:"Non compté", parr_jours:"{n} j", parr_wa_msg:"Rejoins VIP BETCOTE : fiches de foot et basket chaque jour 👉 {lien}", parr_erreur:"Impossible de charger votre parrainage. Réessayez.", dash_t_subhistory:"Historique abonnement", dash_subhistory_h:"Historique abonnement", dash_subhistory_p:"Tous vos plans confirmés, anciens et actuel.",
+dash_t_parrain:"Parrainage", parr_h:"Parrainage", parr_p:"Invitez vos amis, gagnez des jours VIP offerts.", parr_hero_t:"Chaque ami qui paie = des jours VIP pour vous", parr_hero_p:"Quand un ami crée son compte avec votre lien et paie son premier plan, vous recevez des jours offerts sur votre plan.", parr_lien_lbl:"Votre lien personnel", parr_copier:"Copier", parr_copie:"Copié ✓", parr_st_inscrits:"Inscrits", parr_st_payants:"Ont payé", parr_st_jours:"Jours gagnés", parr_bareme_h:"Jours gagnés selon le plan de votre ami", parr_how_1:"Partagez votre lien", parr_how_2:"Votre ami crée son compte avec ce lien", parr_how_3:"Dès son premier paiement confirmé, les jours sont ajoutés automatiquement à votre plan", parr_regle:"• Maximum 10 récompenses par mois.<br>• Seul le premier plan de votre ami compte.<br>• Les comptes en double ou frauduleux ne comptent pas.<br>• Si vous renouvelez ou changez de plan avant la fin, vos jours de parrainage non utilisés sont reportés sur le nouveau plan.<br>• Votre ami doit ouvrir votre lien et créer son compte sur le même téléphone (dans les 7 jours).<br>• Si vous avez un ancien plan à vie, votre accès est déjà illimité : les jours de parrainage ne s'ajoutent pas.<br>• Vous êtes prévenu par email et notification à chaque récompense.", parr_filleuls_h:"Vos amis", parr_vide:"Aucun ami inscrit pour le moment. Partagez votre lien !", parr_attente:"{n} jour(s) en attente : ils seront ajoutés dès que vous aurez un plan actif.", parr_s_inscrit:"Pas encore payé", parr_s_rec:"+{n} j", parr_s_plafond:"Plafond du mois", parr_s_hors:"Non compté", parr_jours:"{n} j", parr_wa_msg:"Rejoins VIP BETCOTE : fiches de foot et basket chaque jour 👉 {lien}", parr_erreur:"Impossible de charger votre parrainage. Réessayez.", dash_t_subhistory:"Historique abonnement", dash_subhistory_h:"Historique abonnement", dash_subhistory_p:"Tous vos plans confirmés, anciens et actuel.",
 dash_subh_actif:"Actif", dash_subh_expire:"Expiré", dash_subhistory_empty:"Aucun plan confirmé pour l'instant.",
 dash_hello:"Bonjour {name}", dash_hello_p:"Voici les fiches publiées aujourd'hui par notre équipe d'experts.",
 dash_notif_h:"Notifications", dash_notif_clear:"Tout marquer comme lu", dash_notif_empty:"Aucune notification.",
@@ -512,7 +513,7 @@ adm_fiche_toast_h:"Fiche enregistrée", adm_fiche_toast_p:"Visible immédiatemen
 adm_fiche_toast_del_h:"Fiche supprimée", adm_fiche_toast_del_p:"Elle n'apparaît plus nulle part.",
 adm_menu_exit:"Déconnecter",
 tg_h:"Groupe Telegram VIP", tg_membre:"Vous êtes dans votre groupe Telegram VIP.", tg_a_rejoindre:"Votre plan est actif : rejoignez votre groupe Telegram privé. Le lien ne fonctionne qu'une seule fois et uniquement pour votre compte.", tg_btn:"Rejoindre mon groupe Telegram", tg_btn_wait:"Création du lien…", tg_indispo:"Votre groupe Telegram n'est pas encore disponible. Contactez le support.", tg_attente:"Votre changement de groupe est en cours. Réessayez dans quelques minutes.", tg_err:"Impossible de créer le lien pour le moment. Réessayez.", tg_perdu:"Votre accès au groupe s'arrête quand votre plan expire ou change.",
-adm_nav_parr:"Parrainage", adm_parr_h:"Parrainage", adm_parr_p:"Parrains, filleuls et jours offerts (2 j P1 · 5 j P2 · 7 j P3 · 15 j Lifetime).", adm_parr_liste:"Parrain → filleul", adm_parr_k_filleuls:"Filleuls inscrits", adm_parr_k_filleuls_note:"Comptes créés avec un lien de parrainage.", adm_parr_k_payants:"Filleuls payants", adm_parr_k_jours:"Jours offerts", adm_parr_k_attente:"Jours en attente", adm_parr_k_attente_note:"Parrains sans plan actif : ajoutés à leur prochain plan.", adm_parr_s_inscrit:"Pas encore payé", adm_parr_s_rec:"+{n} j", adm_parr_s_plafond:"Plafond du mois", adm_parr_s_hors:"Payé avant le lien", adm_parr_s_annule:"Annulé", adm_parr_s_attente:"en attente", adm_parr_annuler:"Annuler", adm_parr_annuler_conf:"Annuler ce parrainage ? Les jours déjà ajoutés au parrain seront retirés.", adm_parr_vide:"Aucun parrainage pour le moment.", adm_nav_champ:"Championnats", adm_champ_h:"Suivi des championnats", adm_champ_p:"Taux de réussite réel par championnat et par marché, à partir des résultats réglés.", adm_champ_foot:"Football", adm_champ_basket:"Basket", adm_champ_tri_joues:"Plus joués", adm_champ_tri_best:"Meilleurs", adm_champ_tri_worst:"Pires", adm_champ_marches:"Par marché (tous championnats)", adm_champ_liste:"Par championnat + marché", adm_champ_aide:"« Rentable » = gagne plus souvent que ce que promet la cote. Moins de 5 matchs joués : tendance encore fragile.", adm_champ_k_matchs:"Matchs réglés", adm_champ_k_taux:"Taux de réussite", adm_champ_k_best:"Meilleur championnat", adm_champ_k_worst:"À surveiller", adm_champ_joues:"{g}/{n} gagnés", adm_champ_cote:"cote moy. {c}", adm_champ_rentable:"Rentable", adm_champ_perte:"Sous la cote", adm_champ_peu:"Peu de matchs", adm_champ_dernier:"dernier : {d}", adm_champ_vide:"Pas encore de résultats réglés sur cette période.", champ_mk_mk_total_buts:"Total de buts", champ_mk_mk_btts:"Les deux équipes marquent", champ_mk_mk_1x2:"Victoire 1X2", champ_mk_mk_double_chance:"Double chance", champ_mk_mk_score_exact:"Score exact", champ_mk_mk_total_domicile:"Buts de l'équipe à domicile", champ_mk_mk_total_exterieur:"Buts de l'équipe à l'extérieur", champ_mk_mk_buteur:"Buteur", champ_mk_mk_basket_1x2:"Vainqueur (basket)", champ_mk_mk_basket_total:"Total de points (basket)", champ_mk_mk_basket_total_domicile:"Points équipe à domicile (basket)", champ_mk_mk_basket_total_exterieur:"Points équipe à l'extérieur (basket)", adm_nav_sources:"Sources", adm_src_h:"Sources des clients", adm_src_p:"D'où viennent vos inscrits et vos clients payants.", adm_src_7j:"7 jours", adm_src_30j:"30 jours", adm_src_par:"Par source", adm_src_lien_h:"Créer un lien tracé", adm_src_lien_p:"Choisissez où vous publiez le lien (ou tapez un nom, ex. un influenceur). Chaque nouveau compte créé depuis ce lien sera compté dans cette source.", adm_src_nom_ph:"ex. influenceur_jean", adm_src_copier:"Copier le lien", adm_src_copie:"Lien copié ✓", adm_src_inconnu:"Inconnue / direct", adm_src_k_inscrits:"Nouveaux inscrits", adm_src_k_inscrits_note:"Comptes créés sur la période (admins exclus).", adm_src_k_payants:"Clients payants", adm_src_k_conv:"Taux de conversion", adm_src_k_top:"Meilleure source", adm_src_inscrits:"inscrits", adm_src_payants:"payants", adm_src_conv:"conversion", adm_src_vide:"Aucun inscrit sur cette période.", adm_nav_telegram:"Telegram", adm_tg_h:"Groupes Telegram", adm_tg_p:"État de la liaison Telegram, des groupes VIP et des accès.",
+adm_nav_parr:"Parrainage", adm_parr_h:"Parrainage", adm_parr_p:"Parrains, filleuls et jours offerts (2 j P1 · 5 j P2 · 7 j P3 · 15 j VIP 12 mois).", adm_parr_liste:"Parrain → filleul", adm_parr_k_filleuls:"Filleuls inscrits", adm_parr_k_filleuls_note:"Comptes créés avec un lien de parrainage.", adm_parr_k_payants:"Filleuls payants", adm_parr_k_jours:"Jours offerts", adm_parr_k_attente:"Jours en attente", adm_parr_k_attente_note:"Parrains sans plan actif : ajoutés à leur prochain plan.", adm_parr_s_inscrit:"Pas encore payé", adm_parr_s_rec:"+{n} j", adm_parr_s_plafond:"Plafond du mois", adm_parr_s_hors:"Payé avant le lien", adm_parr_s_annule:"Annulé", adm_parr_s_attente:"en attente", adm_parr_annuler:"Annuler", adm_parr_annuler_conf:"Annuler ce parrainage ? Les jours déjà ajoutés au parrain seront retirés.", adm_parr_vide:"Aucun parrainage pour le moment.", adm_nav_champ:"Championnats", adm_champ_h:"Suivi des championnats", adm_champ_p:"Taux de réussite réel par championnat et par marché, à partir des résultats réglés.", adm_champ_foot:"Football", adm_champ_basket:"Basket", adm_champ_tri_joues:"Plus joués", adm_champ_tri_best:"Meilleurs", adm_champ_tri_worst:"Pires", adm_champ_marches:"Par marché (tous championnats)", adm_champ_liste:"Par championnat + marché", adm_champ_aide:"« Rentable » = gagne plus souvent que ce que promet la cote. Moins de 5 matchs joués : tendance encore fragile.", adm_champ_k_matchs:"Matchs réglés", adm_champ_k_taux:"Taux de réussite", adm_champ_k_best:"Meilleur championnat", adm_champ_k_worst:"À surveiller", adm_champ_joues:"{g}/{n} gagnés", adm_champ_cote:"cote moy. {c}", adm_champ_rentable:"Rentable", adm_champ_perte:"Sous la cote", adm_champ_peu:"Peu de matchs", adm_champ_dernier:"dernier : {d}", adm_champ_vide:"Pas encore de résultats réglés sur cette période.", champ_mk_mk_total_buts:"Total de buts", champ_mk_mk_btts:"Les deux équipes marquent", champ_mk_mk_1x2:"Victoire 1X2", champ_mk_mk_double_chance:"Double chance", champ_mk_mk_score_exact:"Score exact", champ_mk_mk_total_domicile:"Buts de l'équipe à domicile", champ_mk_mk_total_exterieur:"Buts de l'équipe à l'extérieur", champ_mk_mk_buteur:"Buteur", champ_mk_mk_basket_1x2:"Vainqueur (basket)", champ_mk_mk_basket_total:"Total de points (basket)", champ_mk_mk_basket_total_domicile:"Points équipe à domicile (basket)", champ_mk_mk_basket_total_exterieur:"Points équipe à l'extérieur (basket)", adm_nav_sources:"Sources", adm_src_h:"Sources des clients", adm_src_p:"D'où viennent vos inscrits et vos clients payants.", adm_src_7j:"7 jours", adm_src_30j:"30 jours", adm_src_par:"Par source", adm_src_lien_h:"Créer un lien tracé", adm_src_lien_p:"Choisissez où vous publiez le lien (ou tapez un nom, ex. un influenceur). Chaque nouveau compte créé depuis ce lien sera compté dans cette source.", adm_src_nom_ph:"ex. influenceur_jean", adm_src_copier:"Copier le lien", adm_src_copie:"Lien copié ✓", adm_src_inconnu:"Inconnue / direct", adm_src_k_inscrits:"Nouveaux inscrits", adm_src_k_inscrits_note:"Comptes créés sur la période (admins exclus).", adm_src_k_payants:"Clients payants", adm_src_k_conv:"Taux de conversion", adm_src_k_top:"Meilleure source", adm_src_inscrits:"inscrits", adm_src_payants:"payants", adm_src_conv:"conversion", adm_src_vide:"Aucun inscrit sur cette période.", adm_nav_telegram:"Telegram", adm_tg_h:"Groupes Telegram", adm_tg_p:"État de la liaison Telegram, des groupes VIP et des accès.",
 ov_rev_htg_h:"MonCash / NatCash (en gourdes)", ov_stripe_h:"Stripe — paiements par carte (en dollars)", ov_stripe_total:"Total encaissé Stripe", ov_stripe_total_note:"Confirmés automatiquement. Toujours en dollars, même si le client a payé en gourdes.", ov_stripe_mois:"Stripe ce mois-ci", ov_stripe_count:"Paiements Stripe", ov_stripe_verif:"Stripe à vérifier", ov_stripe_verif_note:"En attente d'une vérification manuelle (montant ou compte inattendu).", ov_stripe_plans:"Par plan (lien de paiement)", ov_stripe_recent:"Derniers paiements Stripe", ov_stripe_payeen:"payé en {d}", ov_stripe_none:"Aucun paiement Stripe pour l'instant.",
 ov_live:"En direct", ov_kpis_h:"Indicateurs clés", ov_quick_h:"Accès rapide", ov_q_pay:"Paiements", ov_q_users:"Utilisateurs", ov_q_fiches:"Fiches", ov_q_rev:"Revenus",
 st_pending:"En cours", hf_search_ph:"Rechercher un code, un match, une ligue…", hf_sport:"Sport", hf_count:"{n} fiche(s) trouvée(s)", hf_reset:"Réinitialiser",
@@ -532,16 +533,16 @@ adm_confirm_q_refuser:"Confirmer le refus de ce paiement ?",
 adm_confirm_q_planchange:"Confirmer le changement de plan ?",
 adm_confirm_q_suspend:"Confirmer la suspension de ce compte ?",
 adm_confirm_q_reactivate:"Confirmer la réactivation de ce compte ?",
-adm_confirm_q_plan_save:"Confirmer la modification de ce plan ? Le changement s'applique immédiatement sur tout le site.",
+adm_confirm_q_plan_save:"Confirmer la modification de ce plan ? Le changement s'applique immédiatement sur tout le site.", adm_confirm_q_plan_vide:"Durée vide : accès À VIE pour tous les prochains paiements de ce plan ? À éviter. Annulez et mettez un nombre de jours (ex. 365), sauf si vous le voulez vraiment.",
 adm_plans_h:"Plans", adm_plans_p:"Modifiez le prix et la durée de chaque plan — les changements s'appliquent PARTOUT sur le site, immédiatement.",
 adm_plans_empty:"Aucun plan trouvé.",
 adm_plans_price_lbl:"Prix (HTG)",
 adm_plans_price_before_lbl:"Prix barré (optionnel, argument marketing)",
 adm_plans_price_before_ph:"Ex. : 999 (laisser vide pour ne rien afficher)",
 adm_plans_err_price_before:"Entrez un prix barré valide ou laissez vide.",
-adm_plans_days_lbl:"Durée (jours) — laisser vide pour Lifetime",
-adm_plans_days_ph:"Ex. : 21 (vide = sans expiration)",
-adm_plans_save:"Enregistrer", adm_plans_err_price:"Entrez un prix valide.", adm_plans_err_days:"Entrez un nombre de jours valide ou laissez vide.",
+adm_plans_days_lbl:"Durée (jours) — ne jamais laisser vide",
+adm_plans_days_ph:"Ex. : 21 ou 365",
+adm_plans_save:"Enregistrer", adm_plans_err_price:"Entrez un prix valide.", adm_plans_err_days:"Entrez un nombre de jours valide (1 ou plus).",
 adm_plans_err_save:"L'enregistrement a échoué.",
 adm_plans_toast_h:"Plan modifié", adm_plans_toast_p:"Le nouveau prix est actif immédiatement sur tout le site.",
 adm_order_lbl:"Ordre d'affichage", adm_published_toggle:"Publié (visible sur le site)",
@@ -795,7 +796,7 @@ faq1_q:"How are the picks selected?", faq1_a:"Every pick is proposed and reviewe
 faq2_a:"After analysis and according to our statistics, we show a score of <span data-stat=\"rate\">83%</span> validated slips and over <span data-stat=\"won\">6,390</span> successful slips. Our full history stays open to view, losing slips included.",
 faq3_q:"How do I pay for my subscription?", faq3_a:"Via MonCash, NatCash, Card/PayPal. Depending on the method chosen, the plan is activated automatically or after admin approval.",
 faq4_q:"Which sports and bet types are covered?", faq4_a:"Football, NBA, and more. Markets available on ParyajPam, ParyajLakay, 1xBet, etc.: 1X2, Double Chance, Both teams to score, Over/Under goals, Handicap, Goalscorer, NBA Total, etc.",
-faq5_q:"Can I cancel my subscription?", faq5_a:"Yes. Monthly subscriptions simply stop at their expiry date if you don't renew. The Lifetime plan is a one-time payment with no renewal.",
+faq5_q:"Can I cancel my subscription?", faq5_a:"Yes. Monthly subscriptions simply stop at their expiry date if you don't renew. The VIP 12 MONTHS plan is a one-time payment for 12 months, renewable 14 days before it ends.",
 ctaf_h2a:"Ready to play", ctaf_h2b:"smarter&nbsp;?",
 ctaf_p:"Create your free account, check the history, then choose the plan that fits you.",
 ctaf_btn:"Create my account",
@@ -804,10 +805,11 @@ foot_plans:"Plans", foot_rezilta:"Results", foot_accueil:"Back to home",
 foot_h_legal:"Legal", foot_cgu:"Terms of use", foot_confid:"Privacy", foot_jeu_resp:"Responsible gambling",
 pl1_name:"VIP 7 DAYS", pl1_per:"7 days of access",
 plan_per_days:"{n} days of access", plan_name_days:"VIP {n} DAYS",
+plan_per_months:"{n} months of access", plan_name_months:"VIP {n} MONTHS", plan_par_mois:"≈ {p} HTG per month", pl4_foot_mois:"Access to every ticket for {n} months",
 pl2_name:"VIP 21 DAYS", pl2_per:"21 days of access",
 pl3_name:"VIP 30 DAYS", pl3_per:"30 days of access",
-pl4_name:"LIFETIME VIP A VIE", pl4_sub:"FULL ACCESS", pl4_per:"All odds, forever",
-pl4_f1:"Exact score", pl4_f2:"Betcote 1xBet", pl4_f3:"Unlimited tickets", pl4_foot:"Access to every ticket, forever",
+pl4_name:"VIP 12 MONTHS", pl4_sub:"FULL ACCESS", pl4_per:"12 months of access",
+pl4_f1:"Exact score", pl4_f2:"Betcote 1xBet", pl4_f3:"Unlimited tickets", pl4_foot:"Access to every ticket for 12 months",
 pf_c515:"Odds 5 / 10 / 15", pf_c1580:"Odds 15 / 30 / 60 / 80",
 pf_c1000:"Odds 100 / 1000+", pf_c1000p:"Odds 100 / 1000+", pf_c20:"Odds 20 / 100 / 1000+",
 pf_betcote:"Betcote ParyajPam &amp; Paryaj Lakay", pf_lien:"Links &amp; slip screenshots",
@@ -877,7 +879,7 @@ wiz_lock_r1:"You need to create an account first to access the dashboard.",
 wiz_lock_r2:"Your email address isn't verified yet. Complete verification to continue.",
 wiz_lock_r3:"No active plan. Complete your payment to unlock the dashboard.",
 dash_session_fini_h:"Session expired", dash_session_fini_p:"Log in again to see your tickets.", dash_t_today:"Today's picks", dash_t_history:"History", dash_t_stats:"Statistics", dash_t_sub:"My plan",
-dash_t_parrain:"Referral", parr_h:"Referral", parr_p:"Invite your friends, earn free VIP days.", parr_hero_t:"Every friend who pays = VIP days for you", parr_hero_p:"When a friend creates an account with your link and pays for their first plan, you get free days added to your plan.", parr_lien_lbl:"Your personal link", parr_copier:"Copy", parr_copie:"Copied ✓", parr_st_inscrits:"Signed up", parr_st_payants:"Paid", parr_st_jours:"Days earned", parr_bareme_h:"Days earned by your friend's plan", parr_how_1:"Share your link", parr_how_2:"Your friend creates an account with this link", parr_how_3:"As soon as their first payment is confirmed, the days are added to your plan automatically", parr_regle:"• Up to 10 rewards per month.<br>• Only your friend's first plan counts.<br>• Duplicate or fraudulent accounts do not count.<br>• If you renew or change plan early, your unused referral days carry over to the new plan.<br>• Your friend must open your link and create their account on the same phone (within 7 days).<br>• If you have the Lifetime plan, your access is already unlimited: referral days are not added.<br>• You are notified by email and notification for each reward.", parr_filleuls_h:"Your friends", parr_vide:"No friends signed up yet. Share your link!", parr_attente:"{n} day(s) pending: they will be added as soon as you have an active plan.", parr_s_inscrit:"Not paid yet", parr_s_rec:"+{n} d", parr_s_plafond:"Monthly cap", parr_s_hors:"Not counted", parr_jours:"{n} d", parr_wa_msg:"Join VIP BETCOTE: football and basketball slips every day 👉 {lien}", parr_erreur:"Could not load your referral. Try again.", dash_t_subhistory:"Plan history", dash_subhistory_h:"Plan history", dash_subhistory_p:"All your confirmed plans, past and current.",
+dash_t_parrain:"Referral", parr_h:"Referral", parr_p:"Invite your friends, earn free VIP days.", parr_hero_t:"Every friend who pays = VIP days for you", parr_hero_p:"When a friend creates an account with your link and pays for their first plan, you get free days added to your plan.", parr_lien_lbl:"Your personal link", parr_copier:"Copy", parr_copie:"Copied ✓", parr_st_inscrits:"Signed up", parr_st_payants:"Paid", parr_st_jours:"Days earned", parr_bareme_h:"Days earned by your friend's plan", parr_how_1:"Share your link", parr_how_2:"Your friend creates an account with this link", parr_how_3:"As soon as their first payment is confirmed, the days are added to your plan automatically", parr_regle:"• Up to 10 rewards per month.<br>• Only your friend's first plan counts.<br>• Duplicate or fraudulent accounts do not count.<br>• If you renew or change plan early, your unused referral days carry over to the new plan.<br>• Your friend must open your link and create their account on the same phone (within 7 days).<br>• If you have an old lifetime plan, your access is already unlimited: referral days are not added.<br>• You are notified by email and notification for each reward.", parr_filleuls_h:"Your friends", parr_vide:"No friends signed up yet. Share your link!", parr_attente:"{n} day(s) pending: they will be added as soon as you have an active plan.", parr_s_inscrit:"Not paid yet", parr_s_rec:"+{n} d", parr_s_plafond:"Monthly cap", parr_s_hors:"Not counted", parr_jours:"{n} d", parr_wa_msg:"Join VIP BETCOTE: football and basketball slips every day 👉 {lien}", parr_erreur:"Could not load your referral. Try again.", dash_t_subhistory:"Plan history", dash_subhistory_h:"Plan history", dash_subhistory_p:"All your confirmed plans, past and current.",
 dash_subh_actif:"Active", dash_subh_expire:"Expired", dash_subhistory_empty:"No confirmed plan yet.",
 dash_hello:"Hello {name}", dash_hello_p:"Here are the slips published today by our expert team.",
 dash_notif_h:"Notifications", dash_notif_clear:"Mark all as read", dash_notif_empty:"No notifications.",
@@ -1093,7 +1095,7 @@ adm_fiche_toast_h:"Ticket saved", adm_fiche_toast_p:"Visible immediately if publ
 adm_fiche_toast_del_h:"Ticket deleted", adm_fiche_toast_del_p:"It no longer appears anywhere.",
 adm_menu_exit:"Log out",
 tg_h:"VIP Telegram group", tg_membre:"You are in your VIP Telegram group.", tg_a_rejoindre:"Your plan is active: join your private Telegram group. The link works only once and only for your account.", tg_btn:"Join my Telegram group", tg_btn_wait:"Creating link…", tg_indispo:"Your Telegram group is not available yet. Please contact support.", tg_attente:"Your group change is in progress. Try again in a few minutes.", tg_err:"Unable to create the link right now. Please try again.", tg_perdu:"Your access to the group ends when your plan expires or changes.",
-adm_nav_parr:"Referral", adm_parr_h:"Referral", adm_parr_p:"Referrers, referred users and free days (2 d P1 · 5 d P2 · 7 d P3 · 15 d Lifetime).", adm_parr_liste:"Referrer → referred", adm_parr_k_filleuls:"Referred sign-ups", adm_parr_k_filleuls_note:"Accounts created with a referral link.", adm_parr_k_payants:"Referred who paid", adm_parr_k_jours:"Days given", adm_parr_k_attente:"Days pending", adm_parr_k_attente_note:"Referrers without an active plan: added to their next plan.", adm_parr_s_inscrit:"Not paid yet", adm_parr_s_rec:"+{n} d", adm_parr_s_plafond:"Monthly cap", adm_parr_s_hors:"Paid before link", adm_parr_s_annule:"Cancelled", adm_parr_s_attente:"pending", adm_parr_annuler:"Cancel", adm_parr_annuler_conf:"Cancel this referral? Days already added to the referrer will be removed.", adm_parr_vide:"No referrals yet.", adm_nav_champ:"Leagues", adm_champ_h:"League tracking", adm_champ_p:"Real hit rate by league and market, from settled results.", adm_champ_foot:"Football", adm_champ_basket:"Basketball", adm_champ_tri_joues:"Most played", adm_champ_tri_best:"Best", adm_champ_tri_worst:"Worst", adm_champ_marches:"By market (all leagues)", adm_champ_liste:"By league + market", adm_champ_aide:"\"Profitable\" = wins more often than the odds promise. Under 5 matches: trend still weak.", adm_champ_k_matchs:"Settled matches", adm_champ_k_taux:"Hit rate", adm_champ_k_best:"Best league", adm_champ_k_worst:"To watch", adm_champ_joues:"{g}/{n} won", adm_champ_cote:"avg odds {c}", adm_champ_rentable:"Profitable", adm_champ_perte:"Below the odds", adm_champ_peu:"Few matches", adm_champ_dernier:"last: {d}", adm_champ_vide:"No settled results in this period yet.", champ_mk_mk_total_buts:"Total goals", champ_mk_mk_btts:"Both teams to score", champ_mk_mk_1x2:"1X2 win", champ_mk_mk_double_chance:"Double chance", champ_mk_mk_score_exact:"Correct score", champ_mk_mk_total_domicile:"Home team goals", champ_mk_mk_total_exterieur:"Away team goals", champ_mk_mk_buteur:"Goalscorer", champ_mk_mk_basket_1x2:"Winner (basketball)", champ_mk_mk_basket_total:"Total points (basketball)", champ_mk_mk_basket_total_domicile:"Home team points (basketball)", champ_mk_mk_basket_total_exterieur:"Away team points (basketball)", adm_nav_sources:"Sources", adm_src_h:"Customer sources", adm_src_p:"Where your sign-ups and paying customers come from.", adm_src_7j:"7 days", adm_src_30j:"30 days", adm_src_par:"By source", adm_src_lien_h:"Create a tracked link", adm_src_lien_p:"Pick where you post the link (or type a name, e.g. an influencer). Every new account created from this link is counted in that source.", adm_src_nom_ph:"e.g. influencer_john", adm_src_copier:"Copy link", adm_src_copie:"Link copied ✓", adm_src_inconnu:"Unknown / direct", adm_src_k_inscrits:"New sign-ups", adm_src_k_inscrits_note:"Accounts created in the period (admins excluded).", adm_src_k_payants:"Paying customers", adm_src_k_conv:"Conversion rate", adm_src_k_top:"Best source", adm_src_inscrits:"sign-ups", adm_src_payants:"paying", adm_src_conv:"conversion", adm_src_vide:"No sign-ups in this period.", adm_nav_telegram:"Telegram", adm_tg_h:"Telegram groups", adm_tg_p:"Status of the Telegram link, the VIP groups and the accesses.",
+adm_nav_parr:"Referral", adm_parr_h:"Referral", adm_parr_p:"Referrers, referred users and free days (2 d P1 · 5 d P2 · 7 d P3 · 15 d VIP 12 months).", adm_parr_liste:"Referrer → referred", adm_parr_k_filleuls:"Referred sign-ups", adm_parr_k_filleuls_note:"Accounts created with a referral link.", adm_parr_k_payants:"Referred who paid", adm_parr_k_jours:"Days given", adm_parr_k_attente:"Days pending", adm_parr_k_attente_note:"Referrers without an active plan: added to their next plan.", adm_parr_s_inscrit:"Not paid yet", adm_parr_s_rec:"+{n} d", adm_parr_s_plafond:"Monthly cap", adm_parr_s_hors:"Paid before link", adm_parr_s_annule:"Cancelled", adm_parr_s_attente:"pending", adm_parr_annuler:"Cancel", adm_parr_annuler_conf:"Cancel this referral? Days already added to the referrer will be removed.", adm_parr_vide:"No referrals yet.", adm_nav_champ:"Leagues", adm_champ_h:"League tracking", adm_champ_p:"Real hit rate by league and market, from settled results.", adm_champ_foot:"Football", adm_champ_basket:"Basketball", adm_champ_tri_joues:"Most played", adm_champ_tri_best:"Best", adm_champ_tri_worst:"Worst", adm_champ_marches:"By market (all leagues)", adm_champ_liste:"By league + market", adm_champ_aide:"\"Profitable\" = wins more often than the odds promise. Under 5 matches: trend still weak.", adm_champ_k_matchs:"Settled matches", adm_champ_k_taux:"Hit rate", adm_champ_k_best:"Best league", adm_champ_k_worst:"To watch", adm_champ_joues:"{g}/{n} won", adm_champ_cote:"avg odds {c}", adm_champ_rentable:"Profitable", adm_champ_perte:"Below the odds", adm_champ_peu:"Few matches", adm_champ_dernier:"last: {d}", adm_champ_vide:"No settled results in this period yet.", champ_mk_mk_total_buts:"Total goals", champ_mk_mk_btts:"Both teams to score", champ_mk_mk_1x2:"1X2 win", champ_mk_mk_double_chance:"Double chance", champ_mk_mk_score_exact:"Correct score", champ_mk_mk_total_domicile:"Home team goals", champ_mk_mk_total_exterieur:"Away team goals", champ_mk_mk_buteur:"Goalscorer", champ_mk_mk_basket_1x2:"Winner (basketball)", champ_mk_mk_basket_total:"Total points (basketball)", champ_mk_mk_basket_total_domicile:"Home team points (basketball)", champ_mk_mk_basket_total_exterieur:"Away team points (basketball)", adm_nav_sources:"Sources", adm_src_h:"Customer sources", adm_src_p:"Where your sign-ups and paying customers come from.", adm_src_7j:"7 days", adm_src_30j:"30 days", adm_src_par:"By source", adm_src_lien_h:"Create a tracked link", adm_src_lien_p:"Pick where you post the link (or type a name, e.g. an influencer). Every new account created from this link is counted in that source.", adm_src_nom_ph:"e.g. influencer_john", adm_src_copier:"Copy link", adm_src_copie:"Link copied ✓", adm_src_inconnu:"Unknown / direct", adm_src_k_inscrits:"New sign-ups", adm_src_k_inscrits_note:"Accounts created in the period (admins excluded).", adm_src_k_payants:"Paying customers", adm_src_k_conv:"Conversion rate", adm_src_k_top:"Best source", adm_src_inscrits:"sign-ups", adm_src_payants:"paying", adm_src_conv:"conversion", adm_src_vide:"No sign-ups in this period.", adm_nav_telegram:"Telegram", adm_tg_h:"Telegram groups", adm_tg_p:"Status of the Telegram link, the VIP groups and the accesses.",
 ov_rev_htg_h:"MonCash / NatCash (in gourdes)", ov_stripe_h:"Stripe — card payments (in dollars)", ov_stripe_total:"Total collected via Stripe", ov_stripe_total_note:"Confirmed automatically. Always in dollars, even if the customer paid in gourdes.", ov_stripe_mois:"Stripe this month", ov_stripe_count:"Stripe payments", ov_stripe_verif:"Stripe to review", ov_stripe_verif_note:"Waiting for a manual check (unexpected amount or account).", ov_stripe_plans:"By plan (payment link)", ov_stripe_recent:"Latest Stripe payments", ov_stripe_payeen:"paid in {d}", ov_stripe_none:"No Stripe payment yet.",
 ov_live:"Live", ov_kpis_h:"Key metrics", ov_quick_h:"Quick access", ov_q_pay:"Payments", ov_q_users:"Users", ov_q_fiches:"Slips", ov_q_rev:"Revenue",
 st_pending:"In progress", hf_search_ph:"Search a code, match or league…", hf_sport:"Sport", hf_count:"{n} slip(s) found", hf_reset:"Reset",
@@ -1113,16 +1115,16 @@ adm_confirm_q_refuser:"Confirm rejection of this payment?",
 adm_confirm_q_planchange:"Confirm the plan change?",
 adm_confirm_q_suspend:"Confirm suspension of this account?",
 adm_confirm_q_reactivate:"Confirm reactivation of this account?",
-adm_confirm_q_plan_save:"Confirm this plan change? It applies immediately across the whole site.",
+adm_confirm_q_plan_save:"Confirm this plan change? It applies immediately across the whole site.", adm_confirm_q_plan_vide:"Blank duration: LIFETIME access for every future payment of this plan? Avoid this. Cancel and enter a number of days (e.g. 365), unless you really want it.",
 adm_plans_h:"Plans", adm_plans_p:"Edit the price and duration of each plan — changes apply EVERYWHERE on the site, immediately.",
 adm_plans_empty:"No plans found.",
 adm_plans_price_lbl:"Price (HTG)",
 adm_plans_price_before_lbl:"Crossed-out price (optional, marketing)",
 adm_plans_price_before_ph:"E.g.: 999 (leave blank to show nothing)",
 adm_plans_err_price_before:"Enter a valid crossed-out price or leave blank.",
-adm_plans_days_lbl:"Duration (days) — leave blank for Lifetime",
-adm_plans_days_ph:"E.g.: 21 (blank = no expiry)",
-adm_plans_save:"Save", adm_plans_err_price:"Enter a valid price.", adm_plans_err_days:"Enter a valid number of days or leave blank.",
+adm_plans_days_lbl:"Duration (days) — never leave blank",
+adm_plans_days_ph:"E.g.: 21 or 365",
+adm_plans_save:"Save", adm_plans_err_price:"Enter a valid price.", adm_plans_err_days:"Enter a valid number of days (1 or more).",
 adm_plans_err_save:"Save failed.",
 adm_plans_toast_h:"Plan updated", adm_plans_toast_p:"The new price is active immediately across the site.",
 adm_order_lbl:"Display order", adm_published_toggle:"Published (visible on the site)",
@@ -1376,7 +1378,7 @@ faq1_q:"Kijan pronostik yo seleksyone?", faq1_a:"Chak pronostik pwopoze epi egza
 faq2_a:"Apre analiz ak estatistik yo, nou gen yon score <span data-stat=\"rate\">83%</span> fich valide, plis pase <span data-stat=\"won\">6 390</span> fich reyisi. Istorik konplè nou an rete disponib, ak fich ki pèdi yo tou.",
 faq3_q:"Kijan pou m peye abònman m?", faq3_a:"Ak MonCash, NatCash, Carte/PayPal. Selon metòd ou chwazi a, abònman an aktive otomatikman oswa apre validasyon administratè a.",
 faq4_q:"Ki espò ak ki kalite paryaj ki kouvri?", faq4_a:"Foutbòl, NBA, elatriye. Mache yo disponib sou ParyajPam, ParyajLakay, 1xBet, elatriye: 1X2, Doub Chans, Tou de ekip make, Plus/Mwens Gòl, Andikap, Bitè, Total NBA, elatriye.",
-faq5_q:"Èske m ka anile abònman m?", faq5_a:"Wi. Abònman chak mwa yo senpleman fini nan dat ekspirasyon yo si ou pa renouvle. Plan Lifetime a se yon sèl peman, san renouvèlman.",
+faq5_q:"Èske m ka anile abònman m?", faq5_a:"Wi. Abònman chak mwa yo senpleman fini nan dat ekspirasyon yo si ou pa renouvle. Plan VIP 12 MWA a se yon sèl peman pou 12 mwa, ou ka renouvle l 14 jou anvan li fini.",
 ctaf_h2a:"Ou pare pou jwe", ctaf_h2b:"pi entelijan&nbsp;?",
 ctaf_p:"Kreye kont ou gratis, gade istorik la, epi chwazi abònman ki fè pou ou.",
 ctaf_btn:"Kreye kont mwen",
@@ -1385,10 +1387,11 @@ foot_plans:"Plan yo", foot_rezilta:"Rezilta", foot_accueil:"Retounen nan Akèy",
 foot_h_legal:"Legal", foot_cgu:"Kondisyon itilizasyon", foot_confid:"Konfidansyalite", foot_jeu_resp:"Jwe responsab",
 pl1_name:"VIP 7 JOU", pl1_per:"7 jou aksè",
 plan_per_days:"{n} jou aksè", plan_name_days:"VIP {n} JOU",
+plan_per_months:"{n} mwa aksè", plan_name_months:"VIP {n} MWA", plan_par_mois:"≈ {p} HTG pa mwa", pl4_foot_mois:"Aksè a tout fich yo pandan {n} mwa",
 pl2_name:"VIP 21 JOU", pl2_per:"21 jou aksè",
 pl3_name:"VIP 30 JOU", pl3_per:"30 jou aksè",
-pl4_name:"LIFETIME VIP A VIE", pl4_sub:"FULL ACCESS", pl4_per:"Tout cotes yo disponib pou tout tan",
-pl4_f1:"Skò egzak", pl4_f2:"Betcote 1xBet", pl4_f3:"Fich san limit", pl4_foot:"Aksè a tout fich yo pou tout tan",
+pl4_name:"VIP 12 MWA", pl4_sub:"FULL ACCESS", pl4_per:"12 mwa aksè",
+pl4_f1:"Skò egzak", pl4_f2:"Betcote 1xBet", pl4_f3:"Fich san limit", pl4_foot:"Aksè a tout fich yo pandan 12 mwa",
 pf_c515:"Cote 5 / 10 / 15", pf_c1580:"Cote 15 / 30 / 60 / 80",
 pf_c1000:"Cote 100 / 1000+", pf_c1000p:"Cote 100 / 1000+", pf_c20:"Cote 20 / 100 / 1000+",
 pf_betcote:"Betcote ParyajPam &amp; Paryaj Lakay", pf_lien:"Lyen &amp; foto fich yo",
@@ -1458,7 +1461,7 @@ wiz_lock_r1:"Ou dwe kreye yon kont anvan pou w jwenn dashboard la.",
 wiz_lock_r2:"Imèl ou poko verifye. Fini verifikasyon an pou w kontinye.",
 wiz_lock_r3:"Pa gen abònman aktif. Peye abònman ou pou w debloke dashboard la.",
 dash_session_fini_h:"Sesyon ou fini", dash_session_fini_p:"Konekte ankò pou w wè fich ou yo.", dash_t_today:"Fich jodi a", dash_t_history:"Istorik", dash_t_stats:"Estatistik", dash_t_sub:"Abònman m",
-dash_t_parrain:"Parenaj", parr_h:"Parenaj", parr_p:"Envite zanmi w, genyen jou VIP gratis.", parr_hero_t:"Chak zanmi ki peye = jou VIP pou ou", parr_hero_p:"Lè yon zanmi kreye kont li ak lyen ou epi li peye premye plan li, ou resevwa jou gratis sou plan ou.", parr_lien_lbl:"Lyen pèsonèl ou", parr_copier:"Kopye", parr_copie:"Kopye ✓", parr_st_inscrits:"Enskri", parr_st_payants:"Peye", parr_st_jours:"Jou genyen", parr_bareme_h:"Jou ou genyen selon plan zanmi w", parr_how_1:"Pataje lyen ou", parr_how_2:"Zanmi w kreye kont li ak lyen sa a", parr_how_3:"Lè premye peman li konfime, jou yo ajoute sou plan ou otomatikman", parr_regle:"• Maksimòm 10 rekonpans pa mwa.<br>• Se sèlman premye plan zanmi w lan ki konte.<br>• Kont an doub oswa fwod pa konte.<br>• Si w renouvle oswa chanje plan anvan li fini, jou parenaj ou poko itilize yo ap pase sou nouvo plan an.<br>• Zanmi w lan dwe louvri lyen ou epi kreye kont li sou menm telefòn nan (nan 7 jou).<br>• Si w gen plan Lifetime, aksè ou deja san limit : jou parenaj yo pa ajoute.<br>• W ap resevwa yon imèl ak yon notifikasyon pou chak rekonpans.", parr_filleuls_h:"Zanmi ou yo", parr_vide:"Poko gen zanmi ki enskri. Pataje lyen ou!", parr_attente:"{n} jou ap tann : y ap ajoute lè w gen yon plan aktif.", parr_s_inscrit:"Poko peye", parr_s_rec:"+{n} j", parr_s_plafond:"Plafon mwa a", parr_s_hors:"Pa konte", parr_jours:"{n} j", parr_wa_msg:"Vin jwenn VIP BETCOTE : fich foutbòl ak baskèt chak jou 👉 {lien}", parr_erreur:"Nou pa ka chaje parenaj ou. Eseye ankò.", dash_t_subhistory:"Istorik abònman", dash_subhistory_h:"Istorik abònman", dash_subhistory_p:"Tout plan konfime ou yo, ansyen kou aktyèl.",
+dash_t_parrain:"Parenaj", parr_h:"Parenaj", parr_p:"Envite zanmi w, genyen jou VIP gratis.", parr_hero_t:"Chak zanmi ki peye = jou VIP pou ou", parr_hero_p:"Lè yon zanmi kreye kont li ak lyen ou epi li peye premye plan li, ou resevwa jou gratis sou plan ou.", parr_lien_lbl:"Lyen pèsonèl ou", parr_copier:"Kopye", parr_copie:"Kopye ✓", parr_st_inscrits:"Enskri", parr_st_payants:"Peye", parr_st_jours:"Jou genyen", parr_bareme_h:"Jou ou genyen selon plan zanmi w", parr_how_1:"Pataje lyen ou", parr_how_2:"Zanmi w kreye kont li ak lyen sa a", parr_how_3:"Lè premye peman li konfime, jou yo ajoute sou plan ou otomatikman", parr_regle:"• Maksimòm 10 rekonpans pa mwa.<br>• Se sèlman premye plan zanmi w lan ki konte.<br>• Kont an doub oswa fwod pa konte.<br>• Si w renouvle oswa chanje plan anvan li fini, jou parenaj ou poko itilize yo ap pase sou nouvo plan an.<br>• Zanmi w lan dwe louvri lyen ou epi kreye kont li sou menm telefòn nan (nan 7 jou).<br>• Si w gen yon ansyen plan a vi, aksè ou deja san limit : jou parenaj yo pa ajoute.<br>• W ap resevwa yon imèl ak yon notifikasyon pou chak rekonpans.", parr_filleuls_h:"Zanmi ou yo", parr_vide:"Poko gen zanmi ki enskri. Pataje lyen ou!", parr_attente:"{n} jou ap tann : y ap ajoute lè w gen yon plan aktif.", parr_s_inscrit:"Poko peye", parr_s_rec:"+{n} j", parr_s_plafond:"Plafon mwa a", parr_s_hors:"Pa konte", parr_jours:"{n} j", parr_wa_msg:"Vin jwenn VIP BETCOTE : fich foutbòl ak baskèt chak jou 👉 {lien}", parr_erreur:"Nou pa ka chaje parenaj ou. Eseye ankò.", dash_t_subhistory:"Istorik abònman", dash_subhistory_h:"Istorik abònman", dash_subhistory_p:"Tout plan konfime ou yo, ansyen kou aktyèl.",
 dash_subh_actif:"Aktif", dash_subh_expire:"Ekspire", dash_subhistory_empty:"Pa gen plan konfime pou kounye a.",
 dash_hello:"Bonjou {name}", dash_hello_p:"Men fich ekip ekspè nou an pibliye jodi a.",
 dash_notif_h:"Notifikasyon", dash_notif_clear:"Make tout kòm li", dash_notif_empty:"Pa gen notifikasyon.",
@@ -1674,7 +1677,7 @@ adm_fiche_toast_h:"Fich anrejistre", adm_fiche_toast_p:"Vizib imedyatman si li p
 adm_fiche_toast_del_h:"Fich efase", adm_fiche_toast_del_p:"Li pa parèt okenn kote ankò.",
 adm_menu_exit:"Dekonekte",
 tg_h:"Gwoup Telegram VIP", tg_membre:"Ou nan gwoup Telegram VIP ou a.", tg_a_rejoindre:"Plan ou aktif: antre nan gwoup Telegram prive ou a. Lyen an mache yon sèl fwa epi sèlman pou kont ou.", tg_btn:"Antre nan gwoup Telegram mwen", tg_btn_wait:"Ap kreye lyen an…", tg_indispo:"Gwoup Telegram ou a pa disponib ankò. Kontakte sèvis kliyan.", tg_attente:"Chanjman gwoup ou a ap fèt. Eseye ankò nan kèk minit.", tg_err:"Pa kapab kreye lyen an kounye a. Eseye ankò.", tg_perdu:"Aksè ou nan gwoup la fini lè plan ou ekspire oswa li chanje.",
-adm_nav_parr:"Parenaj", adm_parr_h:"Parenaj", adm_parr_p:"Paren, fiyèl ak jou gratis (2 j P1 · 5 j P2 · 7 j P3 · 15 j Lifetime).", adm_parr_liste:"Paren → fiyèl", adm_parr_k_filleuls:"Fiyèl enskri", adm_parr_k_filleuls_note:"Kont ki kreye ak yon lyen parenaj.", adm_parr_k_payants:"Fiyèl ki peye", adm_parr_k_jours:"Jou bay", adm_parr_k_attente:"Jou ap tann", adm_parr_k_attente_note:"Paren ki pa gen plan aktif : y ap ajoute sou pwochen plan yo.", adm_parr_s_inscrit:"Poko peye", adm_parr_s_rec:"+{n} j", adm_parr_s_plafond:"Plafon mwa a", adm_parr_s_hors:"Peye anvan lyen an", adm_parr_s_annule:"Anile", adm_parr_s_attente:"ap tann", adm_parr_annuler:"Anile", adm_parr_annuler_conf:"Anile parenaj sa a? Jou ki te ajoute bay paren an ap retire.", adm_parr_vide:"Poko gen parenaj.", adm_nav_champ:"Chanpyona", adm_champ_h:"Swivi chanpyona yo", adm_champ_p:"Vrè to reyisit pa chanpyona ak pa mache, apati rezilta ki regle yo.", adm_champ_foot:"Foutbòl", adm_champ_basket:"Baskèt", adm_champ_tri_joues:"Plis jwe", adm_champ_tri_best:"Pi bon", adm_champ_tri_worst:"Pi fèb", adm_champ_marches:"Pa mache (tout chanpyona)", adm_champ_liste:"Pa chanpyona + mache", adm_champ_aide:"« Rantab » = genyen pi souvan pase sa kòt la pwomèt. Mwens pase 5 match : tandans lan poko solid.", adm_champ_k_matchs:"Match regle", adm_champ_k_taux:"To reyisit", adm_champ_k_best:"Pi bon chanpyona", adm_champ_k_worst:"Pou veye", adm_champ_joues:"{g}/{n} genyen", adm_champ_cote:"kòt mwayèn {c}", adm_champ_rentable:"Rantab", adm_champ_perte:"Anba kòt la", adm_champ_peu:"Pa anpil match", adm_champ_dernier:"dènye : {d}", adm_champ_vide:"Poko gen rezilta regle nan peryòd sa a.", champ_mk_mk_total_buts:"Total gòl", champ_mk_mk_btts:"De ekip yo make", champ_mk_mk_1x2:"Viktwa 1X2", champ_mk_mk_double_chance:"Doub chans", champ_mk_mk_score_exact:"Eskò egzak", champ_mk_mk_total_domicile:"Gòl ekip lakay", champ_mk_mk_total_exterieur:"Gòl ekip deyò", champ_mk_mk_buteur:"Moun ki make", champ_mk_mk_basket_1x2:"Ganyan (baskèt)", champ_mk_mk_basket_total:"Total pwen (baskèt)", champ_mk_mk_basket_total_domicile:"Pwen ekip lakay (baskèt)", champ_mk_mk_basket_total_exterieur:"Pwen ekip deyò (baskèt)", adm_nav_sources:"Sous", adm_src_h:"Kote kliyan yo soti", adm_src_p:"Kote moun ki enskri yo ak kliyan ki peye yo soti.", adm_src_7j:"7 jou", adm_src_30j:"30 jou", adm_src_par:"Pa sous", adm_src_lien_h:"Kreye yon lyen swiv", adm_src_lien_p:"Chwazi kote w ap pibliye lyen an (oswa tape yon non, egz. yon enfliyansè). Chak nouvo kont ki kreye ak lyen sa a ap konte nan sous sa a.", adm_src_nom_ph:"egz. enfliyanse_jan", adm_src_copier:"Kopye lyen an", adm_src_copie:"Lyen kopye ✓", adm_src_inconnu:"Pa konnen / dirèk", adm_src_k_inscrits:"Nouvo enskri", adm_src_k_inscrits_note:"Kont ki kreye nan peryòd la (admin pa ladan).", adm_src_k_payants:"Kliyan ki peye", adm_src_k_conv:"To konvèsyon", adm_src_k_top:"Pi bon sous", adm_src_inscrits:"enskri", adm_src_payants:"peye", adm_src_conv:"konvèsyon", adm_src_vide:"Pa gen enskri nan peryòd sa a.", adm_nav_telegram:"Telegram", adm_tg_h:"Gwoup Telegram", adm_tg_p:"Eta koneksyon Telegram nan, gwoup VIP yo ak aksè yo.",
+adm_nav_parr:"Parenaj", adm_parr_h:"Parenaj", adm_parr_p:"Paren, fiyèl ak jou gratis (2 j P1 · 5 j P2 · 7 j P3 · 15 j VIP 12 mwa).", adm_parr_liste:"Paren → fiyèl", adm_parr_k_filleuls:"Fiyèl enskri", adm_parr_k_filleuls_note:"Kont ki kreye ak yon lyen parenaj.", adm_parr_k_payants:"Fiyèl ki peye", adm_parr_k_jours:"Jou bay", adm_parr_k_attente:"Jou ap tann", adm_parr_k_attente_note:"Paren ki pa gen plan aktif : y ap ajoute sou pwochen plan yo.", adm_parr_s_inscrit:"Poko peye", adm_parr_s_rec:"+{n} j", adm_parr_s_plafond:"Plafon mwa a", adm_parr_s_hors:"Peye anvan lyen an", adm_parr_s_annule:"Anile", adm_parr_s_attente:"ap tann", adm_parr_annuler:"Anile", adm_parr_annuler_conf:"Anile parenaj sa a? Jou ki te ajoute bay paren an ap retire.", adm_parr_vide:"Poko gen parenaj.", adm_nav_champ:"Chanpyona", adm_champ_h:"Swivi chanpyona yo", adm_champ_p:"Vrè to reyisit pa chanpyona ak pa mache, apati rezilta ki regle yo.", adm_champ_foot:"Foutbòl", adm_champ_basket:"Baskèt", adm_champ_tri_joues:"Plis jwe", adm_champ_tri_best:"Pi bon", adm_champ_tri_worst:"Pi fèb", adm_champ_marches:"Pa mache (tout chanpyona)", adm_champ_liste:"Pa chanpyona + mache", adm_champ_aide:"« Rantab » = genyen pi souvan pase sa kòt la pwomèt. Mwens pase 5 match : tandans lan poko solid.", adm_champ_k_matchs:"Match regle", adm_champ_k_taux:"To reyisit", adm_champ_k_best:"Pi bon chanpyona", adm_champ_k_worst:"Pou veye", adm_champ_joues:"{g}/{n} genyen", adm_champ_cote:"kòt mwayèn {c}", adm_champ_rentable:"Rantab", adm_champ_perte:"Anba kòt la", adm_champ_peu:"Pa anpil match", adm_champ_dernier:"dènye : {d}", adm_champ_vide:"Poko gen rezilta regle nan peryòd sa a.", champ_mk_mk_total_buts:"Total gòl", champ_mk_mk_btts:"De ekip yo make", champ_mk_mk_1x2:"Viktwa 1X2", champ_mk_mk_double_chance:"Doub chans", champ_mk_mk_score_exact:"Eskò egzak", champ_mk_mk_total_domicile:"Gòl ekip lakay", champ_mk_mk_total_exterieur:"Gòl ekip deyò", champ_mk_mk_buteur:"Moun ki make", champ_mk_mk_basket_1x2:"Ganyan (baskèt)", champ_mk_mk_basket_total:"Total pwen (baskèt)", champ_mk_mk_basket_total_domicile:"Pwen ekip lakay (baskèt)", champ_mk_mk_basket_total_exterieur:"Pwen ekip deyò (baskèt)", adm_nav_sources:"Sous", adm_src_h:"Kote kliyan yo soti", adm_src_p:"Kote moun ki enskri yo ak kliyan ki peye yo soti.", adm_src_7j:"7 jou", adm_src_30j:"30 jou", adm_src_par:"Pa sous", adm_src_lien_h:"Kreye yon lyen swiv", adm_src_lien_p:"Chwazi kote w ap pibliye lyen an (oswa tape yon non, egz. yon enfliyansè). Chak nouvo kont ki kreye ak lyen sa a ap konte nan sous sa a.", adm_src_nom_ph:"egz. enfliyanse_jan", adm_src_copier:"Kopye lyen an", adm_src_copie:"Lyen kopye ✓", adm_src_inconnu:"Pa konnen / dirèk", adm_src_k_inscrits:"Nouvo enskri", adm_src_k_inscrits_note:"Kont ki kreye nan peryòd la (admin pa ladan).", adm_src_k_payants:"Kliyan ki peye", adm_src_k_conv:"To konvèsyon", adm_src_k_top:"Pi bon sous", adm_src_inscrits:"enskri", adm_src_payants:"peye", adm_src_conv:"konvèsyon", adm_src_vide:"Pa gen enskri nan peryòd sa a.", adm_nav_telegram:"Telegram", adm_tg_h:"Gwoup Telegram", adm_tg_p:"Eta koneksyon Telegram nan, gwoup VIP yo ak aksè yo.",
 ov_rev_htg_h:"MonCash / NatCash (an goud)", ov_stripe_h:"Stripe — peman pa kat (an dola)", ov_stripe_total:"Total Stripe resevwa", ov_stripe_total_note:"Konfime otomatikman. Toujou an dola, menm si kliyan an peye an goud.", ov_stripe_mois:"Stripe mwa sa a", ov_stripe_count:"Peman Stripe", ov_stripe_verif:"Stripe pou verifye", ov_stripe_verif_note:"Ap tann yon verifikasyon manyèl (montan oswa kont ki pa atann).", ov_stripe_plans:"Pa plan (lyen peman)", ov_stripe_recent:"Dènye peman Stripe", ov_stripe_payeen:"peye an {d}", ov_stripe_none:"Pa gen peman Stripe pou kounye a.",
 ov_live:"An dirèk", ov_kpis_h:"Endikatè kle", ov_quick_h:"Aksè rapid", ov_q_pay:"Peman", ov_q_users:"Itilizatè", ov_q_fiches:"Fich", ov_q_rev:"Revni",
 st_pending:"An kou", hf_search_ph:"Chèche yon kòd, yon match, yon lig…", hf_sport:"Espò", hf_count:"{n} fich jwenn", hf_reset:"Reyinisyalize",
@@ -1694,16 +1697,16 @@ adm_confirm_q_refuser:"Konfime refi peman sa a ?",
 adm_confirm_q_planchange:"Konfime chanjman plan an ?",
 adm_confirm_q_suspend:"Konfime sispansyon kont sa a ?",
 adm_confirm_q_reactivate:"Konfime reyaktivasyon kont sa a ?",
-adm_confirm_q_plan_save:"Konfime chanjman plan sa a ? Chanjman an aplike imedyatman sou tout sit la.",
+adm_confirm_q_plan_save:"Konfime chanjman plan sa a ? Chanjman an aplike imedyatman sou tout sit la.", adm_confirm_q_plan_vide:"Dire vid : aksè A VI pou tout pwochen peman plan sa a ? Pa fè sa. Anile epi mete yon kantite jou (egz. 365), sòf si se sa w vle vre.",
 adm_plans_h:"Plan", adm_plans_p:"Modifye pri ak dire chak plan — chanjman yo aplike PATOUT sou sit la imedyatman.",
 adm_plans_empty:"Pa gen plan.",
 adm_plans_price_lbl:"Pri (HTG)",
 adm_plans_price_before_lbl:"Ansyen pri baré (opsyonèl, marketing)",
 adm_plans_price_before_ph:"Egz. : 999 (kite vid pou pa afiche anyen)",
 adm_plans_err_price_before:"Antre yon ansyen pri ki valid oswa kite vid.",
-adm_plans_days_lbl:"Dire (jou) — kite vid pou Lifetime",
-adm_plans_days_ph:"Egz. : 21 (vid = san ekspirasyon)",
-adm_plans_save:"Anrejistre", adm_plans_err_price:"Antre yon pri ki valid.", adm_plans_err_days:"Antre yon kantite jou ki valid oswa kite vid.",
+adm_plans_days_lbl:"Dire (jou) — pa janm kite l vid",
+adm_plans_days_ph:"Egz. : 21 oswa 365",
+adm_plans_save:"Anrejistre", adm_plans_err_price:"Antre yon pri ki valid.", adm_plans_err_days:"Antre yon kantite jou ki valid (1 oswa plis).",
 adm_plans_err_save:"Anrejistreman echwe.",
 adm_plans_toast_h:"Plan modifye", adm_plans_toast_p:"Nouvo pri a aktif imedyatman sou tout sit la.",
 adm_order_lbl:"Lòd afichaj", adm_published_toggle:"Pibliye (vizib sou sit la)",
@@ -2262,7 +2265,9 @@ document.querySelectorAll('[data-goto]').forEach(btn=>{
     {id:'p1', nameKey:'pl1_name', perKey:'pl1_per', prix:249,  days:7,    feats:['pf_c515','pf_betcote']},
     {id:'p2', nameKey:'pl2_name', perKey:'pl2_per', prix:499,  days:21,   feats:['pf_c1580','pf_betcote','pf_lien'], popular:true},
     {id:'p3', nameKey:'pl3_name', perKey:'pl3_per', prix:999,  days:30,   feats:['pf_c1000','pf_betcote','pf_lien','pf_score']},
-    {id:'p4', nameKey:'pl4_name', perKey:'pl4_per', prix:2500, days:null, feats:['pf_c1000p','pf_betcote','pf_lien','pf_score','pf_illim']}
+    // 14/12 (#9) : 365 par défaut (VIP 12 MWA) ; la vraie durée est relue en base (VB_syncPlansFromSupabase). Si la lecture
+    // échoue, la confirmation admin donne quand même 365 jours, jamais un accès à vie par erreur.
+    {id:'p4', nameKey:'pl4_name', perKey:'pl4_per', prix:2500, days:365, feats:['pf_c1000p','pf_betcote','pf_lien','pf_score','pf_illim']}
   ];
 
   /* Liens de paiement Stripe (Payment Links), un par plan, dans l'ordre
@@ -2403,7 +2408,10 @@ document.querySelectorAll('[data-goto]').forEach(btn=>{
   /* ---- Regles de renouvellement ----
      Un plan ne peut etre renouvele que lorsqu'il approche de sa fin.
      Seuils (jours restants) par plan ; le Lifetime n'est jamais renouvelable. */
-  const RENEW_SEUIL={p1:1,p2:3,p3:7};
+  // 14/12 (#9, point 9x) : p4 = VIP 12 MWA (365 j), renouvelable 14 j avant la fin. Les anciens Lifetime (p4 SANS date
+  // de fin) ne sont jamais renouvelables (estAVie).
+  const RENEW_SEUIL={p1:1,p2:3,p3:7,p4:14};
+  const estAVie=st=>!!(st&&st.paid&&st.planId==='p4'&&!st.endDate);
   const RANG={p1:1,p2:2,p3:3,p4:4};
 
   function joursRestants(st){
@@ -2414,7 +2422,7 @@ document.querySelectorAll('[data-goto]').forEach(btn=>{
   /* Le plan actif est-il dans sa periode de fin (ou deja termine) ? */
   function enPeriodeDeFin(st){
     if(!st||!st.paid)return false;
-    if(st.planId==='p4')return false;              // Lifetime : jamais
+    if(estAVie(st))return false;                   // ancien Lifetime (sans date de fin) : jamais
     const seuil=RENEW_SEUIL[st.planId];
     if(seuil==null)return false;
     const reste=joursRestants(st);
@@ -2443,7 +2451,7 @@ document.querySelectorAll('[data-goto]').forEach(btn=>{
     // l'admin débloque la situation, jamais l'utilisateur lui-même.
     if(st.payStatus==='pending'||st.pendingRef)return {ok:false,raison:'renew_err_pending'};
     if(!st.paid)return {ok:true};                            // 1re souscription
-    if(st.planId==='p4')return {ok:false,raison:'renew_err_lifetime'};
+    if(estAVie(st))return {ok:false,raison:'renew_err_lifetime'};   // ancien Lifetime seulement
 
     const fin=enPeriodeDeFin(st);
 
@@ -2456,7 +2464,10 @@ document.querySelectorAll('[data-goto]').forEach(btn=>{
     return monte?{ok:true}:{ok:false,raison:'renew_err_inferieur'};
   }
   window.VB_renewAllowed=planVise=>renouvellementPermis(state,planVise||state.planId);
-  window.VB_isLifetime=()=>!!(state&&state.paid&&state.planId==='p4');
+  // 14/12 (#9) : « à vie » = p4 confirmé SANS date de fin (anciens Lifetime). Un p4 VIP 12 MWA a une date de fin : il
+  // expire et se renouvelle comme les autres plans.
+  window.VB_isLifetime=()=>estAVie(state);
+  window.VB_estAVie=window.VB_isLifetime;
 
   function subscriptionExpired(st){
     if(!st||!st.paid)return false;
@@ -3207,7 +3218,7 @@ document.querySelectorAll('[data-goto]').forEach(btn=>{
     const pl=planById(state.pendingPlanId)||planById(state.planId)||PLANS[1];
     state.pendingPlanId=pl.id;save();
     document.getElementById('wizRecapName').textContent=stripTags(window.VB_planLabel(pl));
-    document.getElementById('wizRecapPer').textContent=stripTags(pl.days!=null?t('plan_per_days').replace('{n}',pl.days):t(pl.perKey));
+    document.getElementById('wizRecapPer').textContent=stripTags(window.VB_planPer(pl));
     document.getElementById('wizRecapPrix').innerHTML=money(pl.prix)+' <small>HTG</small>';
     document.getElementById('wizRecapTotal').textContent=money(pl.prix)+' HTG';
     const ul=document.getElementById('wizRecapFeats');
@@ -3227,7 +3238,7 @@ document.querySelectorAll('[data-goto]').forEach(btn=>{
       b.type='button';
       b.className='wiz-planopt'+(pl.id===state.pendingPlanId?' on':'');
       b.innerHTML='<span class="wiz-planopt-rad"></span>'+
-        '<span class="wiz-planopt-txt"><b>'+stripTags(window.VB_planLabel(pl))+'</b><span>'+stripTags(pl.days!=null?t('plan_per_days').replace('{n}',pl.days):t(pl.perKey))+'</span></span>'+
+        '<span class="wiz-planopt-txt"><b>'+stripTags(window.VB_planLabel(pl))+'</b><span>'+stripTags(window.VB_planPer(pl))+'</span></span>'+
         (pl.popular?'<span class="wiz-planopt-tag">'+stripTags(t('ab_populaire')).toUpperCase()+'</span>':'')+
         '<span class="wiz-planopt-prix">'+money(pl.prix)+'</span>';
       b.addEventListener('click',()=>{
@@ -4311,7 +4322,7 @@ document.querySelectorAll('[data-goto]').forEach(btn=>{
        reelle n'arrive que via la notification serveur, au moment ou
        l'admin valide reellement. */
     if(ancienPlan&&ancienPlan!==pl.id){
-      if(pl.id==='p4'){
+      if(pl.id==='p4'&&pl.days==null){
         if(window.VB_toast)window.VB_toast('plan_changed_h',t('plan_changed_lifetime')+' '+t('pay_pending_note'));
       }else{
         if(window.VB_toast)window.VB_toast('plan_changed_h',t('plan_changed_p')+' '+t('pay_pending_note'));
@@ -5767,7 +5778,17 @@ document.querySelectorAll('[data-goto]').forEach(btn=>{
   window.VB_planLabel=pl=>{
     if(!pl)return '';
     if(pl.days==null)return t(pl.nameKey);        // Lifetime : nom fixe
+    const mois=window.VB_moisPlan(pl);            // 14/12 : >= 300 jours -> en MOIS (« VIP 12 MWA »)
+    if(mois)return t('plan_name_months').replace('{n}',mois);
     return t('plan_name_days').replace('{n}',pl.days);
+  };
+  window.VB_moisPlan=pl=>(pl&&pl.days>=300)?Math.round(pl.days/30.4):null;
+  // Ligne « durée » d'un plan : « 7 jou aksè », « 12 mwa aksè », ou le texte fixe d'un plan sans durée.
+  window.VB_planPer=pl=>{
+    if(!pl)return '';
+    if(pl.days==null)return t(pl.perKey);
+    const mois=window.VB_moisPlan(pl);
+    return mois?t('plan_per_months').replace('{n}',mois):t('plan_per_days').replace('{n}',pl.days);
   };
   window.VB_allPlans=()=>PLANS;
   // Utilise par le bootstrap de restauration au chargement de la page :
@@ -6058,9 +6079,19 @@ document.querySelectorAll('[data-goto]').forEach(btn=>{
         const perEl=carte.querySelector('.per');
         if(perEl){
           perEl.removeAttribute('data-i18n');
-          perEl.textContent=t('plan_per_days').replace('{n}',pl.days);
+          perEl.textContent=window.VB_planPer(pl);
         }
       }
+      // 14/12 (#9) : plan en mois (p4 VIP 12 MWA) -> ligne de pied « pandan 12 mwa » et « ≈ 208 HTG pa mwa » sous le prix
+      // (calculée sur le prix et la durée réels). Plan sans durée (ancien Lifetime) : textes d'origine, ligne retirée.
+      const moisPl=window.VB_moisPlan(pl);
+      const footEl=carte.querySelector('[data-i18n="pl4_foot"],[data-vb-foot]');
+      if(footEl&&moisPl){footEl.removeAttribute('data-i18n');footEl.setAttribute('data-vb-foot','1');footEl.textContent=t('pl4_foot_mois').replace('{n}',moisPl);}
+      let parMois=carte.querySelector('.prix-mois');
+      if(moisPl&&pl.prix>0){
+        if(!parMois&&prixEl){parMois=document.createElement('span');parMois.className='prix-mois';prixEl.appendChild(parMois);}
+        if(parMois)parMois.textContent=t('plan_par_mois').replace('{p}',money(Math.round(pl.prix/moisPl)));
+      }else if(parMois){parMois.remove();}
     });
   }
   /* Synchronise le simulateur ("Essayer la demo") : le nom de chaque
@@ -6388,7 +6419,7 @@ document.querySelectorAll('[data-goto]').forEach(btn=>{
       return;
     }
     // Le Lifetime ne se renouvelle jamais
-    if(state.paid&&state.planId==='p4'){
+    if(window.VB_estAVie&&window.VB_estAVie()){
       if(window.VB_toast)window.VB_toast('renew_toast_h',t('renew_err_lifetime'));
       return;
     }
@@ -9141,9 +9172,9 @@ document.querySelectorAll('[data-goto]').forEach(btn=>{
     const wrap=document.getElementById('dashSubProgWrap');
     const fill=document.getElementById('dashSubProgFill');
     const left=document.getElementById('dashSubLeft');
-    const ROUGE={p1:1,p2:3,p3:7};                 // seuil d'alerte par plan
+    const ROUGE={p1:1,p2:3,p3:7,p4:14};          // seuil d'alerte par plan (p4 VIP 12 MWA : 14 j)
 
-    if(st.paid&&st.planId==='p4'){
+    if(st.paid&&st.planId==='p4'&&!st.endDate){
       // Lifetime : barre pleine, sans expiration
       wrap.style.display='';
       fill.style.width='100%';
@@ -9239,7 +9270,7 @@ document.querySelectorAll('[data-goto]').forEach(btn=>{
       const pl=(stB&&stB.paid&&stB.payStatus==='confirmed'&&nonExpire&&stB.planId&&window.VB_planById)?window.VB_planById(stB.planId):null;
       if(!pl)return t('dash_badge_none');
       // Libelle court reserve au badge du header (les cartes de plan gardent le nom complet)
-      const court={p4:'LIFETIME'};
+      const court=(pl.id==='p4'&&!stB.endDate)?{p4:'LIFETIME'}:{};   // 14/12 : LIFETIME seulement pour un ancien plan a vie
       return court[pl.id]||String(window.VB_planLabel(pl)).replace(/<[^>]*>/g,'');
     })();
     if(view==='today')renderToday();
@@ -12069,7 +12100,7 @@ window.VB_statsPronosHtml=function(st,titre,note,lib){
       '<label class="field" style="margin-top:10px"><span class="field-lbl">'+t('adm_plans_price_before_lbl')+'</span>'+
       '<input type="number" min="0" step="1" id="admPlanPriceBefore" value="'+(p.price_before_htg!=null?p.price_before_htg:'')+'" placeholder="'+t('adm_plans_price_before_ph')+'"></label>'+
       '<label class="field" style="margin-top:10px"><span class="field-lbl">'+t('adm_plans_days_lbl')+'</span>'+
-      '<input type="number" min="0" step="1" id="admPlanDays" value="'+(p.duration_days||'')+'" placeholder="'+t('adm_plans_days_ph')+'"></label>'+
+      '<input type="number" min="1" step="1" id="admPlanDays" value="'+(p.duration_days||'')+'" placeholder="'+t('adm_plans_days_ph')+'"></label>'+
       '<button type="button" class="btn btn-confirm" id="admPlanSave" style="width:100%;margin-top:14px">'+t('adm_plans_save')+'</button>'+
       '<div id="admPlanErr" class="field-err" style="display:none;margin-top:8px"></div>';
 
@@ -12082,9 +12113,10 @@ window.VB_statsPronosHtml=function(st,titre,note,lib){
       const prixAvant=prixAvantSaisi===''?null:parseInt(prixAvantSaisi,10);
       if(prixAvantSaisi!==''&&(isNaN(prixAvant)||prixAvant<0)){err.textContent=t('adm_plans_err_price_before');err.style.display='block';return;}
       const jours=joursSaisis===''?null:parseInt(joursSaisis,10);
-      if(joursSaisis!==''&&(isNaN(jours)||jours<0)){err.textContent=t('adm_plans_err_days');err.style.display='block';return;}
+      if(joursSaisis!==''&&(isNaN(jours)||jours<1)){err.textContent=t('adm_plans_err_days');err.style.display='block';return;}
       err.style.display='none';
-      demanderConfirmation(this,t('adm_confirm_q_plan_save'),()=>sauvegarderPlan(p,prixSaisi,jours,prixAvant),'plan');
+      // 14/12 : duree vide = acces a vie pour tous les prochains paiements -> avertissement explicite
+      demanderConfirmation(this,t(jours===null?'adm_confirm_q_plan_vide':'adm_confirm_q_plan_save'),()=>sauvegarderPlan(p,prixSaisi,jours,prixAvant),'plan');
     });
   }
 
@@ -12731,7 +12763,7 @@ window.VB_statsPronosHtml=function(st,titre,note,lib){
     if(!e){box.innerHTML='<div class="admdash-empty">'+t('adm_k_error')+'</div>';return;}
     if(e.configure===false){box.innerHTML='<div class="admdash-empty">'+tg('nc')+stripTags(e.raison||'')+'</div>';return;}
     const ok=b=>'<span class="admdash-row-badge '+(b?'won':'lost')+'">'+(b?'OK':tg('NON'))+'</span>';
-    const noms={p1:'VIP 7 JOU',p2:'VIP 21 JOU',p3:'VIP 30 JOU',p4:'LIFETIME'};
+    const noms={p1:'VIP 7 JOU',p2:'VIP 21 JOU',p3:'VIP 30 JOU',p4:'VIP 12 MWA'};
     let acces={};
     try{
       const sb=window.VB_getSupabase();

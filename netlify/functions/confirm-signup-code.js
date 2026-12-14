@@ -65,10 +65,14 @@ exports.handler = async function (event) {
   const base = supabaseUrl + '/rest/v1';
 
   try {
+    // 14/12 (#9, point 8e, James : « coder ») : TOUT code encore valide de l'adresse est accepté, pas seulement le
+    // dernier envoyé (cas jeanbernald652 : 5 codes, 8 refus — il tapait un code reçu plus tôt). Inchangé : un code vit
+    // 10 min, 60 s entre deux envois, 5 codes max / 15 min (request-signup-code.js). Essais ratés : 5 par code valide
+    // (comme avant), comptés ENSEMBLE sur tous les codes valides de l'adresse ; un essai raté est noté sur le plus récent.
     const getResp = await fetch(
       base + '/signup_codes?select=id,code_hash,expires_at,attempts,consumed' +
       '&email=eq.' + encodeURIComponent(email) + '&consumed=eq.false' +
-      '&order=created_at.desc&limit=1',
+      '&order=created_at.desc&limit=10',
       { headers: sbHeaders() }
     );
 
@@ -77,28 +81,33 @@ exports.handler = async function (event) {
       return { statusCode: 400, body: JSON.stringify({ error: 'code_invalide' }) };
     }
 
-    const row = rows[0];
-
-    if (new Date(row.expires_at).getTime() < Date.now()) {
+    const maintenant = Date.now();
+    const valides = rows.filter(r => new Date(r.expires_at).getTime() >= maintenant);   // déjà du plus récent au plus ancien
+    if (!valides.length) {
       return { statusCode: 400, body: JSON.stringify({ error: 'code_expire' }) };
     }
 
-    if (row.attempts >= MAX_ATTEMPTS) {
+    const essais = valides.reduce((s, r) => s + (Number(r.attempts) || 0), 0);
+    if (essais >= MAX_ATTEMPTS * valides.length) {
       return { statusCode: 429, body: JSON.stringify({ error: 'trop_de_tentatives' }) };
     }
 
-    if (hashCode(code) !== row.code_hash) {
-      // On compte la tentative ratee, sans jamais reveler la difference
+    const h = hashCode(code);
+    const row = valides.find(r => r.code_hash === h);
+    if (!row) {
+      // On compte la tentative ratee (sur le code le plus recent), sans jamais reveler la difference
       // entre "code inconnu" et "code expire" au-dela de ces deux cas.
-      await fetch(base + '/signup_codes?id=eq.' + row.id, {
+      const dernier = valides[0];
+      await fetch(base + '/signup_codes?id=eq.' + dernier.id, {
         method: 'PATCH',
         headers: { ...sbHeaders(), Prefer: 'return=minimal' },
-        body: JSON.stringify({ attempts: row.attempts + 1 })
+        body: JSON.stringify({ attempts: (Number(dernier.attempts) || 0) + 1 })
       });
       return { statusCode: 400, body: JSON.stringify({ error: 'code_invalide' }) };
     }
 
-    await fetch(base + '/signup_codes?id=eq.' + row.id, {
+    // Code bon : TOUS les codes non utilisés de l'adresse sont marqués utilisés (aucun ne peut resservir).
+    await fetch(base + '/signup_codes?email=eq.' + encodeURIComponent(email) + '&consumed=eq.false', {
       method: 'PATCH',
       headers: { ...sbHeaders(), Prefer: 'return=minimal' },
       body: JSON.stringify({ consumed: true })
