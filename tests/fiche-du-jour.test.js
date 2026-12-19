@@ -98,6 +98,20 @@ function verifierDeuxPaliers(r, jour, opts) {
   assert.strictEqual(r.palier12, null, `${jour} : palier 1/2 réuni éteint`);
   assert.ok(petites.length >= 1 && petites.length <= 2, `${jour} : 1 ou 2 fiches paliers 1/2, vu ${normales.map(f => f.code + ' ' + f.cote)}`);
   petites.forEach(f => assert.ok(f.cote >= 2 && f.cote <= 15.75 && f.legs >= 2, `${jour} : ${f.code} cote ${f.cote} en ${f.legs} matchs`));
+  // 17/12 (James : « palier 1 avec 4/5 matchs je trouve mal ») : le palier 1 (code -FOOT-R1) n'a jamais plus de 3 matchs.
+  petites.filter(f => /-FOOT-R1$/.test(f.code)).forEach(f => assert.ok(f.legs <= bot.MAX_MATCHS_PALIER1, `${jour} : palier 1 en ${f.legs} matchs`));
+  // 19/12 : palier 1 varié — jamais deux fois la même famille de pronostic dans la fiche.
+  petites.filter(f => /-FOOT-R1$/.test(f.code)).forEach(f => { const fam = f.surs.map(x => bot.famillePronostic(x));
+    assert.strictEqual(new Set(fam).size, fam.length, `${jour} : palier 1 avec deux fois la même famille ${fam}`); });
+  // 19/12 : palier 1 — jamais deux pronostics hauts (ex. BTTS + victoire).
+  petites.filter(f => /-FOOT-R1$/.test(f.code)).forEach(f => assert.ok(f.hauts <= 1, `${jour} : palier 1 avec ${f.hauts} pronostics hauts`));
+  // 19/12 : palier 1 — un pronostic haut (BTTS, victoire, plus de 2,5…) ne dépasse jamais 1,65.
+  petites.filter(f => /-FOOT-R1$/.test(f.code)).forEach(f => f.surs.forEach((x, i) => { if (bot.estHautParNature(Object.assign({ market: ({ '1x2': 'mk_1x2', btts: 'mk_btts', Plus: 'mk_total_buts', Moins: 'mk_total_buts' })[f.types[i]] || f.types[i] }, x)))
+    assert.ok(x.odd <= 1.65 + 1e-9, `${jour} : palier 1, ${x.pick} à ${x.odd} (> 1,65)`); }));
+  // 19/12 : palier 2 — jamais deux victoires.
+  petites.filter(f => /-FOOT-(R1-P2|R2)$/.test(f.code)).forEach(f => assert.ok(f.vict.length <= 1, `${jour} : palier 2 avec ${f.vict.length} victoires`));
+  // 19/12 : palier 1 en 3 matchs — que des pronostics sûrs (aucun haut : victoire, BTTS, plus/moins de 2,5).
+  petites.filter(f => /-FOOT-R1$/.test(f.code) && f.legs >= 3).forEach(f => assert.strictEqual(f.hauts, 0, `${jour} : palier 1 en 3 matchs avec ${f.types}`));
   // Un match n'est jamais dans deux fiches normales.
   const vus = new Set(); normales.forEach(f => f.fids.forEach(x => { assert.ok(!vus.has(x), `${jour} : match ${x} dans deux fiches`); vus.add(x); }));
   // Pool d'avant pour les paliers 1/2 : « Plus de 2.5 » 1,95+ et victoires 1,55+ seulement (les 1,30-1,94 restent à la grosse cote).

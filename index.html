@@ -1901,13 +1901,17 @@ body:has(:is(.authpage,.dash,.legalpage,.faqpage).open) :is(.lp-nav,.ticker,.lp-
 .dash-menu-item.danger:hover{background:rgba(226,99,79,.1);color:#E2634F}
 .dash-menu-item.danger:hover svg{color:#E2634F}
 .dash-menu-aide{color:#2AABEE!important;text-decoration:none}
-.dash-aide{display:flex;align-items:center;gap:10px;margin:0 0 14px;padding:12px;border-radius:14px;border:1px solid rgba(42,171,238,.4);background:#0b1a2a}
+.dash-aide{display:flex;flex-direction:column;gap:10px;margin:0 0 14px;padding:12px;border-radius:14px;border:1px solid rgba(42,171,238,.4);background:#0b1a2a}
+.dash-aide-row{display:flex;align-items:center;gap:10px}
 .dash-aide-ic{width:38px;height:38px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:rgba(42,171,238,.15);color:#2AABEE}
 .dash-aide-tx{flex:1;min-width:0}
 .dash-aide-tx b{display:block;color:#fff;font-size:14px}
 .dash-aide-tx span{color:#B8C3D0;font-size:12.5px}
 .dash-aide-btn{flex-shrink:0;padding:9px 14px;border-radius:10px;background:#2AABEE;color:#fff;font-weight:800;font-size:13px;text-decoration:none}
 .dash-menu-sep{height:1px;background:var(--ligne);margin:8px 4px}
+.dash-menu-wa{color:#25D366!important;text-decoration:none}
+.dash-aide-row .dash-aide-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:128px}
+.dash-aide-btn.wa{background:#25D366;color:#06210F}
 
 /* selecteur de langue integre au menu hamburger */
 .dash-menu-lang{
@@ -4939,11 +4943,10 @@ html[lang=en] .authpage:not(:has(#authModeLogin.on)) .wiz-head:has(.wiz-node:nth
       </div>
       <div class="lp-help">
         <h3 data-i18n="lp_help_t">Ou gen yon lòt kesyon ?</h3>
-        <p data-i18n="lp_help_d">Ekip nou an disponib sou Telegram pou ede w.</p>
+        <p data-i18n="lp_help_d">Ekip nou an disponib sou Telegram epi WhatsApp pou ede w.</p>
         <div class="lp-help-btns">
-          <!-- WHATSAPP DESACTIVE (23/11, James : compte bloque, en examen) — pour le remettre, retirer ce commentaire :
-          <a class="btn lp-btn lp-btn-wa soc-link" href="https://wa.me/50938089335" data-url="https://wa.me/50938089335" target="_blank" rel="noopener noreferrer"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.46 1.32 4.96L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2Zm5.8 14.14c-.25.7-1.44 1.33-1.99 1.41-.53.08-1.2.11-1.94-.12-.45-.14-1.02-.33-1.76-.65-3.1-1.34-5.13-4.46-5.28-4.67-.16-.21-1.27-1.69-1.27-3.22 0-1.53.8-2.29 1.09-2.6.28-.31.62-.39.82-.39h.59c.19.01.44-.07.69.53.25.6.86 2.07.94 2.22.08.15.13.33.03.54-.1.21-.15.33-.3.51-.15.18-.31.4-.45.53-.15.15-.3.31-.13.6.17.29.76 1.25 1.63 2.03 1.12 1 2.07 1.31 2.36 1.46.29.15.46.13.63-.08.17-.21.73-.85.92-1.14.19-.29.39-.24.65-.15.26.1 1.68.79 1.96.94.29.15.48.22.55.34.07.12.07.7-.18 1.4Z"/></svg>WhatsApp</a>
-          -->
+          <!-- 19/12 (James) : WhatsApp reactive, lien = chaine WhatsApp -->
+          <a class="btn lp-btn lp-btn-wa soc-link" href="https://whatsapp.com/channel/0029Vb93Nza5q08l2TcN5L0D" data-url="https://whatsapp.com/channel/0029Vb93Nza5q08l2TcN5L0D" target="_blank" rel="noopener noreferrer"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.46 1.32 4.96L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2Zm5.8 14.14c-.25.7-1.44 1.33-1.99 1.41-.53.08-1.2.11-1.94-.12-.45-.14-1.02-.33-1.76-.65-3.1-1.34-5.13-4.46-5.28-4.67-.16-.21-1.27-1.69-1.27-3.22 0-1.53.8-2.29 1.09-2.6.28-.31.62-.39.82-.39h.59c.19.01.44-.07.69.53.25.6.86 2.07.94 2.22.08.15.13.33.03.54-.1.21-.15.33-.3.51-.15.18-.31.4-.45.53-.15.15-.3.31-.13.6.17.29.76 1.25 1.63 2.03 1.12 1 2.07 1.31 2.36 1.46.29.15.46.13.63-.08.17-.21.73-.85.92-1.14.19-.29.39-.24.65-.15.26.1 1.68.79 1.96.94.29.15.48.22.55.34.07.12.07.7-.18 1.4Z"/></svg>WhatsApp</a>
           <a class="btn lp-btn lp-btn-ghost soc-link" href="https://t.me/VipBetcote" data-url="https://t.me/VipBetcote" target="_blank" rel="noopener noreferrer"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.4 4.2 2.9 11.3c-1.3.5-1.2 1.2-.2 1.5l4.7 1.5 1.8 5.6c.2.6.1.9.8.9.5 0 .7-.2 1-.5l2.3-2.2 4.8 3.5c.9.5 1.5.2 1.7-.8l3.1-14.7c.3-1.3-.5-1.9-1.5-1.4ZM8.8 14l9.6-6.1c.5-.3.9-.1.5.2l-8.2 7.4-.3 3.4L8.8 14Z"/></svg>Telegram</a>
         </div>
       </div>
@@ -5777,6 +5780,11 @@ html[lang=en] .authpage:not(:has(#authModeLogin.on)) .wiz-head:has(.wiz-node:nth
             <svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.4 4.2 2.9 11.3c-1.3.5-1.2 1.2-.2 1.5l4.7 1.5 1.8 5.6c.2.6.1.9.8.9.5 0 .7-.2 1-.5l2.3-2.2 4.8 3.5c.9.5 1.5.2 1.7-.8l3.1-14.7c.3-1.3-.5-1.9-1.5-1.4ZM8.8 14l9.6-6.1c.5-.3.9-.1.5.2l-8.2 7.4-.3 3.4L8.8 14Z"/></svg>
             <span data-i18n="dash_menu_aide">Èd sou Telegram</span>
           </a>
+          <!-- 19/12 (James) : 2e bouton, chaine WhatsApp -->
+          <a class="dash-menu-item dash-menu-wa soc-link" role="menuitem" href="https://whatsapp.com/channel/0029Vb93Nza5q08l2TcN5L0D" data-url="https://whatsapp.com/channel/0029Vb93Nza5q08l2TcN5L0D" target="_blank" rel="noopener noreferrer">
+            <svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.46 1.32 4.96L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2Zm5.8 14.14c-.25.7-1.44 1.33-1.99 1.41-.53.08-1.2.11-1.94-.12-.45-.14-1.02-.33-1.76-.65-3.1-1.34-5.13-4.46-5.28-4.67-.16-.21-1.27-1.69-1.27-3.22 0-1.53.8-2.29 1.09-2.6.28-.31.62-.39.82-.39h.59c.19.01.44-.07.69.53.25.6.86 2.07.94 2.22.08.15.13.33.03.54-.1.21-.15.33-.3.51-.15.18-.31.4-.45.53-.15.15-.3.31-.13.6.17.29.76 1.25 1.63 2.03 1.12 1 2.07 1.31 2.36 1.46.29.15.46.13.63-.08.17-.21.73-.85.92-1.14.19-.29.39-.24.65-.15.26.1 1.68.79 1.96.94.29.15.48.22.55.34.07.12.07.7-.18 1.4Z"/></svg>
+            <span data-i18n="dash_menu_wa">Chèn WhatsApp</span>
+          </a>
           <div class="dash-menu-sep"></div>
           <div class="dash-menu-lang">
             <span class="dash-menu-lang-lbl" data-i18n="dash_menu_lang">Lang</span>
@@ -5962,10 +5970,16 @@ html[lang=en] .authpage:not(:has(#authModeLogin.on)) .wiz-head:has(.wiz-node:nth
         <span id="dashPendingBannerTxt"></span>
       </div>
       <!-- 24/11 (James) : aide Telegram dans « Abonman m » -->
+      <!-- 19/12 (James) : carte d'aide sur 2 lignes — Telegram (aide) puis WhatsApp (chaîne : analyses gratuites) -->
       <div class="dash-aide">
-        <span class="dash-aide-ic"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.4 4.2 2.9 11.3c-1.3.5-1.2 1.2-.2 1.5l4.7 1.5 1.8 5.6c.2.6.1.9.8.9.5 0 .7-.2 1-.5l2.3-2.2 4.8 3.5c.9.5 1.5.2 1.7-.8l3.1-14.7c.3-1.3-.5-1.9-1.5-1.4ZM8.8 14l9.6-6.1c.5-.3.9-.1.5.2l-8.2 7.4-.3 3.4L8.8 14Z"/></svg></span>
-        <span class="dash-aide-tx"><b data-i18n="dash_aide_h">Ou gen yon pwoblèm ?</b><span data-i18n="dash_aide_p">Ekri nou sou Telegram.</span></span>
-        <a class="dash-aide-btn soc-link" href="https://t.me/User2k21" data-url="https://t.me/User2k21" target="_blank" rel="noopener noreferrer" data-i18n="dash_aide_btn">Ekri nou</a>
+        <div class="dash-aide-row">
+          <span class="dash-aide-tx"><b data-i18n="dash_aide_h">Ou gen yon pwoblèm ?</b><span data-i18n="dash_aide_p">Ekri nou sou Telegram.</span></span>
+          <a class="dash-aide-btn soc-link" href="https://t.me/User2k21" data-url="https://t.me/User2k21" target="_blank" rel="noopener noreferrer"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.4 4.2 2.9 11.3c-1.3.5-1.2 1.2-.2 1.5l4.7 1.5 1.8 5.6c.2.6.1.9.8.9.5 0 .7-.2 1-.5l2.3-2.2 4.8 3.5c.9.5 1.5.2 1.7-.8l3.1-14.7c.3-1.3-.5-1.9-1.5-1.4ZM8.8 14l9.6-6.1c.5-.3.9-.1.5.2l-8.2 7.4-.3 3.4L8.8 14Z"/></svg><span data-i18n="dash_aide_tg">Telegram</span></a>
+        </div>
+        <div class="dash-aide-row">
+          <span class="dash-aide-tx"><span data-i18n="dash_aide_wa_p">Analiz gratis sou WhatsApp.</span></span>
+          <a class="dash-aide-btn wa soc-link" href="https://whatsapp.com/channel/0029Vb93Nza5q08l2TcN5L0D" data-url="https://whatsapp.com/channel/0029Vb93Nza5q08l2TcN5L0D" target="_blank" rel="noopener noreferrer"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.46 1.32 4.96L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2Zm5.8 14.14c-.25.7-1.44 1.33-1.99 1.41-.53.08-1.2.11-1.94-.12-.45-.14-1.02-.33-1.76-.65-3.1-1.34-5.13-4.46-5.28-4.67-.16-.21-1.27-1.69-1.27-3.22 0-1.53.8-2.29 1.09-2.6.28-.31.62-.39.82-.39h.59c.19.01.44-.07.69.53.25.6.86 2.07.94 2.22.08.15.13.33.03.54-.1.21-.15.33-.3.51-.15.18-.31.4-.45.53-.15.15-.3.31-.13.6.17.29.76 1.25 1.63 2.03 1.12 1 2.07 1.31 2.36 1.46.29.15.46.13.63-.08.17-.21.73-.85.92-1.14.19-.29.39-.24.65-.15.26.1 1.68.79 1.96.94.29.15.48.22.55.34.07.12.07.7-.18 1.4Z"/></svg><span data-i18n="dash_aide_wa">WhatsApp</span></a>
+        </div>
       </div>
       <div class="dash-sub">
         <div class="dash-sub-top dash-sub-planblock" id="dashSubTop">
@@ -6914,9 +6928,8 @@ html[lang=en] .authpage:not(:has(#authModeLogin.on)) .wiz-head:has(.wiz-node:nth
         </a>
         <p data-i18n="lp_foot_desc">Fich ak pronostik foutbòl ak NBA, analize chak jou pa ekip ekspè nou an pou ParyajPam, ParyajLakay ak 1xBet.</p>
         <div class="foot-social">
-          <!-- WHATSAPP DESACTIVE (23/11, James : compte bloque, en examen) — pour le remettre, retirer ce commentaire :
-          <a class="soc-link" href="https://wa.me/50938089335" data-url="https://wa.me/50938089335" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.46 1.32 4.96L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2Zm5.8 14.14c-.25.7-1.44 1.33-1.99 1.41-.53.08-1.2.11-1.94-.12-.45-.14-1.02-.33-1.76-.65-3.1-1.34-5.13-4.46-5.28-4.67-.16-.21-1.27-1.69-1.27-3.22 0-1.53.8-2.29 1.09-2.6.28-.31.62-.39.82-.39h.59c.19.01.44-.07.69.53.25.6.86 2.07.94 2.22.08.15.13.33.03.54-.1.21-.15.33-.3.51-.15.18-.31.4-.45.53-.15.15-.3.31-.13.6.17.29.76 1.25 1.63 2.03 1.12 1 2.07 1.31 2.36 1.46.29.15.46.13.63-.08.17-.21.73-.85.92-1.14.19-.29.39-.24.65-.15.26.1 1.68.79 1.96.94.29.15.48.22.55.34.07.12.07.7-.18 1.4Z"/></svg></a>
-          -->
+          <!-- 19/12 (James) : WhatsApp reactive, lien = chaine WhatsApp -->
+          <a class="soc-link" href="https://whatsapp.com/channel/0029Vb93Nza5q08l2TcN5L0D" data-url="https://whatsapp.com/channel/0029Vb93Nza5q08l2TcN5L0D" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.46 1.32 4.96L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2Zm5.8 14.14c-.25.7-1.44 1.33-1.99 1.41-.53.08-1.2.11-1.94-.12-.45-.14-1.02-.33-1.76-.65-3.1-1.34-5.13-4.46-5.28-4.67-.16-.21-1.27-1.69-1.27-3.22 0-1.53.8-2.29 1.09-2.6.28-.31.62-.39.82-.39h.59c.19.01.44-.07.69.53.25.6.86 2.07.94 2.22.08.15.13.33.03.54-.1.21-.15.33-.3.51-.15.18-.31.4-.45.53-.15.15-.3.31-.13.6.17.29.76 1.25 1.63 2.03 1.12 1 2.07 1.31 2.36 1.46.29.15.46.13.63-.08.17-.21.73-.85.92-1.14.19-.29.39-.24.65-.15.26.1 1.68.79 1.96.94.29.15.48.22.55.34.07.12.07.7-.18 1.4Z"/></svg></a>
           <a class="soc-link" href="https://t.me/VipBetcote" data-url="https://t.me/VipBetcote" target="_blank" rel="noopener noreferrer" aria-label="Telegram"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.4 4.2 2.9 11.3c-1.3.5-1.2 1.2-.2 1.5l4.7 1.5 1.8 5.6c.2.6.1.9.8.9.5 0 .7-.2 1-.5l2.3-2.2 4.8 3.5c.9.5 1.5.2 1.7-.8l3.1-14.7c.3-1.3-.5-1.9-1.5-1.4ZM8.8 14l9.6-6.1c.5-.3.9-.1.5.2l-8.2 7.4-.3 3.4L8.8 14Z"/></svg></a>
           <a class="soc-link" href="https://www.instagram.com/vipbetcote_/" data-url="https://www.instagram.com/vipbetcote_/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="url(#igGrad)" stroke-width="2.1" aria-hidden="true"><defs><linearGradient id="igGrad" x1="0" y1="24" x2="24" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFB400"/><stop offset=".45" stop-color="#F5276C"/><stop offset="1" stop-color="#7A3DF0"/></linearGradient></defs><rect x="3" y="3" width="18" height="18" rx="5.2"/><circle cx="12" cy="12" r="4.1"/><circle cx="17.2" cy="6.8" r="1.2" fill="url(#igGrad)" stroke="none"/></svg></a>
           <a class="soc-link" href="https://www.tiktok.com/@thebetcote" data-url="https://www.tiktok.com/@thebetcote" target="_blank" rel="noopener noreferrer" aria-label="TikTok"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.6 3h-3.1v13.1a2.6 2.6 0 1 1-2.6-2.6c.28 0 .55.05.8.13v-3.1a5.9 5.9 0 0 0-.8-.06 5.68 5.68 0 1 0 5.68 5.68V9.6a7.2 7.2 0 0 0 4.1 1.28V7.78c-2.2-.1-3.9-1.7-4.08-4.78Z"/></svg></a>
@@ -6994,6 +7007,6 @@ html[lang=en] .authpage:not(:has(#authModeLogin.on)) .wiz-head:has(.wiz-node:nth
     </div>
   </div>
 </div>
-<script src="app.js?v=20261214b"></script>
+<script src="app.js?v=20261219a"></script>
 </body>
 </html>
