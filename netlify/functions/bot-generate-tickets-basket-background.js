@@ -886,6 +886,9 @@ function traduirePointsBasket(value) {
 // signal ADDITIF, jamais un filtre : un candidat sans confirmation reste
 // pleinement valide, juste sans le bonus de tri (voir construireFicheBasket).
 // ============================================================================
+// 16/12 puis 17/12 (James) : plafond des totaux de points (match, domicile, extérieur), voir extraireMarchesBasket.
+const PLAFOND_POINTS_HORS_NBA = 1.50;
+const PLAFOND_POINTS_NBA = 1.70;
 function extraireMarchesBasket(oddsItem, dateCible, infosMatch, profils) {
   const trouvees = [];
   const h = heureHaitiDuMatch(infosMatch.kickoffUtc);
@@ -915,6 +918,10 @@ function extraireMarchesBasket(oddsItem, dateCible, infosMatch, profils) {
     // jamais lu par construireFicheBasket, qui ne filtre déjà que sur
     // scoreFiabilite/projectionConfirmee, jamais sur tier.
     const COTE_MIN_BASKET = 1.20, COTE_MAX_BASKET_LEG = 2.90; // 20/11 (James) : minimum 1,20 (avant 1,19)
+    // 16/12 puis 17/12 (James : « total points NBA 1,70 plafond, total hors NBA 1,50 ») : totaux de points
+    // (match, domicile, extérieur) plafonnés à 1,70 en NBA et 1,50 ailleurs ; victoires inchangées (2,90). Historique réel hors NBA : <= 1,45 : 72 % (73 % annoncés) ;
+    // 1,46-1,55 : 55 % (67 %) ; 1,56-1,70 : 46 % (61 %) ; > 1,70 : 49 % (57 %). 
+    const coteMaxPoints = estLigueNBA({ league: infosMatch.league }) ? PLAFOND_POINTS_NBA : PLAFOND_POINTS_HORS_NBA;
     if (betType.id === 2) {
       betType.values.forEach(v => {
         const c = parseFloat(v.odd);
@@ -968,7 +975,7 @@ function extraireMarchesBasket(oddsItem, dateCible, infosMatch, profils) {
           : null;
         // Over ET Under acceptés à l'identique (correctif du même jour,
         // avant : Under systématiquement ignoré), même fourchette continue.
-        if (c >= COTE_MIN_BASKET && c <= COTE_MAX_BASKET_LEG) {
+        if (c >= COTE_MIN_BASKET && c <= coteMaxPoints) {
           trouvees.push({
             gameId: infosMatch.gameId, league: infosMatch.league, leagueCountry: infosMatch.leagueCountry,
             market: 'mk_basket_total', pick: traduirePointsBasket(v.value), odd: c, tier: c <= 1.95 ? 'SAFE' : 'PREMIUM',
@@ -1003,7 +1010,7 @@ function extraireMarchesBasket(oddsItem, dateCible, infosMatch, profils) {
         const e = parLigne.get(m[2]) || {};
         const autre = estOver ? e.under : e.over;
         if (isFinite(autre) && !(c <= autre - ECART_MIN_COTE)) return;
-        if (!isFinite(seuil) || !(c >= COTE_MIN_BASKET && c <= COTE_MAX_BASKET_LEG)) return;
+        if (!isFinite(seuil) || !(c >= COTE_MIN_BASKET && c <= coteMaxPoints)) return;
         const ecart = Math.round((estOver ? proj - seuil : seuil - proj) * 10) / 10;
         if (!(ecart >= ECART_MIN_PROJECTION_EQUIPE)) return;
         trouvees.push({
@@ -1919,6 +1926,8 @@ module.exports.recupererProfilsEquipesBasket = recupererProfilsEquipesBasket;
 module.exports.projeterTotalBasket = projeterTotalBasket;
 module.exports.recupererCoteParMatchBasket = recupererCoteParMatchBasket;
 module.exports.extraireMarchesBasket = extraireMarchesBasket;
+module.exports.PLAFOND_POINTS_HORS_NBA = PLAFOND_POINTS_HORS_NBA;
+module.exports.PLAFOND_POINTS_NBA = PLAFOND_POINTS_NBA;
 module.exports.construireFicheBasket = construireFicheBasket;
 module.exports.BASKET_MIN_HOUR = BASKET_MIN_HOUR;
 module.exports.BASKET_MAX_MINUTES = BASKET_MAX_MINUTES;
