@@ -580,6 +580,9 @@ const stats = {
 // l'autre. On réinitialise donc explicitement stats en tout début de handler.
 function resetStats() {
   stats.demarre = new Date().toISOString();
+  stats.fichesCacheesPause = [];   // 21/12 : fiches créées cachées (interrupteur « Publication automatique »)
+  stats.fichesSansSecours = [];   // 22/12 : parmi elles, celles réglées « Secours : Non » (aucune publication de secours)
+  stats.pauseLecture = null;
   stats.dateCible = null;
   stats.urgence = false;
   stats.pagesOddsRecuperees = 0;
@@ -1302,9 +1305,22 @@ const DEUX_PALIERS_ACTIF = true;
 // seulement) : victoires apprises + malus = la meilleure prévision (log-loss 0,5720, AUC 0,631 ; cotes seules 0,5758 /
 // 0,628) ; apprendre TOUS les types la dégrade (0,5805 / 0,610), y compris la double chance « 12 » à part (0,623) —
 // donc non retenu. Seul l'ORDRE de préférence change ; rien n'est jamais exclu.
+// 21/12 (test de 30 jours Muse contre bot, décision de James après rejeu des 10 vrais jours, version « B ») —
+// paliers 1 et 2 SEULEMENT (ce pool n'est utilisé que par eux ; grosse cote, score exact, buteur, basket inchangés) :
+//   • « buts extérieur » retirés : 30 j réels 22/37 = 59 % pour 80 % promis (Plus de 0,5 : 6/11 ; Moins de 1,5 : 9/14) ;
+//     le bot n'a aucune stat d'équipe pour savoir si l'équipe marque à l'extérieur ;
+//   • victoire extérieure seulement à 1,40 au plus : 30 j réels 3/10 = 30 % pour 59 % promis.
+// Aucune règle du bot ne change pendant les 30 jours du test sans preuve chiffrée et accord de James.
+const COTE_MAX_VICTOIRE_EXT_PALIERS = 1.40;
+function estExclueDesPaliers(b) {
+  if (!b) return false;
+  if (b.market === 'mk_total_exterieur') return true;
+  return estVictoire(b) && /Away$/.test(String(b.pick || '')) && Number(b.odd) > COTE_MAX_VICTOIRE_EXT_PALIERS + 1e-9;
+}
 function poolAvecGardesPaliers(pool, gardes) {
+  // 21/12 : buts extérieur et victoire extérieure au-dessus de 1,40 retirés (voir estExclueDesPaliers).
+  let base = (pool || []).filter(b => !estExclueDesPaliers(b));
   // 17/12 : blocage appris d'abord (voir MIN_BLOCAGE_FDJ), avec son filet.
-  let base = pool || [];
   if (gardes) {
     const garde = base.filter(b => !estBloqueAppris(gardes, b));
     const nMatchs = new Set(garde.map(b => b.fixtureId)).size;
@@ -2430,6 +2446,8 @@ function construireFiche(pool, plan, options) {
     // 19/12 (James : « avec deux matchs BTTS ou victoire ou 2.5+ cote max 1.60 », puis « 1.65 max plutôt ») : au palier 1, un
     // pronostic haut ne dépasse jamais coteMaxHaut (1,65), secours compris.
     if (options.coteMaxHaut && estHautParNature(bet) && bet.odd > options.coteMaxHaut + 1e-9) return false;
+    // 21/12 (règles de Muse validées par James) : paliers 1 et 2 — cote de chaque pronostic 2,00 au plus, victoire 2,20 au plus.
+    if (options.coteMaxPari && bet.odd > (estVictoire(bet) ? (options.coteMaxVictoire || options.coteMaxPari) : options.coteMaxPari) + 1e-9) return false;
     if (options.hautsADeuxSeulement && selections.length >= 2 && (estHautParNature(bet) || selections.some(estHautParNature))) return false;
     // 19/12 (palier 1, formats « duo » / « mixte ») : exactement UN pronostic haut, d'au moins coteMinHaut ; la dernière place
     // lui est réservée s'il n'est pas encore là. Les autres sont des pronostics sûrs (jamais un deuxième haut).
@@ -2604,7 +2622,7 @@ function construireFiche(pool, plan, options) {
     // "moins de 2 sélections utilisables dans tout le pool", jamais "la
     // cote atteinte est jugée trop basse". min_odd_exempted (publierFiche)
     // continue de signaler honnêtement quand ce cas se produit.
-    valide: selections.length >= 2 && coteTotale <= cibleMax && (!options.unHautObligatoire || selections.filter(estHautParNature).length === 1)
+    valide: selections.length >= Math.max(2, options.minSelections || 0) && coteTotale <= cibleMax && (!options.unHautObligatoire || selections.filter(estHautParNature).length === 1)
   };
 }
 
@@ -3059,6 +3077,74 @@ async function dejaGenereAujourdhui(dateCible) {
 // 8. ÉCRITURE EN BASE
 // ============================================================================
 
+// 21/12 (James) : ce type de fiche est-il en pause de publication automatique pour cette date ?
+// Deux réglages (Admin -> Fiches -> Publication automatique) :
+//   - bot_pause_publication (play_date, type) : « Éteint ce jour » ;
+//   - bot_pause_defaut (type)                 : « Éteint tous les jours » (jusqu'à remise sur Auto).
+// En cas d'erreur de lecture : publication NORMALE (jamais de journée sans fiche à cause d'une panne), notée à part
+// dans stats.pauseLecture — JAMAIS dans stats.erreurs (la boucle du score exact y lit un échec de publication).
+// 22/12 (James) : « Secours : Oui / Non ». sans_secours = true -> la fiche cachée n'a AUCUN secours (secours_at NULL,
+// comme « Garder cachée ») : elle ne part jamais seule. Le réglage lu est celui qu'affiche l'admin : « tous les jours »
+// d'abord (bot_pause_defaut), sinon « ce jour » (bot_pause_publication). Colonne absente (SQL pas encore exécuté) ou
+// erreur de lecture de la colonne -> secours GARDÉ (jamais une journée vide par erreur).
+async function lirePauseLigne(table, filtre, type) {
+  try {
+    const r = await sbSelect(table, `select=type,sans_secours&${filtre}&limit=1`);
+    return Array.isArray(r) && r.length ? { pause: true, sansSecours: r[0].sans_secours === true } : { pause: false, sansSecours: false };
+  } catch (e) {
+    try {
+      const r = await sbSelect(table, `select=type&${filtre}&limit=1`);
+      return { pause: Array.isArray(r) && r.length > 0, sansSecours: false };
+    } catch (e2) {
+      stats.pauseLecture = `lecture ${table} (${type}) : ${String(e2.message || e2).slice(0, 160)}`;
+      return { pause: false, sansSecours: false };
+    }
+  }
+}
+async function lirePausePublication(dateCible, type) {
+  const t = encodeURIComponent(type);
+  const defaut = await lirePauseLigne('bot_pause_defaut', `type=eq.${t}`, type);
+  if (defaut.pause) return defaut;
+  return lirePauseLigne('bot_pause_publication', `play_date=eq.${dateCible}&type=eq.${t}`, type);
+}
+async function estEnPausePublication(dateCible, type) {
+  return (await lirePausePublication(dateCible, type)).pause;
+}
+
+// 21/12 (James) : heure du SECOURS d'une fiche cachée (FOOT ; basket : voir HEURE_SECOURS_BASKET_HAITI). Si à cette heure aucune autre fiche du même palier n'est
+// publiée pour la date, bot-publish-scheduled publie la fiche du bot (jamais une journée sans fiche par oubli).
+//   - 21:00 (heure d'Haïti) le jour de création ;
+//   - déjà passé (passage tardif) -> maintenant + 30 min ;
+//   - jamais après « premier match - 60 min » (basket du soir, match très tôt) ; si c'est déjà passé -> maintenant.
+function heureUtcHaiti(isoDate, heure) {
+  // Haïti : UTC-5 (hiver) ou UTC-4 (été). On garde le décalage qui redonne bien `heure` en heure d'Haïti.
+  const [y, m, d] = isoDate.split('-').map(Number);
+  for (const dec of [5, 4]) {
+    const c = new Date(Date.UTC(y, m - 1, d, heure + dec, 0, 0));
+    const p = partsHaiti(c);
+    if (p.iso === isoDate && p.heureNum === heure && p.minuteNum === 0) return c;
+  }
+  return new Date(Date.UTC(y, m - 1, d, heure + 5, 0, 0));
+}
+const HEURE_SECOURS_HAITI = 21;
+// 22/12 (James) : BASKET -> secours à 13:00 (heure d'Haïti) le JOUR DES MATCHS (dateMatchs), jamais à 21:00 la veille.
+// Fiche reportée (créée ce jour-là après 13:00) -> 1 h avant le premier match. Toujours au plus tard 1 h avant le premier match.
+const HEURE_SECOURS_BASKET_HAITI = 13;
+function calculerSecoursAt(selections, maintenant, dateMatchsBasket) {
+  const now = maintenant || new Date();
+  const debuts = (selections || []).map(x => Date.parse(x.kickoffUtc)).filter(Number.isFinite);
+  let s = dateMatchsBasket ? heureUtcHaiti(dateMatchsBasket, HEURE_SECOURS_BASKET_HAITI) : heureUtcHaiti(partsHaiti(now).iso, HEURE_SECOURS_HAITI);
+  if (s.getTime() <= now.getTime()) {
+    s = (dateMatchsBasket && debuts.length) ? new Date(Math.min(...debuts) - 60 * 60000) : new Date(now.getTime() + 30 * 60000);
+    if (s.getTime() < now.getTime()) s = new Date(now.getTime());
+  }
+  if (debuts.length) {
+    const limite = Math.min(...debuts) - 60 * 60000;
+    if (limite < s.getTime()) s = new Date(Math.max(limite, now.getTime()));
+  }
+  return s.toISOString();
+}
+
 async function publierFiche(plan, fiche, dateCible, sport, noms, suffixeCode, options) {
   // options (26/08, ajouté pour la génération manuelle admin — 100%
   // rétrocompatible : aucun appelant existant ne passe ce paramètre, donc
@@ -3093,11 +3179,26 @@ async function publierFiche(plan, fiche, dateCible, sport, noms, suffixeCode, op
   const trueMin = plan.min_total_odd != null ? Number(plan.min_total_odd) : null;
   const miniExempte = !!options.forcerExemption || (trueMin != null && fiche.coteTotale < trueMin);
 
-  const publie = options.published != null ? !!options.published : true;
+  // 21/12 (James) : interrupteur « Publication automatique » (Admin -> Fiches). Le passage automatique donne le TYPE
+  // de la fiche (options.typePause) ; si ce type est en pause pour cette date, la fiche est créée comme avant mais
+  // CACHÉE (published false) : l'admin la publie à la main. La génération manuelle (options.published) n'est jamais touchée.
+  let publie = options.published != null ? !!options.published : true;
+  let secoursAt = null;
+  const etatPause = (options.published == null && options.typePause) ? await lirePausePublication(dateCible, options.typePause) : null;
+  if (etatPause && etatPause.pause) {
+    publie = false;
+    // 22/12 : « Secours : Non » -> aucune heure de secours (la fiche reste cachée pour de bon, publiable à la main).
+    secoursAt = etatPause.sansSecours ? null : calculerSecoursAt(fiche.selections, undefined, options.typePause === 'basket' ? dateCible : null);
+    (stats.fichesCacheesPause = stats.fichesCacheesPause || []).push(options.typePause);
+    if (etatPause.sansSecours) (stats.fichesSansSecours = stats.fichesSansSecours || []).push(options.typePause);
+  }
 
+  // 21/12 : bot_type (palier de la fiche, pour le tableau admin et le secours) et secours_at (fiche cachée).
+  // Seulement pour le passage automatique (options.typePause) : la génération manuelle n'écrit pas ces colonnes.
+  const colonnesPalier = options.typePause ? { bot_type: options.typePause, secours_at: secoursAt } : null;
   let ticket;
   try {
-    const inserted = await sbInsert('tickets', [{
+    const ligne = {
       code, sport, min_plan_rank: plan.rank, status: 'pending',
       confidence: fiche.confiance, play_date: dateCible, published: publie,
       legs_count: fiche.selections.length, total_odd: fiche.coteTotale,
@@ -3116,7 +3217,17 @@ async function publierFiche(plan, fiche, dateCible, sport, noms, suffixeCode, op
       // générée manuellement en admin avec publication PROGRAMMÉE — NULL
       // dans tous les autres cas (bot quotidien, publication immédiate).
       scheduled_publish_at: options.scheduledPublishAt || null
-    }]);
+    };
+    let inserted;
+    try {
+      inserted = await sbInsert('tickets', [colonnesPalier ? Object.assign({}, ligne, colonnesPalier) : ligne]);
+    } catch (e) {
+      // Filet (21/12) : si les colonnes bot_type / secours_at n'existent pas encore (SQL pas exécuté), on insère
+      // la fiche SANS elles plutôt que de perdre la fiche du jour. Une fiche qui devait être cachée reste cachée.
+      if (!colonnesPalier || !/bot_type|secours_at|PGRST204/.test(String(e.message))) throw e;
+      stats.pauseLecture = `colonnes bot_type/secours_at absentes : fiche ${code} insérée sans elles`;
+      inserted = await sbInsert('tickets', [ligne]);
+    }
     ticket = inserted && inserted[0];
     if (!ticket) throw new Error('réponse vide à l\'insertion du ticket');
   } catch (e) {
@@ -4130,15 +4241,28 @@ async function handler(event) {
 
   const PALIERS_JOUR_RICHE_AVANT = [
     { nom: `Palier 1 (2-4, vise ${ciblePalier1})`,  cibleMin: ciblePalier1, cibleMax: 4,  avecRepli: true, nbMatchsVise: nbMatchsPalier1,
-      style: style1, classique: { cibleMin: 2, maxSel: formatPalier1.n, coteMin: formatPalier1.coteMin, unHaut: formatPalier1.unHaut, coteMinHaut: formatPalier1.coteMinHaut, coteMaxHaut: formatPalier1.coteMaxHaut, minSel: formatPalier1.minSel }, classiqueSecours: { cibleMin: 2 }, maxMatchs: MAX_MATCHS_PALIER1, styleFixe: 'classique' },
-    { nom: `Palier 2 (4-15, vise ${ciblePalier2})`, cibleMin: ciblePalier2, cibleMax: 15, avecRepli: false, seuilPublication: 4, nbMatchsVise: nbMatchsPalier2,
+      style: style1, classique: { cibleMin: 2, maxSel: formatPalier1.n, coteMin: formatPalier1.coteMin, unHaut: formatPalier1.unHaut, coteMinHaut: formatPalier1.coteMinHaut, coteMaxHaut: formatPalier1.coteMaxHaut, minSel: formatPalier1.minSel }, classiqueSecours: { cibleMin: 2 }, maxMatchs: MAX_MATCHS_PALIER1, styleFixe: 'classique',
+      coteMaxPari: 2.00, coteMaxVictoire: 2.20 },   // 21/12 (règles de Muse) : jamais un pronostic au-dessus de 2,00 (victoire 2,20)
+    { nom: `Palier 2 (4-15, vise ${ciblePalier2})`, cibleMin: ciblePalier2, cibleMax: 15, avecRepli: false, seuilPublication: 4,
+      // 20/12 (James : « moins de matchs c'était 1 jour sur 3 ») : plus de nombre de matchs tiré chaque jour pour le palier 2
+      // (2 à 6 matchs sans tenir compte de la cote : cote 10-14 en 3-4 matchs -> que des paris risqués ; 18-20/12). Le tirage
+      // reste fait (les autres tirages du jour ne bougent pas) mais n'est plus utilisé : seul le FORMAT COURT (1 jour sur 3)
+      // raccourcit le palier 2.
       // 10/12 (correctif, James : « il n'atteignait jamais le max ») : en style CLASSIQUE, le palier 2 s'arrêtait dès
       // que la fiche passait 4, quelle que soit la cote tirée (visé 11,38 / 14,04 / 12,33 -> fiche vers 4-5). Il vise
       // maintenant la cote tirée, avec la même construction qu'avant ; si elle est hors d'atteinte, repli sur l'ancienne
       // fiche (à partir de 4) — jamais moins de fiches qu'avant.
-      style: style2, classique: DEUX_PALIERS_ACTIF ? { cibleMin: ciblePalier2 } : { cibleMin: 4 }, classiqueRepli: { cibleMin: 4 }, classiqueVersCible: DEUX_PALIERS_ACTIF,
+      // 21/12 (test de 30 jours, version « B ») : palier 2 en style CLASSIQUE seulement (30 j réels : classique 8/27 fiches
+      // gagnées, varié 0/19). style2 reste tiré (les autres tirages du jour ne bougent pas) mais n'est plus utilisé ici.
+      style: 'classique', styleFixe: 'classique', classique: DEUX_PALIERS_ACTIF ? { cibleMin: ciblePalier2 } : { cibleMin: 4 }, classiqueRepli: { cibleMin: 4 }, classiqueVersCible: DEUX_PALIERS_ACTIF,
       // 19/12 (James : « palier 2 ne peut pas avoir 2 victoires » ; 60 j : palier 2 avec 2 victoires -> 0 gagnée sur 6 fiches) : une victoire au plus.
-      maxVictoires: 1 },
+      maxVictoires: 1,
+      // 20/12 (James, choix validé) : au plus 2 paris « hauts par nature » (victoire, BTTS, Plus de 2.5 et plus, Moins de 2.5 et
+      // moins) par fiche du palier 2 ; le reste en sûrs. 30 j réels : depuis le 10/12, 6 fiches sur 10 avec 3 hauts ou plus,
+      // 1 seule gagnée sur 10. Filet : si aucune fiche valide avec cette limite, construction d'avant (jamais moins de fiches).
+      maxHauts: 2,
+      // 21/12 (règles de Muse validées par James) : 4 matchs au minimum ; chaque pronostic à 2,00 au plus, victoire 2,20 au plus.
+      minMatchs: 4, coteMaxPari: 2.00, coteMaxVictoire: 2.20 },
     // Palier 3 : vise la cote tiree (16 a maxPalier3), sans plafond ; selections d'au moins 1,25 (les
     // plus fiables parmi elles ; 1,30+/1,45 testes sur les vrais pools : moins bien). Ancienne cible :
     // ${CIBLE_GARANTIE}+ (plafond le plus haut des plans), jamais atteinte en 60 jours.
@@ -4283,7 +4407,7 @@ async function handler(event) {
       for (let tentative = 1; tentative <= 5 && !publieExact; tentative++) {
         const suffixe = tentative === 1 ? '-EXACT' : `-EXACT-${tentative}`;
         const nbErreursAvant = stats.erreurs.length;
-        await publierFiche(planScoreExactRef, ficheExacte, dateCible, 'foot', noms, suffixe);
+        await publierFiche(planScoreExactRef, ficheExacte, dateCible, 'foot', noms, suffixe, { typePause: 'foot_exact' });
         publieExact = stats.erreurs.length === nbErreursAvant;
         if (!publieExact) {
           // CORRIGE (19/09) : DOUBLE FICHE SCORE EXACT (6 sélections au
@@ -4350,6 +4474,7 @@ async function handler(event) {
     // Chaque version travaille sur ses PROPRES copies (aucune trace d'une version ecartee).
     const construire = (cfg, sansVariete) => {
       const varieteP1 = !!palier.maxMatchs && !sansVariete;   // 19/12 : palier 1 seulement
+      const limiteHauts = palier.maxHauts && !sansVariete ? palier.maxHauts : 0;   // 20/12 : palier 2
       const buteursV = new Set(buteursUtilises), equipesV = new Map(equipesUtilisees), marchesJourV = new Map(marchesUtiliseesJour);
       const f = construireFiche(cfg.pool || (palier.gardes ? poolGardesPaliers() : poolFoot), plans[0], {
         buteursUtilises: buteursV, equipesUtilisees: equipesV, selectionsExclues, selectionsParFixture, matchUsageCount,
@@ -4366,9 +4491,10 @@ async function handler(event) {
         coteJamaisRepetee: palier.mode === 'palier12',
         unPlus25ParFiche: palier.mode === 'palier12',
         unVictoireParFiche: palier.mode === 'palier12',
-        maxHautsParFiche: palier.mode === 'palier12' ? maxHautsPalier12 : palier.maxMatchs ? 1 : 0,   // 19/12 : palier 1 -> jamais deux hauts
+        maxHautsParFiche: palier.mode === 'palier12' ? maxHautsPalier12 : palier.maxMatchs ? 1 : limiteHauts,   // 19/12 : palier 1 -> jamais deux hauts ; 20/12 : palier 2 -> 2 au plus
         hautsADeuxSeulement: !!palier.maxMatchs,
-        unHautObligatoire: !!cfg.unHaut, coteMinSur: cfg.coteMinSur || 0, coteMinHaut: cfg.coteMinHaut || 0, coteMaxHaut: cfg.coteMaxHaut || (palier.maxMatchs ? 1.65 : 0), minSelections: cfg.minSel || 0,
+        unHautObligatoire: !!cfg.unHaut, coteMinSur: cfg.coteMinSur || 0, coteMinHaut: cfg.coteMinHaut || 0, coteMaxHaut: cfg.coteMaxHaut || (palier.maxMatchs ? 1.65 : 0), minSelections: cfg.minSel || palier.minMatchs || 0,
+        coteMaxPari: palier.coteMaxPari || 0, coteMaxVictoire: palier.coteMaxVictoire || 0,
         maxVictoiresParFiche: palier.mode === 'apprenant' ? maxVictoiresGrosse : (palier.maxVictoires || 0),
         matchsClubTardifsEnDernier: true,
         buteurBloqueAutreFiche: buteurDejaUtiliseAujourdhuiAilleurs,
@@ -4377,6 +4503,9 @@ async function handler(event) {
       });
       // 19/12 : filet — si la variété empêche toute fiche valide, on reprend la construction d'avant.
       if (varieteP1 && !(f && f.valide)) return construire(cfg, true);
+      // 20/12 : filet de la limite de hauts du palier 2, sur la dernière version seulement (fiche d'avant, à partir de 4) :
+      // les autres versions trop hautes sont juste écartées, jamais refaites sans la limite.
+      if (limiteHauts && cfg === palier.classiqueRepli && !(f && f.valide && f.coteTotale >= (palier.seuilPublication || 0))) { stats.palier2FiletHauts = (stats.palier2FiletHauts || 0) + 1; return construire(cfg, true); }
       return { f, buteursV, equipesV, marchesJourV };
     };
     const seuilV = palier.seuilPublication != null ? palier.seuilPublication : 0;
@@ -4473,7 +4602,7 @@ async function handler(event) {
       const n0 = normale.f.selections.length;
       const moins = palier.moinsCourt || 1, nVise = n0 - moins;
       const ok = versionsPossibles.filter(v => { const k = v.f.selections.length;
-        return estValide(v) && k < n0 && k >= Math.max(2, n0 - 2) && v.f.coteTotale >= 0.85 * T && suivantPossibleApres(v); })
+        return estValide(v) && k < n0 && k >= Math.max(2, n0 - 2, palier.minMatchs || 0) && v.f.coteTotale >= 0.85 * T && suivantPossibleApres(v); })
         .sort((x, y) => (Math.abs(x.f.selections.length - nVise) - Math.abs(y.f.selections.length - nVise)) || (ecart(x) - ecart(y)));
       return ok[0] || null;
     };
@@ -4816,7 +4945,10 @@ async function handler(event) {
     const suffixeAntiCollision = rangsDejaPublies.has(planEtiquette.rank)
       ? `-P${rangsDejaPublies.get(planEtiquette.rank) + 1}`
       : '';
-    const okPublication = await publierFiche(planEtiquette, fiche, dateCible, 'foot', noms, suffixeAntiCollision);
+    // 21/12 : type pour l'interrupteur « Publication automatique » — donné par le PALIER, jamais déduit du code
+    // (le 17/12, la grosse cote a reçu le code R1-P3). Fiche réunie / du jour / jour pauvre = palier 1.
+    const typePause = /^Palier 3/.test(palier.nom) || palier.mode === 'apprenant' ? 'foot_p3' : /^Palier 2/.test(palier.nom) ? 'foot_p2' : 'foot_p1';
+    const okPublication = await publierFiche(planEtiquette, fiche, dateCible, 'foot', noms, suffixeAntiCollision, { typePause });
     if (okPublication !== false) {
       rangsDejaPublies.set(planEtiquette.rank, (rangsDejaPublies.get(planEtiquette.rank) || 0) + 1);
     }
@@ -4907,7 +5039,11 @@ module.exports.construireFiche = construireFiche;
 module.exports.construireFicheScoreExact = construireFicheScoreExact;
 module.exports.pickCompatibleAvecScore = pickCompatibleAvecScore;
 module.exports.publierFiche = publierFiche;
+module.exports.estEnPausePublication = estEnPausePublication;
+module.exports.lirePausePublication = lirePausePublication;
+module.exports.calculerSecoursAt = calculerSecoursAt;
 module.exports.ALLOWED_LEAGUES_FOOT = ALLOWED_LEAGUES_FOOT;
+module.exports.estExclueDesPaliers = estExclueDesPaliers;
 module.exports.competitionAutorisee = competitionAutorisee;
 module.exports.TOP_LEAGUES_FOOT = TOP_LEAGUES_FOOT;
 module.exports.TZ_HAITI = TZ_HAITI;

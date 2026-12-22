@@ -887,8 +887,10 @@ function traduirePointsBasket(value) {
 // pleinement valide, juste sans le bonus de tri (voir construireFicheBasket).
 // ============================================================================
 // 16/12 puis 17/12 (James) : plafond des totaux de points (match, domicile, extérieur), voir extraireMarchesBasket.
-const PLAFOND_POINTS_HORS_NBA = 1.50;
-const PLAFOND_POINTS_NBA = 1.70;
+// 22/12 (James / Muse) : 1,60 hors NBA (total « Plus de » et points d'une équipe ; « Moins de » hors NBA interdit dans
+// lib/basket-v2.js) et 1,65 en NBA (avant : 1,50 et 1,70).
+const PLAFOND_POINTS_HORS_NBA = 1.60;
+const PLAFOND_POINTS_NBA = 1.65;
 function extraireMarchesBasket(oddsItem, dateCible, infosMatch, profils) {
   const trouvees = [];
   const h = heureHaitiDuMatch(infosMatch.kickoffUtc);
@@ -1047,6 +1049,9 @@ function extraireMarchesBasket(oddsItem, dateCible, infosMatch, profils) {
 // Sans historique suffisant (marché tout neuf), retombe honnêtement sur
 // 1/cote, jamais une valeur inventée.
 // ============================================================================
+// 22/12 (James / Muse) : nouvelle version du choix de la fiche basket (voir lib/basket-v2.js). false = ancienne version.
+const BASKET_VERSION_2212 = true;
+const basketV2 = require('./lib/basket-v2.js');
 const CIBLE_MAX_BASKET = 20; // 20/11 (James) : cote du jour 2 à 20 (avant 25 : 1 fiche gagnée sur 27 au-dessus de 10)
 const MAX_SELECTIONS_BASKET = 10;
 
@@ -1801,58 +1806,78 @@ async function handler(event) {
   stats.apprentissage.poolRenforce = poolRenforce.length;
   stats.apprentissage.totauxGardes = poolRenforce.filter(b => estMarchePointsBasket(b.market)).length;
   stats.apprentissage.pointsEquipeGardes = poolRenforce.filter(b => b.market !== 'mk_basket_total' && estMarchePointsBasket(b.market)).length;
-  // 20/11 (James : « NBA toujours en priorité, selon la cote du jour ») : si les matchs NBA
-  // suffisent à atteindre la cote du jour (au moins 2 matchs NBA, premier palier de la cascade),
-  // la fiche est 100 % NBA. Sinon : fiche mixte, où la NBA garde un léger avantage (prioriteNBA).
-  // Chiffres réels au 20/11 : fiches 100 % NBA 4 gagnées sur 15, fiches mixtes 2 sur 37.
-  const estNBA = b => String(b.league || '').trim().toUpperCase() === 'NBA';
-  const poolNBA = poolRenforce.filter(estNBA);
-  stats.nba = { selections: poolNBA.length, matchs: new Set(poolNBA.map(b => b.gameId)).size, ficheNBA: false };
-  let cascadeBasket = { fiche: null, cibleRetenue: null, paliers: [], methode: 'classique' };
-  if (stats.nba.matchs >= 2) {
-    const essaisNBA = [
-      cascadeFicheBasket(poolNBA, cibleDuJour, pseudoAleatoireBasket(hash32Basket('basket-nb-' + String(dateCible))), { partTotaux: PART_MIN_TOTAUX }),
-      cascadeFicheBasket(poolNBA, cibleDuJour, pseudoAleatoireBasket(hash32Basket('basket-nb-' + String(dateCible))))
-    ];
-    const ok = essaisNBA.find(c => c.fiche && (c.cibleRetenue === c.paliers[0] || c.choixFiabilite)); // 05/12 : ou choix fiabilité (>= moitié de la cote)
-    if (ok) { cascadeBasket = ok; stats.nba.ficheNBA = true; }
-  }
-  const avecPrioriteNBA = pool => pool.map(b => (estNBA(b) ? Object.assign({}, b, { prioriteNBA: true }) : b));
-  const poolRenforceMixte = avecPrioriteNBA(poolRenforce);
-  // 26/11 (James) : jour SANS AUCUN match NBA -> 2, 3 ou 4 matchs seulement, meme cote du jour.
-  stats.sansNBA = null;
-  if (!cascadeBasket.fiche && !poolBasketFiltre.some(estNBA)) {
-    const hasardSans = () => pseudoAleatoireBasket(hash32Basket('basket-nb-' + String(dateCible)));
-    for (const opt of [{ partTotaux: PART_MIN_TOTAUX, kMax: MAX_SELECTIONS_SANS_NBA }, { kMax: MAX_SELECTIONS_SANS_NBA }]) {
-      const c = cascadeFicheBasket(poolRenforceMixte, cibleDuJour, hasardSans(), opt);
-      if (c.fiche) { cascadeBasket = c; stats.sansNBA = { maxMatchs: MAX_SELECTIONS_SANS_NBA, cible: cibleDuJour, cibleAtteinte: c.cibleRetenue }; break; }
+  // 22/12 (James / Muse, « le gain est la priorité ») : NOUVELLE VERSION du choix de la fiche (lib/basket-v2.js).
+  // Mêmes données qu'avant (pool renforcé par l'apprentissage, NBA en priorité, pénalité victoire NBA 1,60+, report 13h-16h,
+  // 2 pronostics au plus à la même cote) ; règles de cote, de marchés et de nombre de matchs : celles du 22/12, à tous
+  // les niveaux de secours. Pool renforcé d'abord ; s'il ne donne rien, pool complet AVEC LES MÊMES INTERDITS.
+  // L'ancienne construction (cote tirée 2 à 20) reste en dessous, désactivée (BASKET_VERSION_2212 = false pour revenir).
+  let cascadeBasket;
+  if (BASKET_VERSION_2212) {
+    const estNBAv2 = b => String(b.league || '').trim().toUpperCase() === 'NBA';
+    const avecNBAv2 = pool => pool.map(b => (estNBAv2(b) ? Object.assign({}, b, { prioriteNBA: true }) : b));
+    const chanceDe = b => probaSelectionBasket(b) * facteurSelectionBasket(b);
+    let r = basketV2.construireFicheBasketV2(avecNBAv2(poolRenforce), chanceDe);
+    let poolUtilise = 'renforce';
+    if (!r.fiche) { r = basketV2.construireFicheBasketV2(avecNBAv2(poolBasketFiltre), chanceDe); poolUtilise = 'complet'; }
+    stats.v2 = { niveau: r.niveau, pool: poolUtilise, autorisees: r.autorisees, jourSansNBA: r.jourSansNBA, refus: r.refus,
+      matchs: r.fiche ? r.fiche.selections.length : 0, cote: r.fiche ? r.fiche.coteTotale : null };
+    stats.nba = { selections: poolRenforce.filter(estNBAv2).length, matchs: new Set(poolRenforce.filter(estNBAv2).map(b => b.gameId)).size,
+      ficheNBA: !!(r.fiche && r.fiche.selections.every(estNBAv2)) };
+    cascadeBasket = { fiche: r.fiche, cibleRetenue: r.fiche ? r.fiche.coteTotale : null, paliers: [], methode: r.fiche ? 'v2-niveau' + r.niveau : 'v2' };
+  } else {
+    // 20/11 (James : « NBA toujours en priorité, selon la cote du jour ») : si les matchs NBA
+    // suffisent à atteindre la cote du jour (au moins 2 matchs NBA, premier palier de la cascade),
+    // la fiche est 100 % NBA. Sinon : fiche mixte, où la NBA garde un léger avantage (prioriteNBA).
+    // Chiffres réels au 20/11 : fiches 100 % NBA 4 gagnées sur 15, fiches mixtes 2 sur 37.
+    const estNBA = b => String(b.league || '').trim().toUpperCase() === 'NBA';
+    const poolNBA = poolRenforce.filter(estNBA);
+    stats.nba = { selections: poolNBA.length, matchs: new Set(poolNBA.map(b => b.gameId)).size, ficheNBA: false };
+    cascadeBasket = { fiche: null, cibleRetenue: null, paliers: [], methode: 'classique' };
+    if (stats.nba.matchs >= 2) {
+      const essaisNBA = [
+        cascadeFicheBasket(poolNBA, cibleDuJour, pseudoAleatoireBasket(hash32Basket('basket-nb-' + String(dateCible))), { partTotaux: PART_MIN_TOTAUX }),
+        cascadeFicheBasket(poolNBA, cibleDuJour, pseudoAleatoireBasket(hash32Basket('basket-nb-' + String(dateCible))))
+      ];
+      const ok = essaisNBA.find(c => c.fiche && (c.cibleRetenue === c.paliers[0] || c.choixFiabilite)); // 05/12 : ou choix fiabilité (>= moitié de la cote)
+      if (ok) { cascadeBasket = ok; stats.nba.ficheNBA = true; }
     }
-  }
-  const hasardMixte = pseudoAleatoireBasket(hash32Basket('basket-nb-' + String(dateCible)));
-  if (!cascadeBasket.fiche) cascadeBasket = cascadeFicheBasket(poolRenforceMixte, cibleDuJour, hasardMixte, { partTotaux: PART_MIN_TOTAUX });
-  stats.apprentissage.avecTotaux = !!cascadeBasket.fiche;
-  if (!cascadeBasket.fiche) cascadeBasket = cascadeFicheBasket(poolRenforceMixte, cibleDuJour, hasardNbSelections);
-  stats.apprentissage.repliPoolComplet = !cascadeBasket.fiche;
-  if (!cascadeBasket.fiche) {
-    const hasardRepli = pseudoAleatoireBasket(hash32Basket('basket-nb-' + String(dateCible)));
-    cascadeBasket = cascadeFicheBasket(avecPrioriteNBA(poolBasketFiltre), cibleDuJour, hasardRepli);
-  }
-  // 03/12 (James : « sans NBA c'est max 3 ») : le 03/12, la fiche n'avait AUCUN match NBA mais 5 matchs
-  // (le pool contenait 1 match NBA, donc la règle « jour sans NBA » ne s'appliquait pas). Toute fiche
-  // finale SANS match NBA est donc refaite avec 2 ou 3 matchs (même cote du jour, mêmes réglages que
-  // « jour sans NBA », sélections NBA retirées du pool). Fiche avec NBA : inchangée.
-  {
-    const l = limiterFicheSansNBA(cascadeBasket, [poolRenforceMixte, poolBasketFiltre], cibleDuJour, () => pseudoAleatoireBasket(hash32Basket('basket-nb-' + String(dateCible))));
-    if (l.refaite) stats.sansNBA = { maxMatchs: MAX_SELECTIONS_SANS_NBA, cible: cibleDuJour, cibleAtteinte: l.cascade.cibleRetenue, refaite: l.avant };
-    if (l.erreur) stats.erreurs.push(l.erreur);
-    cascadeBasket = l.cascade;
-  }
-  // 08/12 (James) : fiche AVEC NBA -> au plus 3 matchs hors NBA.
-  {
-    const l = limiterHorsNBAFicheMixte(cascadeBasket, [poolRenforceMixte, avecPrioriteNBA(poolBasketFiltre)], cibleDuJour, () => pseudoAleatoireBasket(hash32Basket('basket-nb-' + String(dateCible))));
-    if (l.refaite) stats.horsNBAMixte = { max: MAX_HORS_NBA_FICHE_MIXTE, avant: l.avant, cibleAtteinte: l.cascade.cibleRetenue };
-    if (l.erreur) stats.erreurs.push(l.erreur);
-    cascadeBasket = l.cascade;
+    const avecPrioriteNBA = pool => pool.map(b => (estNBA(b) ? Object.assign({}, b, { prioriteNBA: true }) : b));
+    const poolRenforceMixte = avecPrioriteNBA(poolRenforce);
+    // 26/11 (James) : jour SANS AUCUN match NBA -> 2, 3 ou 4 matchs seulement, meme cote du jour.
+    stats.sansNBA = null;
+    if (!cascadeBasket.fiche && !poolBasketFiltre.some(estNBA)) {
+      const hasardSans = () => pseudoAleatoireBasket(hash32Basket('basket-nb-' + String(dateCible)));
+      for (const opt of [{ partTotaux: PART_MIN_TOTAUX, kMax: MAX_SELECTIONS_SANS_NBA }, { kMax: MAX_SELECTIONS_SANS_NBA }]) {
+        const c = cascadeFicheBasket(poolRenforceMixte, cibleDuJour, hasardSans(), opt);
+        if (c.fiche) { cascadeBasket = c; stats.sansNBA = { maxMatchs: MAX_SELECTIONS_SANS_NBA, cible: cibleDuJour, cibleAtteinte: c.cibleRetenue }; break; }
+      }
+    }
+    const hasardMixte = pseudoAleatoireBasket(hash32Basket('basket-nb-' + String(dateCible)));
+    if (!cascadeBasket.fiche) cascadeBasket = cascadeFicheBasket(poolRenforceMixte, cibleDuJour, hasardMixte, { partTotaux: PART_MIN_TOTAUX });
+    stats.apprentissage.avecTotaux = !!cascadeBasket.fiche;
+    if (!cascadeBasket.fiche) cascadeBasket = cascadeFicheBasket(poolRenforceMixte, cibleDuJour, hasardNbSelections);
+    stats.apprentissage.repliPoolComplet = !cascadeBasket.fiche;
+    if (!cascadeBasket.fiche) {
+      const hasardRepli = pseudoAleatoireBasket(hash32Basket('basket-nb-' + String(dateCible)));
+      cascadeBasket = cascadeFicheBasket(avecPrioriteNBA(poolBasketFiltre), cibleDuJour, hasardRepli);
+    }
+    // 03/12 (James : « sans NBA c'est max 3 ») : le 03/12, la fiche n'avait AUCUN match NBA mais 5 matchs
+    // (le pool contenait 1 match NBA, donc la règle « jour sans NBA » ne s'appliquait pas). Toute fiche
+    // finale SANS match NBA est donc refaite avec 2 ou 3 matchs (même cote du jour, mêmes réglages que
+    // « jour sans NBA », sélections NBA retirées du pool). Fiche avec NBA : inchangée.
+    {
+      const l = limiterFicheSansNBA(cascadeBasket, [poolRenforceMixte, poolBasketFiltre], cibleDuJour, () => pseudoAleatoireBasket(hash32Basket('basket-nb-' + String(dateCible))));
+      if (l.refaite) stats.sansNBA = { maxMatchs: MAX_SELECTIONS_SANS_NBA, cible: cibleDuJour, cibleAtteinte: l.cascade.cibleRetenue, refaite: l.avant };
+      if (l.erreur) stats.erreurs.push(l.erreur);
+      cascadeBasket = l.cascade;
+    }
+    // 08/12 (James) : fiche AVEC NBA -> au plus 3 matchs hors NBA.
+    {
+      const l = limiterHorsNBAFicheMixte(cascadeBasket, [poolRenforceMixte, avecPrioriteNBA(poolBasketFiltre)], cibleDuJour, () => pseudoAleatoireBasket(hash32Basket('basket-nb-' + String(dateCible))));
+      if (l.refaite) stats.horsNBAMixte = { max: MAX_HORS_NBA_FICHE_MIXTE, avant: l.avant, cibleAtteinte: l.cascade.cibleRetenue };
+      if (l.erreur) stats.erreurs.push(l.erreur);
+      cascadeBasket = l.cascade;
+    }
   }
   const paliersCascadeBasket = cascadeBasket.paliers;
   let fiche = cascadeBasket.fiche, cibleRetenueBasket = cascadeBasket.cibleRetenue;
@@ -1891,7 +1916,7 @@ async function handler(event) {
   // désormais explicitement la dernière erreur du module foot si publierFiche
   // échoue, pour qu'elle apparaisse enfin dans CE log.
   const nbErreursFootAvant = bot.stats.erreurs.length;
-  const ok = await publierFiche(planPartage, fiche, dateCible, 'basket', nomsPourPublication, '');
+  const ok = await publierFiche(planPartage, fiche, dateCible, 'basket', nomsPourPublication, '', { typePause: 'basket' });   // 21/12 : interrupteur « Publication automatique »
   if (ok) {
     stats.fichesPubliees++;
     // 14/11 : marque les selections choisies dans le journal (jamais bloquant).

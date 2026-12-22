@@ -164,6 +164,11 @@
   # Image des fiches (moteur WebAssembly + police Inter, integres au projet)
   included_files = ["netlify/functions/lib/resvg/**", "netlify/functions/lib/fonts/**"]
 
+# 22/12 (James) : rappel prive 20h00 Haiti (canal des alertes) si la publication du lendemain
+# n'est pas faite ; 00h et 01h UTC = 20h Haiti ete/hiver, le code n'agit qu'a 20h Haiti.
+[functions."rappel-publication"]
+  schedule = "0 0,1 * * *"
+
 # 02/12 (James) : rappels de fin de plan dans le groupe VIP de la personne (J-3 et jour de la fin),
 # en plus de l'e-mail J-3 (garde, James 02/12). Sans la table telegram_rappels : ne fait rien.
 # Arret sans deploiement : variable TELEGRAM_RAPPELS=off.

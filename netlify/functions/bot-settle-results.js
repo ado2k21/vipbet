@@ -688,8 +688,13 @@ function evaluerLeg(leg, golHome, golAway, buteurs) {
       if (!camp) return null; // format non reconnu (ex. ancien format historique) : jamais deviner, laissé en attente
       return camp.includes(resultat1x2(golHome, golAway)) ? 'won' : 'lost';
     }
-    case 'mk_btts':
-      return (golHome > 0 && golAway > 0) ? 'won' : 'lost';
+    case 'mk_btts': {
+      // 21/12 (fiches collées depuis l'admin, règles de Muse) : « Les deux équipes marquent : Non » gagne quand une équipe
+      // au moins ne marque pas. Le bot n'écrit que « Oui » : son règlement est inchangé.
+      const lesDeux = golHome > 0 && golAway > 0;
+      const non = /:\s*Non\s*$/i.test(pick);
+      return (non ? !lesDeux : lesDeux) ? 'won' : 'lost';
+    }
     case 'mk_total_buts': {
       const s = seuilButs(pick);
       if (!s) return null;
@@ -1542,4 +1547,4 @@ async function handlerInterne(event) {
 
 module.exports.handler = handler;
 module.exports.config = config;
-module.exports._interne = { reglerDate, stats, recupererMatchsBasketDateOddsApi, evaluerLegBasket, raisonReport, doitVerifierReport, noterReponseApi, noterEtatApi, resetSuiviApi, REFUS_API_GRAVE };
+module.exports._interne = { reglerDate, stats, recupererMatchsBasketDateOddsApi, evaluerLegBasket, evaluerLeg, raisonReport, doitVerifierReport, noterReponseApi, noterEtatApi, resetSuiviApi, REFUS_API_GRAVE };

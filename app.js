@@ -61,10 +61,11 @@ window.VB_codeAffichage=function(code){
   const c=String(code||'');
   const m=c.match(/^([A-Z]+?)(\d*)-(\d{4})-(\d{2})-(\d{2})-(FOOT|BASKET)-R(\d+)(?:-P(\d+))?(-EXACT)?(?:-(\d+))?$/);
   if(!m)return c.replace(/^BOT\b/,'AUTO');
-  const origine=m[1]==='ADM'?'MAN':'AUTO';
+  // 21/12 : fiche collée depuis l'admin (message de Muse) -> « MUSE » (admin seulement : jamais montré aux abonnés).
+  const origine=m[1]==='ADM'?'MAN':m[1]==='MUSE'?'MUSE':'AUTO';
   const type=m[9]?'S.EXACT':m[6]==='BASKET'?'NBA':'FOOT';
   // Fiche manuelle (ADM + heure de creation HHMMSS) : l'heure HHMM la distingue des autres du meme jour.
-  return origine+'-'+m[5]+m[4]+'-'+type+m[7]+(m[8]?'-'+m[8]:'')+(m[10]?'-'+m[10]:'')+(m[1]==='ADM'&&m[2]?'-'+m[2].slice(0,4):'');
+  return origine+'-'+m[5]+m[4]+'-'+type+m[7]+(m[8]?'-'+m[8]:'')+(m[10]?'-'+m[10]:'')+((m[1]==='ADM'||m[1]==='MUSE')&&m[2]?'-'+m[2].slice(0,4):'');
 };
 // 19/10 (nuit) : plus de version application. Un raccourci sur l'ecran d'accueil
 // est un simple onglet du site : meme comportement que le navigateur, partout.
@@ -468,11 +469,12 @@ adm_settings_2fa_off_h:"2FA désactivé", adm_settings_2fa_off_toast:"La double 
 adm_confirm_q_pw_change:"Confirmer le changement de mot de passe ?",
 adm_confirm_q_2fa_disable:"Confirmer la désactivation du 2FA ? Votre compte sera moins protégé.",
 adm_fiches_h:"Fiches", adm_fiches_p:"Fiches pour chaque jour, groupées par plan. L'historique reste toujours disponible.",
+adm_pause_h:"Publication automatique", adm_pause_p:"Auto = publiée tout de suite. Éteint = créée cachée ; à l'heure du secours (foot 21:00 la veille, basket 13:00), elle part seule si rien n'est publié, sauf avec Secours : Non.", adm_pause_date:"Date des matchs", adm_pause_note:"Réglez avant la création : foot vers 18h30, basket vers 19h la veille. Publier une fiche ne remet jamais Auto.", adm_pause_t_p1:"Palier 1", adm_pause_t_p2:"Palier 2", adm_pause_t_p3:"Palier 3 — grosse cote", adm_pause_t_exact:"Score exact", adm_pause_t_basket:"Basket (NBA)", adm_pause_s_p1:"Foot · cote 2 à 4", adm_pause_s_p2:"Foot · cote 4 à 15", adm_pause_s_p3:"Foot · cote 16 et plus", adm_pause_s_exact:"Foot · score exact", adm_pause_s_basket:"Basket · fiche du jour", adm_pause_c_auto:"Auto", adm_pause_c_jour:"Éteint le {d}", adm_pause_c_tous:"Éteint tous les jours", adm_pause_sec_lbl:"Secours", adm_pause_sec_oui:"Oui", adm_pause_sec_non:"Non", adm_pause_resume_sans:"sans secours", adm_pause_e_sans_jour:"🚫 Sans secours le {d} : rien ne part si vous ne publiez pas de fiche « {p} ».", adm_pause_e_sans_tous:"🚫 Sans secours, tous les jours : rien ne part si vous ne publiez pas de fiche « {p} ».", adm_pause_portee_jour:"pour le {d}", adm_pause_portee_tous:"pour tous les jours", adm_pause_sec_c1:"1/2 · Désactiver le secours de « {p} » {r} ?\nSi vous ne publiez aucune fiche « {p} », aucune fiche « {p} » ne partira : les abonnés n'en recevront pas.", adm_pause_sec_c2:"2/2 · Dernière confirmation : « {p} » sans secours {r} ?\nLa fiche du bot restera cachée. Vous pourrez toujours la publier à la main, ou remettre Secours sur Oui.", adm_pause_sec_c2_existe:"Fiches cachées déjà créées pour ce palier : {n}. Le secours leur est retiré aussi.", adm_pause_sec_conf_oui:"Remettre le secours de « {p} » {r} ?\nÀ l'heure du secours, la fiche du bot se publiera seule si aucune autre fiche « {p} » n'est publiée.", adm_pause_sec_oui_existe:"Fiches cachées déjà créées sans secours : {n}. Leur réglage ne change pas : publiez-les avec « Publier maintenant » si besoin.", adm_pause_sec_err:"Échec : le réglage du secours n'a pas changé. Réessayez.", adm_pause_resume_tous:"tous les jours", adm_pause_e_tous:"⏸ Éteint tous les jours, jusqu'à Auto.", adm_pause_e_jour:"⏸ Éteint le {d} seulement (Auto le {l}).", adm_pause_e_secours:"Secours : 21:00 le {d} si rien n'est publié pour ce palier.", adm_pause_e_secours_b:"Secours : 13:00 le {d} (au plus tard 1 h avant le 1er match) si rien n'est publié en basket.", adm_pause_conf_quitter:"Ne plus éteindre {p} tous les jours ?\nLe réglage permanent est retiré : à partir de demain, {p} est de nouveau publié tout seul (sauf si vous l'éteignez pour une date).", adm_pause_deja_foot:"⚠ Fiches foot du {d} déjà créées ({n}) : seul « Secours : Non » agit encore.", adm_pause_deja_basket:"⚠ Fiche basket du {d} déjà créée : seul « Secours : Non » agit encore.", adm_pause_passe:"Date passée : rien à changer.", adm_pause_err:"Échec de l'enregistrement. Réessayez.", adm_pause_err_lire:"Lecture impossible. Réessayez.", adm_cachee_badge:"⏳ CACHÉE", adm_cachee_secours:"Part seule à {h} le {d} si aucune fiche « {p} » n'est publiée.", adm_cachee_gardee:"Gardée cachée : ne se publiera pas toute seule.", adm_cachee_sans_info:"Cachée : publiez-la avec « Publier maintenant ».", adm_cachee_commencee:"Un match a commencé : cette fiche cachée ne peut plus être publiée.", adm_cachee_publier:"Publier maintenant", adm_cachee_garder:"Garder cachée", adm_cachee_c1:"1/2 · Publier cette fiche cachée ?\n{p} · {d}\n{n} matchs · cote totale {c}\nPremier match : {h} ({m})", adm_cachee_c1_libre:"✓ Aucune autre fiche « {p} » publiée pour le {d}.", adm_cachee_c1_deja:"⚠ Déjà publiée pour ce palier : {f}. Publier = 2 fiches « {p} ».", adm_cachee_c2:"2/2 · Dernière confirmation : publier maintenant ?\nLa fiche part tout de suite sur le site et dans les groupes Telegram : {g}.\nUn message Telegram envoyé ne peut pas être retiré.", adm_cachee_garder_conf:"Garder cette fiche cachée ?\nElle ne se publiera pas toute seule à l'heure du secours. Vous pourrez toujours la publier avec « Publier maintenant ».", adm_cachee_ok:"Fiche publiée ✓", adm_cachee_deja_pub:"Cette fiche était déjà publiée : rien n'a été envoyé une deuxième fois.", adm_cachee_err:"Échec. Rien n'a été publié. Réessayez.", adm_cachee_err_garder:"Échec. Réessayez.", adm_cachee_commence_err:"Un match a déjà commencé : publication impossible.", adm_cachee_wait:"Vérification…", adm_muse_btn:"Coller une fiche (Muse)", adm_muse_liste_lbl:"Liste des matchs pour Muse (facultatif)", adm_muse_liste_btn:"📋 Copier la liste pour Muse", adm_muse_liste_voir:"Voir le texte copié", adm_muse_liste_wait:"Préparation…", adm_muse_liste_ok:"✓ Liste du {d} copiée ({n} matchs) : colle-la à Muse.", adm_muse_liste_manuel:"Liste du {d} prête ({n} matchs) : copie automatique impossible sur cet appareil. Ouvrez « Voir le texte copié » et copiez-le.", adm_muse_liste_vide:"Liste du {d} pas encore prête (vers 18h30 la veille), ou aucun match.", adm_muse_liste_err:"Échec de la lecture de la liste. Réessayez.", adm_muse_h:"Coller une fiche", adm_muse_p:"Collez le message de Muse : le site retrouve les matchs et vérifie tout.", adm_muse_lbl:"Message de Muse", adm_muse_verifier:"Vérifier la fiche", adm_muse_wait:"Vérification…", adm_muse_trouve:"Match trouvé · règlement automatique", adm_muse_choisir:"Nom proche trouvé — touchez le bon match :", adm_muse_aucun:"Aucun (régler à la main)", adm_muse_introuvable:"Match introuvable : à régler à la main", adm_muse_manuel:"À régler à la main", adm_muse_total:"Cote totale", adm_muse_calc_ok:"calcul vérifié", adm_muse_regles_ok:"Règles du palier respectées.", adm_muse_plan:"Plan", adm_muse_pub:"Publication", adm_muse_now:"Maintenant", adm_muse_prog:"Programmer", adm_muse_prog_lbl:"Date/heure de publication (heure d'Haïti)", adm_muse_publier:"Publier la fiche", adm_muse_note:"« MUSE » reste interne : jamais visible par les abonnés.", adm_muse_bloque:"Corrigez les erreurs en rouge (ou demandez à Muse), puis vérifiez à nouveau.", adm_muse_a_choisir:"Choisissez le bon match pour chaque ligne marquée « ? ».", adm_muse_confirm:"Publier cette fiche ?", adm_muse_ok:"Fiche publiée ✓", adm_muse_ok_prog:"Fiche programmée ✓", adm_muse_a_aucun_plan:"Cote totale {c} : aucun plan ne l\u2019accepte, la publication sera refusée. Ajoutez ou changez un match.", adm_muse_err_plage:"Cote totale {c} refusée par le plan {p} ({a} à {b}) : changez de plan ou de match.", adm_muse_err_prog:"Choisissez une heure de publication à venir, avant le premier match.", adm_muse_err:"Échec", adm_muse_matchs:"matchs", adm_muse_vide:"Collez d'abord le message de Muse.", adm_muse_retirer:"✕ Retirer", adm_muse_reajouter:"↺ Réajouter", adm_muse_retire:"Retiré — ne sera pas publié", adm_muse_src_site:"Cote du site", adm_muse_src_muse:"Cote donnée par Muse", adm_muse_src_approx:"≈ Cote approximative — vérifiez et modifiez si besoin", adm_muse_src_aucune:"Cote inconnue : tapez la cote", adm_muse_cote_lbl:"Cote", adm_muse_aucun_garde:"Aucun match gardé dans cette fiche.", adm_muse_cote_manque:"Tapez une cote valable (plus de 1) pour chaque match gardé.", adm_muse_ok_tout:"Aucun avertissement.", adm_muse_avert_info:"Avertissements : à vous de décider.", adm_muse_gardes:"gardé(s)", adm_muse_a_sous:"Cote {c} sous 1,20", adm_muse_a_butsext:"Repère : pas de « Buts extérieur » aux paliers 1 et 2", adm_muse_a_victext:"Repère : victoire extérieure à {c} (1,40 maximum, sinon X2)", adm_muse_a_avant7:"Repère : match à {h}, avant 07:00", adm_muse_a_inhab:"Cote {c} inhabituelle (plus de 5) : vérifiez la frappe", adm_muse_a_p1_surs:"Repère palier 1 : en 3 matchs ou plus, que des pronostics sûrs", adm_muse_a_p1_duo:"Repère palier 1 : en 2 matchs, un seul pronostic risqué", adm_muse_a_p2_vict:"Repère palier 2 : {n} victoires (1 maximum)", adm_muse_a_p2_risk:"Repère palier 2 : {n} pronostics risqués (2 maximum)", adm_muse_a_hors:"Cote totale {c} hors de {a}-{b} (palier {p}) : vérifiez le plan.", adm_muse_t_palier:"palier {p}", adm_muse_t_basket:"basket", adm_muse_deja_b:"⚠ Une fiche MUSE basket existe déjà pour le {d} ({h}{n}). La publier créera une 2ᵉ fiche.", adm_muse_err_prog_apres:"Fiche enregistrée mais NON programmée : elle reste cachée. Ouvrez-la dans Fiches pour la publier.", adm_muse_err_reverif:"la fiche a peut-être été enregistrée. Regardez la liste des Fiches, puis touchez « Vérifier la fiche » avant de réessayer.", adm_muse_conf_plan:"Plan : {p}", adm_muse_conf_groupes:"Publiée dans : {g} (site + Telegram)", adm_muse_conf_matchs:"Matchs : {n} · cote totale {c}", adm_muse_conf_approx:"⚠ {n} cote(s) à vérifier non modifiée(s) (Muse ou approximative)", adm_muse_conf_manuel:"⚠ {n} match(s) à régler à la main", adm_muse_conf_contraire:"⚠ {n} pronostic(s) contraire(s) à une fiche déjà enregistrée", adm_muse_manuel_msg:"⚠ À régler à la main", adm_muse_deja:"⚠ Une fiche MUSE palier {p} existe déjà pour le {d} ({h}{n}). La publier créera une 2ᵉ fiche.", adm_muse_a_regler:"⚠ {n} match(s) à régler à la main : « Modifier ce match ».",
 adm_fiches_date_lbl:"Date", adm_fiches_new:"+ Nouvelle fiche", adm_fiches_empty:"Aucune fiche pour cette date.", adm_fiches_tous_plans:"Tous",
 adm_fiche_draft:"brouillon", adm_fiche_legs:"match(s)",
 adm_fiche_st_pending:"En cours", adm_fiche_st_won:"Gagné", adm_fiche_st_lost:"Perdu",
 adm_fiche_kind_normal:"Cote normal", adm_fiche_kind_exact:"Score exact", adm_fiche_kind_basket:"Basketball",
-adm_fiche_src_bot:"AUTO", adm_fiche_src_admin:"MAN",
+adm_fiche_src_bot:"AUTO", adm_fiche_src_admin:"MAN", adm_fiche_src_muse:"MUSE",
 adm_fiches_tab_day:"Du jour", adm_fiches_tab_hist:"Historique", adm_fiches_tab_stats:"Statistiques",
 adm_fiches_st_total:"Total", adm_fiches_st_foot:"Football", adm_fiches_st_basket:"Basketball",
 adm_fiches_st_won:"Gagnées", adm_fiches_st_lost:"Perdues", adm_fiches_st_rate:"Taux de réussite",
@@ -506,7 +508,7 @@ adm_fiche_leg_remove:"Retirer ce match", adm_fiche_leg_add:"+ Ajouter un match",
 adm_fiche_leg_none:"Aucun match ajouté pour l'instant.",
 adm_fiche_save:"Enregistrer la fiche", adm_fiche_delete:"Supprimer cette fiche",
 adm_fiche_err_incomplete:"La date est obligatoire.",
-adm_fiche_err_nolegs:"Ajoutez au moins un match.",
+adm_fiche_err_nolegs:"Ajoutez au moins un match.", adm_fiche_palier:"Palier", adm_fiche_palier_s1:"petite cote", adm_fiche_palier_s2:"cote moyenne", adm_fiche_palier_s3:"grosse cote", adm_fiche_palier_note:"Le palier sert au tableau « déjà publié » et au secours de 21:00. Le score exact garde son bouton à part.", adm_fiche_err_palier:"Choisissez le palier de la fiche (1, 2 ou 3) avant d'enregistrer.", adm_fiche_palier_err_ecrit:"Fiche enregistrée, mais le palier n'a pas pu être noté : le site le déduira de la cote.",
 adm_fiche_err_leg_incomplete:"Chaque match doit avoir au moins les équipes, le pronostic et la cote.",
 adm_fiche_err_save:"L'enregistrement a échoué.",
 adm_fiche_toast_h:"Fiche enregistrée", adm_fiche_toast_p:"Visible immédiatement si publiée.",
@@ -1050,11 +1052,12 @@ adm_settings_2fa_off_h:"2FA disabled", adm_settings_2fa_off_toast:"Two-factor au
 adm_confirm_q_pw_change:"Confirm the password change?",
 adm_confirm_q_2fa_disable:"Confirm disabling 2FA? Your account will be less protected.",
 adm_fiches_h:"Tickets", adm_fiches_p:"Tickets for each day, grouped by plan. History always stays available.",
+adm_pause_h:"Automatic publishing", adm_pause_p:"Auto = published right away. Off = created hidden; at the backup time (football 9:00 PM the day before, basketball 1:00 PM), it goes out by itself if nothing is published, unless Backup: No.", adm_pause_date:"Match date", adm_pause_note:"Set it before creation: football around 6:30 PM, basketball around 7 PM the day before. Publishing a ticket never switches back to Auto.", adm_pause_t_p1:"Tier 1", adm_pause_t_p2:"Tier 2", adm_pause_t_p3:"Tier 3 — big odds", adm_pause_t_exact:"Exact score", adm_pause_t_basket:"Basketball (NBA)", adm_pause_s_p1:"Football · odds 2 to 4", adm_pause_s_p2:"Football · odds 4 to 15", adm_pause_s_p3:"Football · odds 16 and more", adm_pause_s_exact:"Football · exact score", adm_pause_s_basket:"Basketball · ticket of the day", adm_pause_c_auto:"Auto", adm_pause_c_jour:"Off on {d}", adm_pause_c_tous:"Off every day", adm_pause_sec_lbl:"Backup", adm_pause_sec_oui:"Yes", adm_pause_sec_non:"No", adm_pause_resume_sans:"no backup", adm_pause_e_sans_jour:"🚫 No backup on {d}: nothing goes out unless you publish a « {p} » ticket.", adm_pause_e_sans_tous:"🚫 No backup, every day: nothing goes out unless you publish a « {p} » ticket.", adm_pause_portee_jour:"for {d}", adm_pause_portee_tous:"for every day", adm_pause_sec_c1:"1/2 · Turn off the backup for « {p} » {r}?\nIf you publish no « {p} » ticket, no « {p} » ticket will go out: subscribers will not receive one.", adm_pause_sec_c2:"2/2 · Final confirmation: « {p} » without backup {r}?\nThe bot's ticket will stay hidden. You can still publish it by hand, or set Backup back to Yes.", adm_pause_sec_c2_existe:"Hidden tickets already created for this tier: {n}. Their backup is removed too.", adm_pause_sec_conf_oui:"Turn the backup back on for « {p} » {r}?\nAt the backup time, the bot's ticket will publish itself if no other « {p} » ticket is published.", adm_pause_sec_oui_existe:"Hidden tickets already created without backup: {n}. Their setting does not change: publish them with « Publish now » if needed.", adm_pause_sec_err:"Failed: the backup setting did not change. Try again.", adm_pause_resume_tous:"every day", adm_pause_e_tous:"⏸ Off every day, until Auto.", adm_pause_e_jour:"⏸ Off on {d} only (Auto on {l}).", adm_pause_e_secours:"Backup: 9:00 PM on {d} if nothing is published for this tier.", adm_pause_e_secours_b:"Backup: 1:00 PM on {d} (at the latest 1 h before the 1st game) if no basketball ticket is published.", adm_pause_conf_quitter:"Stop turning off {p} every day?\nThe permanent setting is removed: from tomorrow, {p} is published by itself again (unless you turn it off for a date).", adm_pause_deja_foot:"⚠ Football tickets for {d} already created ({n}): only « Backup: No » still applies.", adm_pause_deja_basket:"⚠ Basketball ticket for {d} already created: only « Backup: No » still applies.", adm_pause_passe:"Past date: nothing to change.", adm_pause_err:"Saving failed. Try again.", adm_pause_err_lire:"Could not read. Try again.", adm_cachee_badge:"⏳ HIDDEN", adm_cachee_secours:"Goes out by itself at {h} on {d} if no « {p} » ticket is published.", adm_cachee_gardee:"Kept hidden: will not publish itself.", adm_cachee_sans_info:"Hidden: publish it with « Publish now ».", adm_cachee_commencee:"A match has started: this hidden ticket can no longer be published.", adm_cachee_publier:"Publish now", adm_cachee_garder:"Keep hidden", adm_cachee_c1:"1/2 · Publish this hidden ticket?\n{p} · {d}\n{n} matches · total odds {c}\nFirst match: {h} ({m})", adm_cachee_c1_libre:"✓ No other « {p} » ticket published for {d}.", adm_cachee_c1_deja:"⚠ Already published for this tier: {f}. Publishing = 2 « {p} » tickets.", adm_cachee_c2:"2/2 · Last confirmation: publish now?\nThe ticket goes out right away on the site and in the Telegram groups: {g}.\nA Telegram message already sent cannot be removed.", adm_cachee_garder_conf:"Keep this ticket hidden?\nIt will not publish itself at the backup time. You can still publish it with « Publish now ».", adm_cachee_ok:"Ticket published ✓", adm_cachee_deja_pub:"This ticket was already published: nothing was sent a second time.", adm_cachee_err:"Failed. Nothing was published. Try again.", adm_cachee_err_garder:"Failed. Try again.", adm_cachee_commence_err:"A match has already started: cannot publish.", adm_cachee_wait:"Checking…", adm_muse_btn:"Paste a ticket (Muse)", adm_muse_liste_lbl:"Match list for Muse (optional)", adm_muse_liste_btn:"📋 Copy the list for Muse", adm_muse_liste_voir:"See the copied text", adm_muse_liste_wait:"Preparing…", adm_muse_liste_ok:"✓ List for {d} copied ({n} matches): paste it to Muse.", adm_muse_liste_manuel:"List for {d} ready ({n} matches): automatic copy is not possible on this device. Open « See the copied text » and copy it.", adm_muse_liste_vide:"List for {d} not ready yet (around 6:30 PM the day before), or no matches.", adm_muse_liste_err:"Could not read the list. Try again.", adm_muse_h:"Paste a ticket", adm_muse_p:"Paste Muse's message: the site finds the matches and checks everything.", adm_muse_lbl:"Muse's message", adm_muse_verifier:"Check the ticket", adm_muse_wait:"Checking…", adm_muse_trouve:"Match found · automatic settlement", adm_muse_choisir:"Close name found — tap the right match:", adm_muse_aucun:"None (settle by hand)", adm_muse_introuvable:"Match not found: settle by hand", adm_muse_manuel:"Settle by hand", adm_muse_total:"Total odds", adm_muse_calc_ok:"calculation checked", adm_muse_regles_ok:"Tier rules respected.", adm_muse_plan:"Plan", adm_muse_pub:"Publishing", adm_muse_now:"Now", adm_muse_prog:"Schedule", adm_muse_prog_lbl:"Publish date/time (Haiti time)", adm_muse_publier:"Publish the ticket", adm_muse_note:"« MUSE » stays internal: never visible to subscribers.", adm_muse_bloque:"Fix the errors in red (or ask Muse), then check again.", adm_muse_a_choisir:"Choose the right match for each line marked « ? ».", adm_muse_confirm:"Publish this ticket?", adm_muse_ok:"Ticket published ✓", adm_muse_ok_prog:"Ticket scheduled ✓", adm_muse_a_aucun_plan:"Total odds {c}: no plan accepts it, publishing will be refused. Add or change a match.", adm_muse_err_plage:"Total odds {c} refused by the {p} plan ({a} to {b}): change the plan or a match.", adm_muse_err_prog:"Choose a future publish time, before the first match.", adm_muse_err:"Failed", adm_muse_matchs:"matches", adm_muse_vide:"Paste Muse's message first.", adm_muse_retirer:"✕ Remove", adm_muse_reajouter:"↺ Add back", adm_muse_retire:"Removed — will not be published", adm_muse_src_site:"Site odds", adm_muse_src_muse:"Odds given by Muse", adm_muse_src_approx:"≈ Approximate odds — check and edit if needed", adm_muse_src_aucune:"Unknown odds: type the odds", adm_muse_cote_lbl:"Odds", adm_muse_aucun_garde:"No match kept in this ticket.", adm_muse_cote_manque:"Type valid odds (above 1) for each kept match.", adm_muse_ok_tout:"No warning.", adm_muse_avert_info:"Warnings: your call.", adm_muse_gardes:"kept", adm_muse_a_sous:"Odds {c} below 1.20", adm_muse_a_butsext:"Guideline: no « Away goals » in tiers 1 and 2", adm_muse_a_victext:"Guideline: away win at {c} (1.40 maximum, otherwise X2)", adm_muse_a_avant7:"Guideline: match at {h}, before 07:00", adm_muse_a_inhab:"Unusual odds {c} (above 5): check for a typo", adm_muse_a_p1_surs:"Tier 1 guideline: with 3 matches or more, safe picks only", adm_muse_a_p1_duo:"Tier 1 guideline: with 2 matches, only one risky pick", adm_muse_a_p2_vict:"Tier 2 guideline: {n} wins (1 maximum)", adm_muse_a_p2_risk:"Tier 2 guideline: {n} risky picks (2 maximum)", adm_muse_a_hors:"Total odds {c} outside {a}-{b} (tier {p}): check the plan.", adm_muse_t_palier:"tier {p}", adm_muse_t_basket:"basketball", adm_muse_deja_b:"⚠ A MUSE basketball ticket already exists for {d} ({h}{n}). Publishing will create a 2nd ticket.", adm_muse_err_prog_apres:"Ticket saved but NOT scheduled: it stays hidden. Open it in Tickets to publish it.", adm_muse_err_reverif:"the ticket may have been saved. Check the Tickets list, then tap « Check the ticket » before trying again.", adm_muse_conf_plan:"Plan: {p}", adm_muse_conf_groupes:"Published in: {g} (site + Telegram)", adm_muse_conf_matchs:"Matches: {n} · total odds {c}", adm_muse_conf_approx:"⚠ {n} odds to check not changed (Muse or approximate)", adm_muse_conf_manuel:"⚠ {n} match(es) to settle by hand", adm_muse_conf_contraire:"⚠ {n} pick(s) contrary to an existing ticket", adm_muse_manuel_msg:"⚠ Settle by hand", adm_muse_deja:"⚠ A MUSE tier {p} ticket already exists for {d} ({h}{n}). Publishing will create a 2nd ticket.", adm_muse_a_regler:"⚠ {n} match(es) to settle by hand: « Edit this match ».",
 adm_fiches_date_lbl:"Date", adm_fiches_new:"+ New ticket", adm_fiches_empty:"No tickets for this date.", adm_fiches_tous_plans:"All",
 adm_fiche_draft:"draft", adm_fiche_legs:"match(es)",
 adm_fiche_st_pending:"In progress", adm_fiche_st_won:"Won", adm_fiche_st_lost:"Lost",
 adm_fiche_kind_normal:"Standard odds", adm_fiche_kind_exact:"Correct score", adm_fiche_kind_basket:"Basketball",
-adm_fiche_src_bot:"AUTO", adm_fiche_src_admin:"MAN",
+adm_fiche_src_bot:"AUTO", adm_fiche_src_admin:"MAN", adm_fiche_src_muse:"MUSE",
 adm_fiches_tab_day:"Today", adm_fiches_tab_hist:"History", adm_fiches_tab_stats:"Statistics",
 adm_fiches_st_total:"Total", adm_fiches_st_foot:"Football", adm_fiches_st_basket:"Basketball",
 adm_fiches_st_won:"Won", adm_fiches_st_lost:"Lost", adm_fiches_st_rate:"Success rate",
@@ -1088,7 +1091,7 @@ adm_fiche_leg_remove:"Remove this match", adm_fiche_leg_add:"+ Add a match",
 adm_fiche_leg_none:"No matches added yet.",
 adm_fiche_save:"Save ticket", adm_fiche_delete:"Delete this ticket",
 adm_fiche_err_incomplete:"Date is required.",
-adm_fiche_err_nolegs:"Add at least one match.",
+adm_fiche_err_nolegs:"Add at least one match.", adm_fiche_palier:"Tier", adm_fiche_palier_s1:"low odds", adm_fiche_palier_s2:"medium odds", adm_fiche_palier_s3:"big odds", adm_fiche_palier_note:"The tier is used by the « already published » table and the 9:00 PM backup. Exact score keeps its own button.", adm_fiche_err_palier:"Choose the ticket's tier (1, 2 or 3) before saving.", adm_fiche_palier_err_ecrit:"Ticket saved, but the tier could not be recorded: the site will deduce it from the odds.",
 adm_fiche_err_leg_incomplete:"Each match needs at least the teams, the pick, and the odds.",
 adm_fiche_err_save:"Save failed.",
 adm_fiche_toast_h:"Ticket saved", adm_fiche_toast_p:"Visible immediately if published.",
@@ -1632,11 +1635,12 @@ adm_settings_2fa_off_h:"2FA dezaktive", adm_settings_2fa_off_toast:"Doub otantif
 adm_confirm_q_pw_change:"Konfime chanjman modpas la ?",
 adm_confirm_q_2fa_disable:"Konfime dezaktivasyon 2FA a ? Kont ou ap mwen pwoteje.",
 adm_fiches_h:"Fich", adm_fiches_p:"Fich pou chak jou, gwoupe pa plan. Istorik la toujou disponib.",
+adm_pause_h:"Piblikasyon otomatik", adm_pause_p:"Oto = pibliye touswit. Etenn = kreye kache ; a lè sekou a (foutbòl 9è PM lavèy, baskèt 1è PM), li pati pou kont li si anyen pa pibliye, sòf ak Sekou : Non.", adm_pause_date:"Dat match yo", adm_pause_note:"Regle l anvan kreyasyon an : foutbòl vè 6è30 PM, baskèt vè 7è PM lavèy. Pibliye yon fich pa janm remete Oto.", adm_pause_t_p1:"Palye 1", adm_pause_t_p2:"Palye 2", adm_pause_t_p3:"Palye 3 — gwo kòt", adm_pause_t_exact:"Skò egzak", adm_pause_t_basket:"Baskèt (NBA)", adm_pause_s_p1:"Foutbòl · kòt 2 rive 4", adm_pause_s_p2:"Foutbòl · kòt 4 a 15", adm_pause_s_p3:"Foutbòl · kòt 16 ak plis", adm_pause_s_exact:"Foutbòl · skò egzak", adm_pause_s_basket:"Baskèt · fich jou a", adm_pause_c_auto:"Oto", adm_pause_c_jour:"Etenn {d}", adm_pause_c_tous:"Etenn chak jou", adm_pause_sec_lbl:"Sekou", adm_pause_sec_oui:"Wi", adm_pause_sec_non:"Non", adm_pause_resume_sans:"san sekou", adm_pause_e_sans_jour:"🚫 San sekou {d} : anyen p ap pati si w pa pibliye yon fich « {p} ».", adm_pause_e_sans_tous:"🚫 San sekou, chak jou : anyen p ap pati si w pa pibliye yon fich « {p} ».", adm_pause_portee_jour:"pou {d}", adm_pause_portee_tous:"pou chak jou", adm_pause_sec_c1:"1/2 · Retire sekou « {p} » {r} ?\nSi w pa pibliye okenn fich « {p} », okenn fich « {p} » p ap pati : abone yo p ap resevwa youn.", adm_pause_sec_c2:"2/2 · Dènye konfimasyon : « {p} » san sekou {r} ?\nFich bot la ap rete kache. Ou ka toujou pibliye l alamen, oswa remete Sekou sou Wi.", adm_pause_sec_c2_existe:"Fich kache ki deja kreye pou palye sa a : {n}. Sekou yo retire tou.", adm_pause_sec_conf_oui:"Remete sekou « {p} » {r} ?\nA lè sekou a, fich bot la ap pibliye pou kont li si pa gen okenn lòt fich « {p} » ki pibliye.", adm_pause_sec_oui_existe:"Fich kache ki deja kreye san sekou : {n}. Reglaj yo pa chanje : pibliye yo ak « Pibliye kounye a » si sa nesesè.", adm_pause_sec_err:"Echèk : reglaj sekou a pa chanje. Eseye ankò.", adm_pause_resume_tous:"chak jou", adm_pause_e_tous:"⏸ Etenn chak jou, jiskaske ou mete Oto.", adm_pause_e_jour:"⏸ Etenn {d} sèlman (Oto {l}).", adm_pause_e_secours:"Sekou : 9è PM {d} si anyen pa pibliye pou palye sa a.", adm_pause_e_secours_b:"Sekou : 1è PM {d} (pi ta 1 è anvan 1ye match la) si okenn fich baskèt pa pibliye.", adm_pause_conf_quitter:"Pa etenn {p} chak jou ankò ?\nYo retire reglaj pèmanan an : apati demen, {p} pibliye pou kont li ankò (sòf si ou etenn li pou yon dat).", adm_pause_deja_foot:"⚠ Fich foutbòl {d} yo deja kreye ({n}) : se « Sekou : Non » sèlman ki aji toujou.", adm_pause_deja_basket:"⚠ Fich baskèt {d} a deja kreye : se « Sekou : Non » sèlman ki aji toujou.", adm_pause_passe:"Dat ki pase : pa gen anyen pou chanje.", adm_pause_err:"Anrejistreman an echwe. Eseye ankò.", adm_pause_err_lire:"Pa ka li. Eseye ankò.", adm_cachee_badge:"⏳ KACHE", adm_cachee_secours:"L ap pati pou kont li a {h} {d} si okenn fich « {p} » pa pibliye.", adm_cachee_gardee:"Kenbe kache : li p ap pibliye pou kont li.", adm_cachee_sans_info:"Kache : pibliye l ak « Pibliye kounye a ».", adm_cachee_commencee:"Yon match kòmanse : fich kache sa a pa ka pibliye ankò.", adm_cachee_publier:"Pibliye kounye a", adm_cachee_garder:"Kenbe l kache", adm_cachee_c1:"1/2 · Pibliye fich kache sa a ?\n{p} · {d}\n{n} match · kòt total {c}\nPremye match : {h} ({m})", adm_cachee_c1_libre:"✓ Pa gen okenn lòt fich « {p} » ki pibliye pou {d}.", adm_cachee_c1_deja:"⚠ Gen youn deja pibliye pou palye sa a : {f}. Pibliye = 2 fich « {p} ».", adm_cachee_c2:"2/2 · Dènye konfimasyon : pibliye kounye a ?\nFich la pati touswit sou sit la ak nan gwoup Telegram yo : {g}.\nYon mesaj Telegram ki voye pa ka retire.", adm_cachee_garder_conf:"Kenbe fich sa a kache ?\nLi p ap pibliye pou kont li lè sekou a rive. Ou ka toujou pibliye l ak « Pibliye kounye a ».", adm_cachee_ok:"Fich la pibliye ✓", adm_cachee_deja_pub:"Fich sa a te deja pibliye : anyen pa voye yon dezyèm fwa.", adm_cachee_err:"Echwe. Anyen pa pibliye. Eseye ankò.", adm_cachee_err_garder:"Echwe. Eseye ankò.", adm_cachee_commence_err:"Yon match deja kòmanse : pa ka pibliye.", adm_cachee_wait:"N ap verifye…", adm_muse_btn:"Kole yon fich (Muse)", adm_muse_liste_lbl:"Lis match yo pou Muse (si ou vle)", adm_muse_liste_btn:"📋 Kopye lis la pou Muse", adm_muse_liste_voir:"Wè tèks ki kopye a", adm_muse_liste_wait:"N ap prepare…", adm_muse_liste_ok:"✓ Lis {d} kopye ({n} match) : kole l bay Muse.", adm_muse_liste_manuel:"Lis {d} a pare ({n} match) : kopi otomatik pa posib sou aparèy sa a. Louvri « Wè tèks ki kopye a » epi kopye l.", adm_muse_liste_vide:"Lis {d} poko pare (vè 6è30 PM lavèy), oswa pa gen match.", adm_muse_liste_err:"Pa ka li lis la. Eseye ankò.", adm_muse_h:"Kole yon fich", adm_muse_p:"Kole mesaj Muse la : sit la jwenn match yo epi verifye tout.", adm_muse_lbl:"Mesaj Muse", adm_muse_verifier:"Verifye fich la", adm_muse_wait:"Verifikasyon…", adm_muse_trouve:"Match jwenn · règleman otomatik", adm_muse_choisir:"Yon non ki sanble jwenn — touche bon match la :", adm_muse_aucun:"Okenn (regle ak men)", adm_muse_introuvable:"Match la pa jwenn : pou regle alamen", adm_muse_manuel:"Pou regle ak men", adm_muse_total:"Kòt total", adm_muse_calc_ok:"kalkil verifye", adm_muse_regles_ok:"Règ palye a respekte.", adm_muse_plan:"Plan", adm_muse_pub:"Piblikasyon", adm_muse_now:"Kounye a", adm_muse_prog:"Pwograme", adm_muse_prog_lbl:"Dat/lè piblikasyon (lè Ayiti)", adm_muse_publier:"Pibliye fich la", adm_muse_note:"« MUSE » rete entèn : abone yo pa janm wè l.", adm_muse_bloque:"Korije erè ki an wouj yo (oswa mande Muse), epi verifye ankò.", adm_muse_a_choisir:"Chwazi bon match la pou chak liy ki make « ? ».", adm_muse_confirm:"Pibliye fich sa a ?", adm_muse_ok:"Fich pibliye ✓", adm_muse_ok_prog:"Fich pwograme ✓", adm_muse_a_aucun_plan:"Kòt total {c} : okenn plan pa aksepte l, piblikasyon an ap refize. Ajoute oswa chanje yon match.", adm_muse_err_plage:"Kòt total {c} refize pa plan {p} la ({a} rive {b}) : chanje plan oswa match.", adm_muse_err_prog:"Chwazi yon lè piblikasyon ki poko rive, anvan premye match la.", adm_muse_err:"Echèk", adm_muse_matchs:"match", adm_muse_vide:"Kole mesaj Muse la anvan.", adm_muse_retirer:"✕ Retire", adm_muse_reajouter:"↺ Remete", adm_muse_retire:"Retire — p ap pibliye", adm_muse_src_site:"Kòt sit la", adm_muse_src_muse:"Kòt Muse bay", adm_muse_src_approx:"≈ Kòt apwoksimatif — verifye epi chanje l si sa nesesè", adm_muse_src_aucune:"Kòt enkoni : tape kòt la", adm_muse_cote_lbl:"Kòt", adm_muse_aucun_garde:"Pa gen okenn match ki rete nan fich sa a.", adm_muse_cote_manque:"Tape yon kòt ki bon (plis pase 1) pou chak match ki rete.", adm_muse_ok_tout:"Pa gen okenn avètisman.", adm_muse_avert_info:"Avètisman : se ou ki deside.", adm_muse_gardes:"ki rete", adm_muse_a_sous:"Kòt {c} anba 1,20", adm_muse_a_butsext:"Repè : pa gen « Gòl deyò » nan palye 1 ak 2", adm_muse_a_victext:"Repè : viktwa deyò a {c} (1,40 maksimòm, sinon X2)", adm_muse_a_avant7:"Repè : match a {h}, anvan 07:00", adm_muse_a_inhab:"Kòt {c} dwòl (plis pase 5) : verifye sa w tape a", adm_muse_a_p1_surs:"Repè palye 1 : ak 3 match oswa plis, se pwonostik ki sèten sèlman", adm_muse_a_p1_duo:"Repè palye 1 : ak 2 match, yon sèl pwonostik ki riske", adm_muse_a_p2_vict:"Repè palye 2 : {n} viktwa (1 maksimòm)", adm_muse_a_p2_risk:"Repè palye 2 : {n} pwonostik ki riske (2 maksimòm)", adm_muse_a_hors:"Kòt total {c} deyò {a}-{b} (palye {p}) : verifye plan an.", adm_muse_t_palier:"palye {p}", adm_muse_t_basket:"baskèt", adm_muse_deja_b:"⚠ Gen yon fich MUSE baskèt deja pou {d} ({h}{n}). Si w pibliye l, sa ap fè yon 2yèm fich.", adm_muse_err_prog_apres:"Fich la anrejistre men li PA pwograme : li rete kache. Louvri l nan Fich pou pibliye l.", adm_muse_err_reverif:"fich la ka deja anrejistre. Gade lis Fich yo, epi peze « Verifye fich la » anvan ou eseye ankò.", adm_muse_conf_plan:"Plan : {p}", adm_muse_conf_groupes:"Pibliye nan : {g} (sit + Telegram)", adm_muse_conf_matchs:"Match : {n} · kòt total {c}", adm_muse_conf_approx:"⚠ {n} kòt pou verifye ki pa chanje (Muse oswa apwoksimatif)", adm_muse_conf_manuel:"⚠ {n} match pou regle alamen", adm_muse_conf_contraire:"⚠ {n} pwonostik kontrè ak yon fich ki deja anrejistre", adm_muse_manuel_msg:"⚠ Pou regle alamen", adm_muse_deja:"⚠ Gen yon fich MUSE palye {p} deja pou {d} ({h}{n}). Si w pibliye l, sa ap fè yon 2yèm fich.", adm_muse_a_regler:"⚠ {n} match pou regle alamen : « Modifye match sa a ».",
 adm_fiches_date_lbl:"Dat", adm_fiches_new:"+ Nouvo fich", adm_fiches_empty:"Pa gen fich pou dat sa a.", adm_fiches_tous_plans:"Tout",
 adm_fiche_draft:"bouyon", adm_fiche_legs:"match",
 adm_fiche_st_pending:"An kou", adm_fiche_st_won:"Genyen", adm_fiche_st_lost:"Pèdi",
 adm_fiche_kind_normal:"Kòt nòmal", adm_fiche_kind_exact:"Eskò egzak", adm_fiche_kind_basket:"Basketball",
-adm_fiche_src_bot:"AUTO", adm_fiche_src_admin:"MAN",
+adm_fiche_src_bot:"AUTO", adm_fiche_src_admin:"MAN", adm_fiche_src_muse:"MUSE",
 adm_fiches_tab_day:"Jodi a", adm_fiches_tab_hist:"Istorik", adm_fiches_tab_stats:"Estatistik",
 adm_fiches_st_total:"Total", adm_fiches_st_foot:"Foutbòl", adm_fiches_st_basket:"Basketball",
 adm_fiches_st_won:"Genyen", adm_fiches_st_lost:"Pèdi", adm_fiches_st_rate:"To reyisit",
@@ -1670,7 +1674,7 @@ adm_fiche_leg_remove:"Retire match sa a", adm_fiche_leg_add:"+ Ajoute yon match"
 adm_fiche_leg_none:"Pa gen match ajoute toujou.",
 adm_fiche_save:"Anrejistre fich la", adm_fiche_delete:"Efase fich sa a",
 adm_fiche_err_incomplete:"Dat la obligatwa.",
-adm_fiche_err_nolegs:"Ajoute omwen yon match.",
+adm_fiche_err_nolegs:"Ajoute omwen yon match.", adm_fiche_palier:"Palye", adm_fiche_palier_s1:"ti kòt", adm_fiche_palier_s2:"kòt mwayen", adm_fiche_palier_s3:"gwo kòt", adm_fiche_palier_note:"Palye a sèvi pou tablo « deja pibliye » a ak sekou 9è PM nan. Skò egzak la gen pwòp bouton pa l.", adm_fiche_err_palier:"Chwazi palye fich la (1, 2 oswa 3) anvan ou anrejistre.", adm_fiche_palier_err_ecrit:"Fich la anrejistre, men palye a pa t ka note : sit la ap dedui l nan kòt la.",
 adm_fiche_err_leg_incomplete:"Chak match dwe gen omwen ekip yo, pronostik la, ak kòt la.",
 adm_fiche_err_save:"Anrejistreman echwe.",
 adm_fiche_toast_h:"Fich anrejistre", adm_fiche_toast_p:"Vizib imedyatman si li pibliye.",
@@ -11112,9 +11116,18 @@ window.VB_statsPronosHtml=function(st,titre,note,lib){
     const subEl=overlay.querySelector('.vb-confirm-sub');
     if(subEl)subEl.textContent=sousTitre;
     document.body.appendChild(overlay);
-    overlay.querySelector('.vb-confirm-no').addEventListener('click',()=>overlay.remove());
-    overlay.querySelector('.vb-confirm-yes').addEventListener('click',()=>{
+    // 21/12 : un double clic sur « Oui » / « Non » ne doit jamais traverser jusqu'à l'écran derrière (ex. ouvrir une
+    // fiche). Un écran transparent absorbe les clics pendant 450 ms après la fermeture de la fenêtre.
+    const fermer=()=>{
       overlay.remove();
+      const bouclier=document.createElement('div');
+      bouclier.setAttribute('style','position:fixed;inset:0;z-index:2147483646;background:transparent');
+      document.body.appendChild(bouclier);
+      setTimeout(()=>bouclier.remove(),450);
+    };
+    overlay.querySelector('.vb-confirm-no').addEventListener('click',fermer);
+    overlay.querySelector('.vb-confirm-yes').addEventListener('click',()=>{
+      fermer();
       executer();
     });
   }
@@ -13049,6 +13062,7 @@ window.VB_statsPronosHtml=function(st,titre,note,lib){
      via le selecteur de date — c'est la "memoire" demandee. */
   let selectedFicheId=null;
   let fbLegsCourantes=[];   // manches en cours d'edition (pas encore enregistrees)
+  let fbPalierChoisi=null; // 22/12 : palier choisi pour une NOUVELLE fiche foot (foot_p1|foot_p2|foot_p3)
   /* Les DEUX valeurs de marche "score exact" reellement presentes en base
      (verifie le 25/08) : 'mk_score_l' ecrit par le panneau admin,
      'mk_score_exact' ecrit par bot-generate-tickets.js. Declaree ici, avant
@@ -13313,10 +13327,115 @@ window.VB_statsPronosHtml=function(st,titre,note,lib){
     const now=Date.now();
     return (legs||[]).some(l=>{const ms=debutLegMs(l,tk&&tk.play_date);return ms!=null&&ms<=now;});
   }
+  /* 21/12 (James) : fiche CACHÉE du bot (« Publication automatique » éteinte). Encadré dans la carte (la carte montre
+     déjà toute la fiche) : palier, heure du secours, « Publier maintenant » (2 confirmations) et « Garder cachée ». */
+  function palierFicheClient(tk){   // copie de netlify/functions/lib/palier-fiche.js (un test vérifie qu'elles concordent)
+    const TY=['foot_p1','foot_p2','foot_p3','foot_exact','basket'];
+    if(!tk)return null;
+    if(TY.includes(tk.bot_type))return tk.bot_type;
+    const code=String(tk.code||'');
+    if(/^MUSE/.test(code))return (tk.sport==='basket'||/-BASKET-/.test(code))?'basket':/-R1-P2$/.test(code)?'foot_p2':'foot_p1';
+    if(tk.sport==='basket'||tk.sport==='nba')return 'basket';
+    if(Number(tk.score_legs_count)>0||/-EXACT/.test(code))return 'foot_exact';
+    const c=Number(tk.total_odd);
+    if(!Number.isFinite(c))return null;
+    return c<4?'foot_p1':c<16?'foot_p2':'foot_p3';
+  }
+  window.VB_palierFiche=palierFicheClient;
+  function nomPalier(ty){const k={foot_p1:'p1',foot_p2:'p2',foot_p3:'p3',foot_exact:'exact',basket:'basket'}[ty];return k?t('adm_pause_t_'+k):'';}
+  function cacheeHtml(tk,ficheBloquee){
+    if(tk.published||tk.status!=='pending'||!/^BOT-/.test(String(tk.code||'')))return '';
+    const nom=nomPalier(palierFicheClient(tk));
+    let ligne;
+    if(ficheBloquee)ligne=t('adm_cachee_commencee');
+    else if(tk._infoCachee&&tk.secours_at){const ph=partsHaiti(new Date(tk.secours_at));
+      ligne=t('adm_cachee_secours').replace('{h}',ph.heure).replace('{d}',pauseJJMM(ph.iso)).replace('{p}',nom);}
+    else if(tk._infoCachee)ligne=t('adm_cachee_gardee');
+    else ligne=t('adm_cachee_sans_info');
+    return '<div class="admf-cachee"><div class="admf-cachee-h">'+escH(t('adm_cachee_badge'))+(nom?' · '+escH(nom):'')+'</div>'+
+      '<div class="admf-cachee-l">'+escH(ligne)+'</div>'+
+      (ficheBloquee?'':'<div class="admf-cachee-btns">'+
+        (tk._infoCachee&&tk.secours_at?'<button type="button" class="btn btn-ghost" data-gardefid="'+tk.id+'">'+escH(t('adm_cachee_garder'))+'</button>':'')+
+        '<button type="button" class="btn btn-or" data-pubfid="'+tk.id+'">'+escH(t('adm_cachee_publier'))+'</button></div>')+
+      '<div class="admf-cachee-msg" data-msgfid="'+tk.id+'" role="status"></div></div>';
+  }
+  let cacheeEnCours=false;
+  function cacheeMsg(id,txt,ok){const el=document.querySelector('[data-msgfid="'+id+'"]');if(el){el.textContent=txt||'';el.classList.toggle('ok',!!ok);}}
+  async function cacheeLire(sb,id){
+    const {data:tk,error:e1}=await sb.from('tickets').select('id,code,sport,play_date,published,status,total_odd,legs_count,score_legs_count,min_plan_rank').eq('id',id).single();
+    if(e1||!tk)throw e1||new Error('fiche introuvable');
+    try{const {data:x,error:ex}=await sb.from('tickets').select('bot_type').eq('id',id).single();if(!ex&&x)tk.bot_type=x.bot_type;}catch(e){}
+    const {data:legs,error:e2}=await sb.from('ticket_legs').select('match_label,match_time,kickoff_at').eq('ticket_id',id);
+    if(e2)throw e2;
+    return {tk,legs:legs||[]};
+  }
+  async function cacheePublier(b){
+    const id=b.dataset.pubfid, sb=window.VB_getSupabase&&window.VB_getSupabase();
+    if(!sb||cacheeEnCours||document.querySelector('.vb-confirm-overlay'))return;
+    cacheeEnCours=true;b.disabled=true;cacheeMsg(id,t('adm_cachee_wait'));
+    const fin=()=>{cacheeEnCours=false;};
+    try{
+      const {tk,legs}=await cacheeLire(sb,id);
+      if(tk.published){cacheeMsg(id,t('adm_cachee_deja_pub'),true);fin();renderFiches();return;}
+      if(ficheCommencee(tk,legs)){cacheeMsg(id,t('adm_cachee_commence_err'));fin();return;}
+      const ty=palierFicheClient(tk), nom=nomPalier(ty);
+      const {data:autres}=await sb.from('tickets').select('code,sport,total_odd,score_legs_count,published').eq('play_date',tk.play_date).eq('published',true).neq('id',id);
+      let autresX=autres||[];
+      try{const {data:bx,error:be}=await sb.from('tickets').select('code,bot_type').eq('play_date',tk.play_date).eq('published',true).neq('id',id);
+        if(!be)(bx||[]).forEach(r=>{const a=autresX.find(z=>z.code===r.code);if(a)a.bot_type=r.bot_type;});}catch(e){}
+      const meme=autresX.filter(a=>palierFicheClient(a)===ty);
+      const premiers=legs.map(l=>({l,ms:debutLegMs(l,tk.play_date)})).filter(x=>x.ms!=null).sort((a,c)=>a.ms-c.ms);
+      const p0=premiers[0];
+      const plans=(window.VB_allPlans?window.VB_allPlans():[]).filter(pl=>rank[pl.id]>=(tk.min_plan_rank||1)).sort((a,c)=>rank[a.id]-rank[c.id]);
+      const groupes=plans.map(pl=>stripTags(window.VB_planLabel(pl))).join(', ');
+      const d=pauseJJMM(tk.play_date);
+      const c1=t('adm_cachee_c1').replace('{p}',nom).replace('{d}',d).replace('{n}',legs.length).replace('{c}',Number(tk.total_odd||0).toFixed(2))
+        .replace('{h}',p0?partsHaiti(new Date(p0.ms)).heure:'--:--').replace('{m}',p0?String(p0.l.match_label||''):'')+'\n'+
+        (meme.length?t('adm_cachee_c1_deja').replace('{f}',meme.map(a=>(window.VB_codeAffichage?window.VB_codeAffichage(a.code):a.code)+' · '+Number(a.total_odd||0).toFixed(2)).join(' ; ')).replace(/\{p\}/g,nom)
+          :t('adm_cachee_c1_libre').replace('{p}',nom).replace('{d}',d));
+      cacheeMsg(id,'');
+      let continuer=false;
+      demanderConfirmation(b,c1,()=>{
+        continuer=true;
+        demanderConfirmation(b,t('adm_cachee_c2').replace('{g}',groupes),async()=>{
+          cacheeMsg(id,t('adm_cachee_wait'));
+          try{
+            const re=await cacheeLire(sb,id);   // relu juste avant : jamais 2 envois, jamais un match commencé
+            if(re.tk.published){cacheeMsg(id,t('adm_cachee_deja_pub'),true);return;}
+            if(ficheCommencee(re.tk,re.legs)){cacheeMsg(id,t('adm_cachee_commence_err'));return;}
+            const {data:up,error:ue}=await sb.from('tickets').update({published:true}).eq('id',id).eq('published',false).select('id');
+            if(ue)throw ue;
+            cacheeMsg(id,(up&&up.length)?t('adm_cachee_ok'):t('adm_cachee_deja_pub'),true);
+            setTimeout(()=>renderFiches(),900);
+          }catch(e){cacheeMsg(id,t('adm_cachee_err'));b.disabled=false;}
+          finally{fin();}
+        },'fiche');
+        // « Non » à la 2e question : on rend la main
+        setTimeout(()=>{const ov=document.querySelector('.vb-confirm-overlay');if(ov)ov.querySelector('.vb-confirm-no').addEventListener('click',()=>{fin();b.disabled=false;});},0);
+      },'fiche');
+      setTimeout(()=>{const ov=document.querySelector('.vb-confirm-overlay');if(ov)ov.querySelector('.vb-confirm-no').addEventListener('click',()=>{if(!continuer){fin();b.disabled=false;}});},0);
+    }catch(e){cacheeMsg(id,t('adm_cachee_err'));fin();b.disabled=false;}
+  }
+  async function cacheeGarder(b){
+    const id=b.dataset.gardefid, sb=window.VB_getSupabase&&window.VB_getSupabase();
+    if(!sb||cacheeEnCours||document.querySelector('.vb-confirm-overlay'))return;
+    demanderConfirmation(b,t('adm_cachee_garder_conf'),async()=>{
+      if(cacheeEnCours)return;
+      cacheeEnCours=true;b.disabled=true;cacheeMsg(id,t('adm_cachee_wait'));
+      try{
+        const {error}=await sb.from('tickets').update({secours_at:null}).eq('id',id).eq('published',false);
+        if(error)throw error;
+        renderFiches();
+      }catch(e){cacheeMsg(id,t('adm_cachee_err_garder'));b.disabled=false;}
+      finally{cacheeEnCours=false;}
+    },'fiche');
+  }
+
   function ficheCardHtml(tk,legs){
     const badgeCls={pending:'pending',won:'won',lost:'lost'}[tk.status]||'aucun';
     const badgeLbl={pending:'adm_fiche_st_pending',won:'adm_fiche_st_won',lost:'adm_fiche_st_lost'}[tk.status];
-    const src=(tk.source==='bot')?'bot':'admin';
+    // 21/12 : fiche collée depuis le message de Muse -> badge « MUSE » (admin seulement).
+    const src=/^MUSE\d/.test(String(tk.code||''))?'muse':(tk.source==='bot')?'bot':'admin';
     /* Regle stricte du 25/08 : une fois une fiche TERMINEE (won/lost, donc
        visible dans l'Historique), plus AUCUNE modification possible — pas
        de deverrouillage, pas d'entree dans l'editeur, ni pour la fiche
@@ -13333,6 +13452,10 @@ window.VB_statsPronosHtml=function(st,titre,note,lib){
     // que titreFiche (estFicheScoreExact), jamais sur une fiche normale.
     const noteX2=estFicheScoreExact(tk,legs)
       ? '<div class="admf-note-x2">'+t('fiche_note_x2')+'</div>' : '';
+    // 21/12 (James) : fiche MUSE avec des matchs SANS numéro de match (fixture_id) -> pas de règlement
+    // automatique : rappel tant qu'ils n'ont pas de résultat (sinon la fiche reste « en cours » pour toujours).
+    const nbARegler=/^MUSE\d/.test(String(tk.code||''))?(legs||[]).filter(l=>!l.fixture_id&&!l.result).length:0;
+    const noteRegler=nbARegler?'<div class="admf-note-x2 muse-a-regler">'+t('adm_muse_a_regler').replace('{n}',nbARegler)+'</div>':'';
     const legsHtml=(legs||[]).map((l,i)=>{
       const heure=heureHaitiDeLeg(l,tk.play_date)||'--:--';
       const marche=(translations.fr||{})[l.market]?t(l.market):(l.market||'');
@@ -13363,7 +13486,7 @@ window.VB_statsPronosHtml=function(st,titre,note,lib){
         '<span class="admf-src '+src+'">'+t('adm_fiche_src_'+src)+'</span>'+
         '<span class="admdash-row-badge '+badgeCls+'">'+(badgeLbl?t(badgeLbl):tk.status)+'</span>'+
       '</div>'+
-      noteX2+
+      noteX2+noteRegler+cacheeHtml(tk,ficheBloquee)+
       (ficheBloquee?'<div class="admf-lock" style="margin:8px 12px 0"><span>'+t('adm_fiche_commencee')+'</span></div>':'')+
       '<ul class="admf-legs">'+(legsHtml||'')+'</ul>'+
       '<div class="admf-card-f">'+
@@ -13628,6 +13751,7 @@ window.VB_statsPronosHtml=function(st,titre,note,lib){
   }
 
   async function renderFiches(){
+    pauseResume().catch(()=>{});   // 21/12 : rappel « ⏸ … éteint(s) » visible même panneau fermé
     const dateInput=document.getElementById('admFichesDate');
     if(!dateInput.value)dateInput.value=dateAujourdhui();
     const body=document.getElementById('admFichesBody');
@@ -13687,6 +13811,15 @@ window.VB_statsPronosHtml=function(st,titre,note,lib){
       (legs||[]).forEach(l=>{(parFiche[l.ticket_id]=parFiche[l.ticket_id]||[]).push(l);});
       // 10/12 : une fiche GAGNÉE garde la plus grosse cote en haut (comme côté abonné) ; en cours / perdue : ordre d'origine.
       tickets.forEach(tk=>{if(tk.status==='won'&&parFiche[tk.id])parFiche[tk.id]=window.VB_parCote(parFiche[tk.id]);});
+      // 21/12 : fiches cachées du bot -> heure du secours et palier (colonnes secours_at / bot_type). Lecture À PART :
+      // si ces colonnes n'existent pas encore (SQL pas exécuté), la liste s'affiche quand même, sans ces infos.
+      const cacheesBot=tickets.filter(tk=>!tk.published&&tk.status==='pending'&&/^BOT-/.test(String(tk.code||'')));
+      if(cacheesBot.length){
+        try{
+          const {data:cx,error:ce}=await sb.from('tickets').select('id,secours_at,bot_type').in('id',cacheesBot.map(c=>c.id));
+          if(!ce)(cx||[]).forEach(r=>{const tk=tickets.find(z=>z.id===r.id);if(tk){tk.secours_at=r.secours_at;tk.bot_type=r.bot_type;tk._infoCachee=true;}});
+        }catch(e){}
+      }
 
       if(admFichesTab==='day'){
         // Vue du jour (session suivante, demande explicite de James : plus
@@ -13795,6 +13928,9 @@ window.VB_statsPronosHtml=function(st,titre,note,lib){
           }finally{b.disabled=false;}
         });
       });
+      // 21/12 : fiche cachée du bot -> « Publier maintenant » (2 confirmations) / « Garder cachée ».
+      body.querySelectorAll('[data-pubfid]').forEach(b=>b.addEventListener('click',()=>cacheePublier(b)));
+      body.querySelectorAll('[data-gardefid]').forEach(b=>b.addEventListener('click',()=>cacheeGarder(b)));
       // Bouton "Modifier ce match" : ouvre l'editeur complet de la fiche.
       body.querySelectorAll('[data-editfid]').forEach(b=>{
         b.addEventListener('click',()=>{
@@ -13900,6 +14036,518 @@ window.VB_statsPronosHtml=function(st,titre,note,lib){
     setView('fichedetail');
     renderFicheDetail();
   });
+
+  /* ---- 21/12 (James) : « Publication automatique » à 3 choix par type de fiche du bot ----
+     Auto = publiée dès sa création. « Éteint ce jour » = ligne (play_date, type) dans bot_pause_publication.
+     « Éteint tous les jours » = ligne (type) dans bot_pause_defaut, jusqu'à remise sur Auto. Éteint = fiche créée
+     cachée ; à l'heure du secours (foot 21:00 la veille, basket 13:00 le jour des matchs) elle se publie seule si aucune autre fiche du palier n'est publiée.
+     Un clic à la fois (tout désactivé pendant l'envoi), puis relecture de la base : l'écran montre toujours l'état réel. */
+  const PAUSE_TYPES=['foot_p1','foot_p2','foot_p3','foot_exact','basket'];
+  const PAUSE_CLE={foot_p1:'p1',foot_p2:'p2',foot_p3:'p3',foot_exact:'exact',basket:'basket'};
+  let pauseEnvoi=false, pauseEtat={}, pauseSans={};
+  function pauseJJMM(iso){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(iso||'');return m?m[3]+'/'+m[2]:'';}
+  function pauseDecale(iso,n){const d=new Date(iso+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);}
+  function pauseDemain(){return pauseDecale(dateAujourdhui(),1);}
+  function pauseErreur(txt){const e=document.getElementById('admPauseErr');if(!e)return;e.textContent=txt||'';e.style.display=txt?'block':'none';}
+  async function pauseResume(){
+    const el=document.getElementById('admPauseResume');const sb=window.VB_getSupabase&&window.VB_getSupabase();
+    if(!el||!sb)return;
+    const [rd,rj]=await Promise.all([
+      sb.from('bot_pause_defaut').select('type,sans_secours'),
+      sb.from('bot_pause_publication').select('play_date,type,sans_secours').gte('play_date',dateAujourdhui()).order('play_date')
+    ]);
+    const sans=' ('+t('adm_pause_resume_sans')+')';
+    const morceaux=[];
+    const defautL=rd.error?[]:(rd.data||[]), defaut=new Set(defautL.map(r=>r.type));
+    PAUSE_TYPES.forEach(ty=>{
+      const nom=t('adm_pause_t_'+PAUSE_CLE[ty]);
+      if(defaut.has(ty)){morceaux.push(nom+' : '+t('adm_pause_resume_tous')+(defautL.some(r=>r.type===ty&&r.sans_secours===true)?sans:''));return;}
+      const dates=(rj.error?[]:(rj.data||[])).filter(r=>r.type===ty).map(r=>pauseJJMM(r.play_date)+(r.sans_secours===true?sans:''));
+      if(dates.length)morceaux.push(nom+' : '+dates.join(', '));
+    });
+    el.textContent=morceaux.length?'⏸ '+morceaux.join(' · '):'';
+  }
+  async function pauseRendre(){
+    const liste=document.getElementById('admPauseListe');const inp=document.getElementById('admPauseDate');
+    const sb=window.VB_getSupabase&&window.VB_getSupabase();
+    if(!liste||!inp||!sb)return;
+    if(!inp.value)inp.value=pauseDemain();
+    const date=inp.value;
+    const passe=date<dateAujourdhui();
+    const [rj,rd,rt]=await Promise.all([
+      sb.from('bot_pause_publication').select('type,sans_secours').eq('play_date',date),
+      sb.from('bot_pause_defaut').select('type,sans_secours'),
+      sb.from('tickets').select('code,sport').eq('play_date',date).like('code','BOT-%')
+    ]);
+    if(inp.value!==date)return;   // la date a changé pendant la lecture : la lecture suivante affichera la bonne
+    if(rj.error||rd.error){liste.innerHTML='';pauseErreur(t('adm_pause_err_lire'));return;}
+    pauseErreur('');
+    const jour=new Set((rj.data||[]).map(r=>r.type)), defaut=new Set((rd.data||[]).map(r=>r.type));
+    pauseEtat={};
+    PAUSE_TYPES.forEach(ty=>{pauseEtat[ty]=defaut.has(ty)?'tous':jour.has(ty)?'jour':'auto';});
+    // 22/12 : « Secours : Oui / Non » = celui de la ligne qui s'applique (tous les jours d'abord, sinon ce jour) — même règle que le bot.
+    pauseSans={};
+    PAUSE_TYPES.forEach(ty=>{const src=pauseEtat[ty]==='tous'?rd.data:pauseEtat[ty]==='jour'?rj.data:[];
+      pauseSans[ty]=(src||[]).some(r=>r.type===ty&&r.sans_secours===true);});
+    const bot=rt.error?[]:(rt.data||[]);
+    const nFoot=bot.filter(x=>x.sport==='foot').length, nBasket=bot.filter(x=>x.sport==='basket').length;
+    const d=pauseJJMM(date), veille=pauseJJMM(pauseDecale(date,-1)), lendemain=pauseJJMM(pauseDecale(date,1));
+    let h='';
+    if(passe)h+='<div class="adm-pause-deja">'+escH(t('adm_pause_passe'))+'</div>';
+    else{
+      if(nFoot)h+='<div class="adm-pause-deja">'+escH(t('adm_pause_deja_foot').replace('{d}',d).replace('{n}',nFoot))+'</div>';
+      if(nBasket)h+='<div class="adm-pause-deja">'+escH(t('adm_pause_deja_basket').replace('{d}',d))+'</div>';
+    }
+    PAUSE_TYPES.forEach(ty=>{
+      const k=PAUSE_CLE[ty], et=pauseEtat[ty];
+      const choix=[['auto',t('adm_pause_c_auto')],['jour',t('adm_pause_c_jour').replace('{d}',d)],['tous',t('adm_pause_c_tous')]];
+      let etat='';
+      const jourSecours=ty==='basket'?d:veille, nomP=t('adm_pause_t_'+k);
+      const ligneSecours=pauseSans[ty]?t(et==='tous'?'adm_pause_e_sans_tous':'adm_pause_e_sans_jour').replace('{d}',d).replace(/\{p\}/g,nomP)
+        :t(ty==='basket'?'adm_pause_e_secours_b':'adm_pause_e_secours').replace('{d}',jourSecours);
+      if(et==='tous')etat=t('adm_pause_e_tous')+'\n'+ligneSecours;
+      else if(et==='jour')etat=t('adm_pause_e_jour').replace('{d}',d).replace('{l}',lendemain)+'\n'+ligneSecours;
+      // 22/12 : choix « Secours : Oui / Non », seulement quand ce palier est éteint.
+      const sec=(et==='tous'||et==='jour')?'<div class="adm-pause-sec"><span class="adm-pause-sec-l">'+escH(t('adm_pause_sec_lbl'))+'</span>'+
+        '<div class="adm-pause-seg" role="radiogroup" aria-label="'+escH(nomP+' · '+t('adm_pause_sec_lbl'))+'">'+
+        [['oui','adm_pause_sec_oui',' a',!pauseSans[ty]],['non','adm_pause_sec_non',' n',pauseSans[ty]]].map(([v,cle,cl,on])=>
+          '<button type="button" role="radio" class="adm-pause-opt'+cl+(on?' on':'')+'" aria-checked="'+on+'" data-sptype="'+ty+'" data-spval="'+v+'"'+(passe?' disabled':'')+'>'+escH(t(cle))+'</button>').join('')+
+        '</div></div>':'';
+      h+='<div class="adm-pause-l2"><div class="adm-pause-nom">'+escH(t('adm_pause_t_'+k))+'</div><div class="adm-pause-sous">'+escH(t('adm_pause_s_'+k))+'</div>'+
+        '<div class="adm-pause-seg" role="radiogroup" aria-label="'+escH(t('adm_pause_t_'+k))+'">'+
+        choix.map(([v,lib])=>'<button type="button" role="radio" class="adm-pause-opt'+(v==='auto'?' a':'')+(et===v?' on':'')+'" aria-checked="'+(et===v)+'" data-ptype="'+ty+'" data-pval="'+v+'"'+(passe?' disabled':'')+'>'+escH(lib)+'</button>').join('')+
+        '</div>'+sec+(etat?'<div class="adm-pause-etat">'+(pauseSans[ty]&&(et==='tous'||et==='jour')
+          ?escH(etat.slice(0,etat.length-ligneSecours.length))+'<span class="sans">'+escH(ligneSecours)+'</span>':escH(etat))+'</div>':'')+'</div>';
+    });
+    liste.innerHTML=h;
+  }
+  async function pauseAppliquer(ty,cible,date){
+    const sb=window.VB_getSupabase&&window.VB_getSupabase();
+    const verif=r=>{if(r&&r.error)throw r.error;};
+    if(cible==='tous'){
+      verif(await sb.from('bot_pause_defaut').upsert({type:ty,sans_secours:false},{onConflict:'type'}));
+      return;
+    }
+    // Auto ou « ce jour » : le réglage permanent est retiré d'abord.
+    verif(await sb.from('bot_pause_defaut').delete().eq('type',ty));
+    if(cible==='jour')verif(await sb.from('bot_pause_publication').upsert({play_date:date,type:ty,sans_secours:false},{onConflict:'play_date,type'}));
+    else verif(await sb.from('bot_pause_publication').delete().eq('play_date',date).eq('type',ty));
+  }
+  async function pauseChanger(ty,cible,date){
+    pauseEnvoi=true;
+    const inp=document.getElementById('admPauseDate');
+    document.querySelectorAll('#admPauseListe .adm-pause-opt').forEach(x=>{x.disabled=true;});
+    inp.disabled=true;
+    pauseErreur('');
+    let echec='';
+    try{await pauseAppliquer(ty,cible,date);}catch(err){echec=t('adm_pause_err');}
+    try{await pauseRendre();}catch(err){echec=echec||t('adm_pause_err_lire');document.getElementById('admPauseListe').innerHTML='';}
+    finally{
+      inp.disabled=false;
+      pauseEnvoi=false;
+      if(echec)pauseErreur(echec);
+      pauseResume().catch(()=>{});
+    }
+  }
+  /* 22/12 (James) : « Secours : Oui / Non » sous un palier éteint. Non = option sensible -> 2 confirmations.
+     La ligne de réglage (ce jour ou tous les jours) garde sans_secours ; le bot le lit à la création de la fiche.
+     Non s'applique AUSSI aux fiches cachées du bot déjà créées pour ce palier (secours_at -> NULL, comme « Garder cachée »). */
+  function pauseFiltreCachees(q,ty,et,date){
+    q=q.eq('bot_type',ty).eq('published',false);
+    return et==='tous'?q.gte('play_date',dateAujourdhui()):q.eq('play_date',date);
+  }
+  async function pauseSecoursAppliquer(ty,et,date,sansSecours){
+    const sb=window.VB_getSupabase&&window.VB_getSupabase();
+    const r=et==='tous'
+      ?await sb.from('bot_pause_defaut').update({sans_secours:sansSecours}).eq('type',ty).select('type')
+      :await sb.from('bot_pause_publication').update({sans_secours:sansSecours}).eq('play_date',date).eq('type',ty).select('type');
+    if(r.error)throw r.error;
+    if(!r.data||!r.data.length)throw new Error('reglage_absent');   // réglage retiré entre-temps (autre appareil)
+    if(sansSecours){
+      const c=await pauseFiltreCachees(sb.from('tickets').update({secours_at:null}),ty,et,date).not('secours_at','is',null);
+      if(c.error)throw c.error;
+    }
+  }
+  async function pauseSecoursChanger(ty,et,date,sansSecours){
+    pauseEnvoi=true;
+    const inp=document.getElementById('admPauseDate');
+    document.querySelectorAll('#admPauseListe .adm-pause-opt').forEach(x=>{x.disabled=true;});
+    inp.disabled=true;
+    pauseErreur('');
+    let echec='';
+    try{await pauseSecoursAppliquer(ty,et,date,sansSecours);}catch(err){echec=t('adm_pause_sec_err');}
+    try{await pauseRendre();}catch(err){echec=echec||t('adm_pause_err_lire');document.getElementById('admPauseListe').innerHTML='';}
+    finally{
+      inp.disabled=false;
+      pauseEnvoi=false;
+      if(echec)pauseErreur(echec);
+      pauseResume().catch(()=>{});
+      try{renderFiches();}catch(e){}   // cartes des fiches cachées : « Se publiera seule… » / « Gardée cachée »
+    }
+  }
+  async function pauseSecoursClic(b){
+    const ty=b.dataset.sptype, val=b.dataset.spval, date=document.getElementById('admPauseDate').value;
+    const et=pauseEtat[ty], veutSans=val==='non';
+    if(!PAUSE_TYPES.includes(ty)||(et!=='jour'&&et!=='tous')||!date||date<dateAujourdhui()||pauseSans[ty]===veutSans)return;
+    if(document.querySelector('.vb-confirm-overlay'))return;
+    const sb=window.VB_getSupabase&&window.VB_getSupabase();
+    if(!sb)return;
+    const nomP=t('adm_pause_t_'+PAUSE_CLE[ty]);
+    const portee=et==='tous'?t('adm_pause_portee_tous'):t('adm_pause_portee_jour').replace('{d}',pauseJJMM(date));
+    // Fiches cachées du bot déjà créées pour ce palier (affiché dans la confirmation ; lecture seule).
+    pauseEnvoi=true;
+    let n=0;
+    try{
+      let q=pauseFiltreCachees(sb.from('tickets').select('id'),ty,et,date);
+      q=veutSans?q.not('secours_at','is',null):q.is('secours_at',null);
+      const r=await q;
+      if(!r.error)n=(r.data||[]).length;
+    }catch(e){}
+    finally{pauseEnvoi=false;}
+    const lancer=()=>{if(!pauseEnvoi&&pauseEtat[ty]===et)pauseSecoursChanger(ty,et,date,veutSans);};
+    if(!veutSans){
+      demanderConfirmation(b,t('adm_pause_sec_conf_oui').replace(/\{p\}/g,nomP).replace('{r}',portee)+(n?'\n'+t('adm_pause_sec_oui_existe').replace('{n}',n):''),lancer,'check');
+      return;
+    }
+    demanderConfirmation(b,t('adm_pause_sec_c1').replace(/\{p\}/g,nomP).replace('{r}',portee),()=>{
+      // 2e question : ouverte juste après la fermeture de la 1re (jamais deux fenêtres à la fois).
+      setTimeout(()=>demanderConfirmation(b,t('adm_pause_sec_c2').replace(/\{p\}/g,nomP).replace('{r}',portee)+(n?'\n'+t('adm_pause_sec_c2_existe').replace('{n}',n):''),lancer,'trash'),0);
+    },'trash');
+  }
+  document.getElementById('admPauseToggle').addEventListener('click',()=>{
+    const b=document.getElementById('admPauseToggle'), c=document.getElementById('admPauseCorps');
+    const ouvrir=c.hidden; c.hidden=!ouvrir; b.setAttribute('aria-expanded',ouvrir?'true':'false');
+    if(ouvrir)pauseRendre().catch(()=>pauseErreur(t('adm_pause_err_lire')));
+  });
+  document.getElementById('admPauseDate').addEventListener('change',()=>{if(!pauseEnvoi)pauseRendre().catch(()=>pauseErreur(t('adm_pause_err_lire')));});
+  document.getElementById('admPauseListe').addEventListener('click',e=>{
+    const b=e.target.closest('.adm-pause-opt');
+    if(!b||b.disabled||pauseEnvoi)return;
+    if(b.dataset.sptype){pauseSecoursClic(b);return;}   // 22/12 : « Secours : Oui / Non »
+    const ty=b.dataset.ptype, cible=b.dataset.pval, date=document.getElementById('admPauseDate').value;
+    if(!PAUSE_TYPES.includes(ty)||!date||date<dateAujourdhui()||pauseEtat[ty]===cible)return;
+    // Quitter « Éteint tous les jours » : on demande confirmation (le réglage permanent disparaît pour tous les jours).
+    if(pauseEtat[ty]==='tous'){
+      demanderConfirmation(b,t('adm_pause_conf_quitter').replace('{p}',t('adm_pause_t_'+PAUSE_CLE[ty])),()=>{if(!pauseEnvoi)pauseChanger(ty,cible,date);},'check');
+      return;
+    }
+    pauseChanger(ty,cible,date);
+  });
+
+  /* ---- 21/12 : « Coller une fiche » (message de Muse ; option A validée par James) ----
+     Le serveur (muse-fiche.js) lit le message, contrôle les règles des paliers 1-2 et retrouve chaque match dans la
+     liste du jour déjà enregistrée par le bot (aucun appel API). Ici : affichage, choix d'un match quand le nom est
+     douteux, puis publication par admin_save_ticket (même chemin que « + Nouvelle fiche »). Tout texte venant du
+     message ou de la liste est échappé (escH) : jamais inséré comme HTML. */
+  let museEtat=null;   // { fiches:[...], choix:{'f-l': match|'manuel'}, pub:{f:{mode,quand,plan}}, faites:{} }
+  document.getElementById('admMuseBtn').addEventListener('click',()=>{
+    museEtat=null;
+    document.getElementById('admMuseResultat').innerHTML='';
+    document.getElementById('admMuseErr').style.display='none';
+    // 22/12 : liste pour Muse -> date par défaut = demain (heure d'Haïti), message et texte effacés.
+    const dl=document.getElementById('admMuseListeDate');
+    if(dl){const d=new Date(dateAujourdhui()+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+1);dl.value=d.toISOString().slice(0,10);}
+    const ml=document.getElementById('admMuseListeMsg');if(ml)ml.style.display='none';
+    const vl=document.getElementById('admMuseListeVoir');if(vl){vl.style.display='none';vl.open=false;}
+    setView('fichecoller');
+  });
+  /* 22/12 (James) : « Copier la liste pour Muse » (facultatif). Le serveur lit la liste DÉJÀ gardée par le site
+     (aucun appel API, aucune cote). Un clic à la fois ; si la copie automatique est refusée, le texte reste visible. */
+  let museListeEnCours=false;
+  async function museCopier(txt){
+    try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(txt);return true;}}catch(e){}
+    try{const ta=document.createElement('textarea');ta.value=txt;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.opacity='0';
+      document.body.appendChild(ta);ta.select();const ok=document.execCommand('copy');ta.remove();return !!ok;}catch(e){return false;}
+  }
+  document.getElementById('admMuseListeBtn').addEventListener('click',async function(){
+    if(museListeEnCours)return;
+    const btn=this,msg=document.getElementById('admMuseListeMsg'),voir=document.getElementById('admMuseListeVoir'),pre=document.getElementById('admMuseListeTexte');
+    const date=document.getElementById('admMuseListeDate').value;
+    const jj=/^(\d{4})-(\d{2})-(\d{2})$/.exec(date||'');
+    const dAff=jj?jj[3]+'/'+jj[2]:'';
+    const montrer=(txt,couleur)=>{msg.textContent=txt;msg.style.color=couleur;msg.style.display='block';};
+    if(!jj){montrer(t('adm_muse_liste_err'),'#FF6B6B');return;}
+    museListeEnCours=true;btn.disabled=true;btn.textContent=t('adm_muse_liste_wait');
+    voir.style.display='none';voir.open=false;msg.style.display='none';
+    try{
+      const jeton=await museJeton();
+      if(!jeton)throw new Error('session');
+      const r=await fetch('/.netlify/functions/muse-fiche',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+jeton},body:JSON.stringify({action:'liste',date})});
+      const out=await r.json().catch(()=>({}));
+      if(!r.ok)throw new Error(out.erreur||('HTTP '+r.status));
+      if(out.vide||!out.texte){montrer(t('adm_muse_liste_vide').replace('{d}',dAff),'#E9C46A');return;}
+      pre.textContent=out.texte;voir.style.display='block';
+      const copie=await museCopier(out.texte);
+      if(copie)montrer(t('adm_muse_liste_ok').replace('{d}',dAff).replace('{n}',out.matchs).replace('{c}',out.championnats),'#2ED47F');
+      else{montrer(t('adm_muse_liste_manuel').replace('{d}',dAff).replace('{n}',out.matchs),'#E9C46A');voir.open=true;}
+    }catch(e){montrer(t('adm_muse_liste_err'),'#FF6B6B');}
+    finally{museListeEnCours=false;btn.disabled=false;btn.textContent=t('adm_muse_liste_btn');}
+  });
+  function museErreur(txt){const e=document.getElementById('admMuseErr');e.textContent=txt;e.style.display=txt?'block':'none';}
+  async function museJeton(){
+    const sb=window.VB_getSupabase&&window.VB_getSupabase();
+    const {data}=sb?await sb.auth.getSession():{data:null};
+    return data&&data.session&&data.session.access_token;
+  }
+  document.getElementById('admMuseVerifier').addEventListener('click',async function(){
+    const btn=this,texte=document.getElementById('admMuseTexte').value;
+    // 21/12 : jamais de nouvelle vérification pendant un envoi (l'écran serait remis à zéro au milieu de la publication).
+    if(btn.disabled||(museEtat&&Object.keys(museEtat.enCours||{}).some(k=>museEtat.enCours[k])))return;
+    museErreur('');
+    if(!texte.trim()){museErreur(t('adm_muse_vide'));return;}
+    btn.disabled=true;btn.textContent=t('adm_muse_wait');
+    try{
+      const jeton=await museJeton();
+      if(!jeton)throw new Error(t('adm_fiche_gen_err_session'));
+      const r=await fetch('/.netlify/functions/muse-fiche',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+jeton},body:JSON.stringify({texte,lang:currentLang})});
+      const out=await r.json().catch(()=>({}));
+      if(!r.ok)throw new Error(out.erreur||('HTTP '+r.status));
+      await chargerPlagesCotes();
+      museEtat={fiches:out.fiches||[],erreurs:out.erreurs||[],choix:{},pub:{},faites:{},retire:{},cote:{},coteInit:{},enCours:{},bloque:{}};
+      museEtat.fiches.forEach((f,fi)=>{museEtat.pub[fi]={mode:'now',quand:'',plan:1};
+        f.lignes.forEach((l,li)=>{museEtat.cote[fi+'-'+li]=l.cote!=null?Number(l.cote).toFixed(2):'';museEtat.coteInit[fi+'-'+li]=museEtat.cote[fi+'-'+li];});
+        f.lignes.forEach((l,li)=>{if(l.statut==='trouve')museEtat.choix[fi+'-'+li]=l.match;else if(l.statut==='introuvable')museEtat.choix[fi+'-'+li]='manuel';});});
+      museRendre();
+    }catch(e){museErreur(t('adm_muse_err')+' — '+String(e.message||e).slice(0,200));}
+    finally{btn.disabled=false;btn.textContent=t('adm_muse_verifier');}
+  });
+  /* 21/12 (James) : seules les erreurs de LECTURE bloquent ; tout le reste est un avertissement orange et
+     l'admin décide. « Retirer » ne fait pas disparaître le match : il reste grisé avec « Réajouter » tant que
+     la fiche n'est pas publiée. La cote de chaque ligne est modifiable (site, Muse ou approximative).
+     Mêmes repères que lib/muse-fiche.js (avertissementsLigne / avertissementsFiche, testés côté serveur). */
+  function museCote(k){const v=Number(String(museEtat.cote[k]||'').replace(',','.'));return v>1?Math.round(v*100)/100:null;}
+  function museAvertLigne(l,c){
+    const a=[];
+    // 22/12 : basket de Muse sans aucune limite -> seulement le repère « faute de frappe » (même règle que lib/muse-fiche.js).
+    if(/^mk_basket/.test(l.market||'')){if(c!=null&&c>5+1e-9)a.push(t('adm_muse_a_inhab').replace('{c}',c.toFixed(2)));return a;}
+    if(c!=null&&c<1.2-1e-9)a.push(t('adm_muse_a_sous').replace('{c}',c.toFixed(2)));
+    if(l.market==='mk_total_exterieur')a.push(t('adm_muse_a_butsext'));
+    if(l.market==='mk_1x2'&&/Away$/.test(l.pick||'')&&c!=null&&c>1.4+1e-9)a.push(t('adm_muse_a_victext').replace('{c}',c.toFixed(2)));
+    if(l.avant7)a.push(t('adm_muse_a_avant7').replace('{h}',l.heure));
+    if(c!=null&&c>5+1e-9)a.push(t('adm_muse_a_inhab').replace('{c}',c.toFixed(2)));
+    return a;
+  }
+  function museEtatFiche(fi){
+    const f=museEtat.fiches[fi];
+    const actives=[];
+    f.lignes.forEach((l,li)=>{const k=fi+'-'+li;if(!museEtat.retire[k])actives.push({l,li,k,cote:museCote(k)});});
+    const erreurs=f.erreurs.concat(...actives.map(x=>x.l.erreurs));
+    const aChoisir=actives.filter(x=>museEtat.choix[x.k]===undefined).length;
+    const coteManque=actives.some(x=>x.cote==null);
+    const coteTotale=actives.length&&!coteManque?Math.round(actives.reduce((m,x)=>m*x.cote,1)*100)/100:null;
+    const nb=actives.length,risques=actives.filter(x=>x.l.risque).length,victoires=actives.filter(x=>x.l.victoire).length;
+    const avert=[].concat(f.avertissements||[]);
+    actives.forEach(x=>museAvertLigne(x.l,x.cote).forEach(a=>avert.push(escTxt((x.l.domicile||'?')+' — '+(x.l.exterieur||'?'))+' : '+a)));
+    // 21/12 : pronostic CONTRAIRE à une fiche déjà enregistrée -> aussi dans le résumé (jamais bloquant).
+    actives.forEach(x=>(x.l.messages||[]).filter(m=>m.niveau==='rouge').forEach(m=>avert.push(escTxt((x.l.domicile||'?')+' — '+(x.l.exterieur||'?'))+' : '+m.texte)));
+    const nbManuel=actives.filter(x=>museEtat.choix[x.k]==='manuel').length;
+    const nbApprox=actives.filter(x=>x.l.coteSource!=='site'&&museEtat.cote[x.k]===museEtat.coteInit[x.k]).length;
+    const nbContraire=actives.filter(x=>(x.l.messages||[]).some(m=>m.niveau==='rouge')).length;
+    if(f.palier===1&&nb>=3&&risques)avert.push(t('adm_muse_a_p1_surs'));
+    if(f.palier===1&&nb===2&&risques>1)avert.push(t('adm_muse_a_p1_duo'));
+    if(f.palier===2&&victoires>1)avert.push(t('adm_muse_a_p2_vict').replace('{n}',victoires));
+    if(f.palier===2&&risques>2)avert.push(t('adm_muse_a_p2_risk').replace('{n}',risques));
+    const P={1:[2,4],2:[4,15]}[f.palier];
+    // 22/12 : une cote qu'AUCUN plan n'accepte (ex. sous 2,00) serait refusée par la base : jamais « publication possible ».
+    const unPlan=!plagesCotes||coteTotale==null||f.sport==='basket'||Object.values(plagesCotes).some(pg=>(pg.min==null||coteTotale>=pg.min-1e-9)&&(pg.max==null||coteTotale<=pg.max+1e-9));
+    if(!unPlan)avert.push(t('adm_muse_a_aucun_plan').replace('{c}',coteTotale.toFixed(2)));
+    else if(P&&coteTotale!=null&&(coteTotale<P[0]-1e-9||coteTotale>P[1]+1e-9))
+      avert.push(t('adm_muse_a_hors').replace('{c}',coteTotale.toFixed(2)).replace('{a}',P[0].toFixed(2)).replace('{b}',P[1].toFixed(2)).replace('{p}',f.palier));
+    return {actives,erreurs,aChoisir,coteManque,coteTotale,avert,nbManuel,nbApprox,nbContraire,
+            pret:!erreurs.length&&!aChoisir&&!coteManque&&nb>0&&!museEtat.faites[fi]&&!museEtat.enCours[fi]&&!museEtat.bloque[fi]};
+  }
+  function escTxt(x){return String(x);}
+  // Met à jour le bas de la fiche (cote totale, avertissements, bouton) sans tout redessiner : le champ cote garde le focus.
+  function museMajBas(fi){
+    const et=museEtatFiche(fi),box=document.querySelector('[data-musebas="'+fi+'"]');
+    if(box)box.innerHTML=museBasHtml(fi,et);
+    const b=document.querySelector('[data-musepub="'+fi+'"]');if(b)b.disabled=!et.pret;
+    const tag=document.querySelector('[data-musetag="'+fi+'"]');if(tag)tag.textContent=et.actives.length+' / '+museEtat.fiches[fi].lignes.length+' '+t('adm_muse_matchs')+' · MUSE';
+  }
+  function museBasHtml(fi,et){
+    let h='<div class="muse-tot"><span>'+escH(t('adm_muse_total'))+'</span><span>'+(et.coteTotale!=null?et.coteTotale.toFixed(2):'—')+'</span></div>';
+    if(et.erreurs.length)h+='<div class="muse-sum r">'+et.erreurs.map(x=>'✕ '+escH(x)).join('<br>')+'<br>'+escH(t('adm_muse_bloque'))+'</div>';
+    if(!et.actives.length)h+='<div class="muse-sum r">'+escH(t('adm_muse_aucun_garde'))+'</div>';
+    if(et.coteManque&&et.actives.length)h+='<div class="muse-sum o">'+escH(t('adm_muse_cote_manque'))+'</div>';
+    if(et.aChoisir)h+='<div class="muse-sum o">'+escH(t('adm_muse_a_choisir'))+'</div>';
+    if(et.avert.length)h+='<div class="muse-sum o">'+escH(t('adm_muse_avert_info'))+'<br>'+et.avert.map(x=>'⚠ '+escH(x)).join('<br>')+'</div>';
+    else if(!et.erreurs.length&&et.actives.length&&!et.aChoisir&&!et.coteManque)h+='<div class="muse-sum g">'+escH(t('adm_muse_ok_tout'))+'</div>';
+    return h;
+  }
+  function museRendre(){
+    const box=document.getElementById('admMuseResultat');
+    if(!museEtat){box.innerHTML='';return;}
+    const plans=(window.VB_allPlans?window.VB_allPlans():[]).slice().sort((a,b)=>rank[a.id]-rank[b.id]);
+    let h='';
+    if(museEtat.erreurs.length)h+='<div class="muse-sum r">'+museEtat.erreurs.map(x=>'✕ '+escH(x)).join('<br>')+'</div>';
+    museEtat.fiches.forEach((f,fi)=>{
+      const et=museEtatFiche(fi),pub=museEtat.pub[fi],fait=!!museEtat.faites[fi];
+      const bk=f.sport==='basket';
+      h+='<div class="muse-card"><div class="muse-card-h"><b>'+escH((bk?'🏀 '+t('adm_muse_t_basket'):t('adm_muse_t_palier').replace('{p}',f.palier)).replace(/^(🏀 )?./,x=>x.toUpperCase())+(f.date?' · '+f.date.slice(8,10)+'/'+f.date.slice(5,7):''))+'</b>'+
+        '<span class="muse-tag" data-musetag="'+fi+'">'+et.actives.length+' / '+f.lignes.length+' '+escH(t('adm_muse_matchs'))+' · MUSE</span></div>';
+      // 21/12 : une fiche MUSE de ce palier existe déjà ce jour-là (rechargement, double collage) -> alerte forte, non bloquante.
+      (f.dejaMuse||[]).forEach(dm=>{h+='<div class="muse-sum r" style="margin-top:10px">'+escH(t(bk?'adm_muse_deja_b':'adm_muse_deja').replace('{p}',f.palier).replace('{d}',f.date?f.date.slice(8,10)+'/'+f.date.slice(5,7):'').replace('{h}',dm.heure?dm.heure:'').replace('{n}',dm.matchs?(dm.heure?', ':'')+dm.matchs+' '+t('adm_muse_matchs'):''))+'</div>';});
+      f.lignes.forEach((l,li)=>{
+        const k=fi+'-'+li,ch=museEtat.choix[k],m=(ch&&ch!=='manuel')?ch:null,retire=!!museEtat.retire[k];
+        const rouge=!retire&&l.erreurs.length>0,c=museCote(k),av=museAvertLigne(l,c);
+        const ic=retire?'x':rouge?'r':(ch===undefined||ch==='manuel'||l.messages.length||av.length||l.coteSource!=='site'?'o':'g');
+        const symb=retire?'–':rouge?'✕':(ch===undefined?'?':(ic==='g'?'✓':'!'));
+        h+='<div class="muse-leg'+(retire?' muse-retire':'')+'"><div class="muse-ic '+ic+'">'+symb+'</div><div>'+
+          '<div class="muse-t">'+escH(m?m.label:((l.domicile||'?')+' — '+(l.exterieur||'?')))+'</div>'+
+          '<div class="muse-m">'+escH((m?m.heure:(l.heure||'--:--'))+' · '+(m?(m.championnat+(m.pays?' ('+m.pays+')':'')):(l.championnat||'')))+'</div>'+
+          '<div class="muse-p">'+escH((l.marche||'')+' · '+(l.prono||''))+'</div>';
+        if(retire){
+          h+='<div class="muse-msg x">'+escH(t('adm_muse_retire'))+'</div>';
+        }else{
+          l.erreurs.forEach(x=>{h+='<div class="muse-msg r">'+escH(x)+'</div>';});
+          if(!rouge){
+            if(l.statut==='trouve')h+='<div class="muse-msg g">'+escH(t('adm_muse_trouve'))+'</div>';
+            if(l.statut==='introuvable')h+='<div class="muse-msg o">'+escH(t('adm_muse_introuvable'))+'</div>';
+            if(l.statut==='choix'){
+              h+='<div class="muse-msg o">'+escH(t('adm_muse_choisir'))+'</div><div class="muse-choix">'+
+                l.candidats.map((cd,ci)=>'<button type="button" data-musek="'+k+'" data-musec="'+ci+'" class="'+(m&&m.id===cd.id?'on':'')+'">'+escH(cd.label+' · '+cd.heure)+'</button>').join('')+
+                '<button type="button" data-musek="'+k+'" data-musec="-1" class="'+(ch==='manuel'?'on':'')+'">'+escH(t('adm_muse_aucun'))+'</button></div>';
+            }
+            l.messages.forEach(x=>{h+='<div class="muse-msg '+(x.niveau==='rouge'?'r muse-contraire':'o')+'">'+(x.niveau==='rouge'?'⛔ ':'⚠ ')+escH(x.texte)+'</div>';});
+            if(ch==='manuel'&&l.statut!=='introuvable')h+='<div class="muse-msg o">'+escH(t('adm_muse_manuel_msg'))+'</div>';
+            if(l.market){
+              const src={site:'adm_muse_src_site',muse:'adm_muse_src_muse',approx:'adm_muse_src_approx'}[l.coteSource]||'adm_muse_src_aucune';
+              h+='<div class="muse-msg '+(l.coteSource==='site'?'g':'o')+'">'+escH(t(src))+'</div>'+
+                 '<label class="muse-cote"><span>'+escH(t('adm_muse_cote_lbl'))+'</span><input type="text" inputmode="decimal" data-musecote="'+k+'" value="'+escH(museEtat.cote[k]||'')+'"'+(fait?' disabled':'')+'></label>';
+            }
+            av.forEach(x=>{h+='<div class="muse-msg o">⚠ '+escH(x)+'</div>';});
+          }
+        }
+        if(!fait)h+='<button type="button" class="muse-ret'+(retire?' re':'')+'" data-museret="'+k+'">'+escH(t(retire?'adm_muse_reajouter':'adm_muse_retirer'))+'</button>';
+        h+='</div><div class="muse-odd">'+(c!=null?c.toFixed(2):'—')+'</div></div>';
+      });
+      h+='<div data-musebas="'+fi+'">'+museBasHtml(fi,et)+'</div>';
+      h+='<label class="field" style="margin-top:12px"><span class="field-lbl">'+escH(t('adm_muse_plan'))+'</span><select data-museplan="'+fi+'">'+
+        plans.map(pl=>'<option value="'+rank[pl.id]+'"'+(pub.plan===rank[pl.id]?' selected':'')+'>'+escH(window.VB_planLabel(pl))+'</option>').join('')+'</select></label>'+
+        '<div style="margin-top:12px"><span class="field-lbl">'+escH(t('adm_muse_pub'))+'</span><div class="muse-seg">'+
+        '<button type="button" data-musemode="'+fi+'|now" class="'+(pub.mode==='now'?'on':'')+'">'+escH(t('adm_muse_now'))+'</button>'+
+        '<button type="button" data-musemode="'+fi+'|prog" class="'+(pub.mode==='prog'?'on':'')+'">'+escH(t('adm_muse_prog'))+'</button></div></div>'+
+        (pub.mode==='prog'?'<label class="field" style="margin-top:10px"><span class="field-lbl">'+escH(t('adm_muse_prog_lbl'))+'</span><input type="datetime-local" data-musequand="'+fi+'" value="'+escH(pub.quand)+'"></label>':'')+
+        '<button type="button" class="btn btn-confirm" data-musepub="'+fi+'" style="width:100%;margin-top:14px"'+(et.pret?'':' disabled')+'>'+
+          escH(museEtat.faites[fi]||t('adm_muse_publier'))+'</button>'+
+        '<div class="field-err" data-museerr="'+fi+'" style="display:none;margin-top:8px"></div>'+
+        '<p class="muse-note">'+escH(t('adm_muse_note'))+'</p></div>';
+    });
+    box.innerHTML=h;
+    box.querySelectorAll('[data-musek]').forEach(b=>b.addEventListener('click',()=>{
+      const k=b.dataset.musek,[fi,li]=k.split('-').map(Number),ci=Number(b.dataset.musec);
+      museEtat.choix[k]=ci<0?'manuel':museEtat.fiches[fi].lignes[li].candidats[ci];museRendre();}));
+    box.querySelectorAll('[data-museret]').forEach(b=>b.addEventListener('click',()=>{
+      const k=b.dataset.museret;museEtat.retire[k]=!museEtat.retire[k];museRendre();}));
+    box.querySelectorAll('[data-musecote]').forEach(inp=>inp.addEventListener('input',()=>{
+      const k=inp.dataset.musecote;museEtat.cote[k]=inp.value;
+      const c=museCote(k),odd=inp.closest('.muse-leg')&&inp.closest('.muse-leg').querySelector('.muse-odd');
+      if(odd)odd.textContent=c!=null?c.toFixed(2):'—';
+      museMajBas(Number(k.split('-')[0]));}));
+    box.querySelectorAll('[data-museplan]').forEach(sel=>sel.addEventListener('change',()=>{museEtat.pub[sel.dataset.museplan].plan=Number(sel.value);
+      const box=document.querySelector('[data-museerr="'+sel.dataset.museplan+'"]');if(box){box.textContent='';box.style.display='none';}}));
+    box.querySelectorAll('[data-musemode]').forEach(b=>b.addEventListener('click',()=>{const [fi,mode]=b.dataset.musemode.split('|');museEtat.pub[fi].mode=mode;museRendre();}));
+    box.querySelectorAll('[data-musequand]').forEach(inp=>inp.addEventListener('change',()=>{museEtat.pub[inp.dataset.musequand].quand=inp.value;}));
+    box.querySelectorAll('[data-musepub]').forEach(b=>b.addEventListener('click',()=>{
+      const fi=Number(b.dataset.musepub);
+      // 21/12 (James) : confirmation détaillée — plan, groupes où part la fiche, points à surveiller.
+      const et=museEtatFiche(fi),choisi=museEtat.pub[fi].plan;
+      {const ep=musePlageErreur(fi,et),box=document.querySelector('[data-museerr="'+fi+'"]');
+       if(box){box.textContent=ep;box.style.display=ep?'block':'none';}
+       if(ep)return;}
+      const lbl=pl=>window.VB_planLabel?window.VB_planLabel(pl):pl.id;
+      const tous=(window.VB_allPlans?window.VB_allPlans():[]).slice().sort((a,b)=>rank[a.id]-rank[b.id]);
+      const pl=tous.find(x=>rank[x.id]===choisi),groupes=tous.filter(x=>rank[x.id]>=choisi).map(lbl).join(' · ');
+      const lignes=[t('adm_muse_conf_plan').replace('{p}',pl?lbl(pl):String(choisi)),t('adm_muse_conf_groupes').replace('{g}',groupes),
+        t('adm_muse_conf_matchs').replace('{n}',et.actives.length).replace('{c}',et.coteTotale!=null?et.coteTotale.toFixed(2):'—')];
+      if(et.nbApprox)lignes.push(t('adm_muse_conf_approx').replace('{n}',et.nbApprox));
+      if(et.nbManuel)lignes.push(t('adm_muse_conf_manuel').replace('{n}',et.nbManuel));
+      if(et.nbContraire)lignes.push(t('adm_muse_conf_contraire').replace('{n}',et.nbContraire));
+      // 22/12 : « Maintenant » = envoi Telegram immédiat (irréversible) -> 2 confirmations, comme « Publier maintenant » d'une fiche cachée.
+      if(museEtat.pub[fi].mode!=='now'){demanderConfirmation(b,t('adm_muse_confirm')+' '+lignes.join('\n'),()=>musePublier(fi),'fiche');return;}
+      demanderConfirmation(b,'1/2 · '+t('adm_muse_confirm')+' '+lignes.join('\n'),()=>{
+        setTimeout(()=>demanderConfirmation(b,t('adm_cachee_c2').replace('{g}',groupes),()=>musePublier(fi),'fiche'),0);
+      },'fiche');
+    }));
+  }
+  // 22/12 : la base refuse une fiche foot publiée hors de la plage du plan (trg_valider_cote_plan, sans exception
+  // pour le basket). Vérifié AVANT l'enregistrement : sinon une fiche programmée resterait cachée sans prévenir.
+  function musePlageErreur(fi,et){
+    const f=museEtat.fiches[fi];
+    if(f.sport==='basket'||et.coteTotale==null||!plagesCotes)return '';
+    const choisi=museEtat.pub[fi].plan,pg=plagesCotes[choisi];
+    if(!pg)return '';
+    if((pg.min!=null&&et.coteTotale<pg.min-1e-9)||(pg.max!=null&&et.coteTotale>pg.max+1e-9)){
+      const tous=window.VB_allPlans?window.VB_allPlans():[],pl=tous.find(x=>rank[x.id]===choisi);
+      return t('adm_muse_err_plage').replace('{c}',et.coteTotale.toFixed(2)).replace('{p}',pl&&window.VB_planLabel?window.VB_planLabel(pl):String(choisi))
+        .replace('{a}',pg.min!=null?pg.min.toFixed(2):'0').replace('{b}',pg.max!=null?pg.max.toFixed(2):t('adm_fiche_odds_unlimited'));
+    }
+    return '';
+  }
+  async function musePublier(fi){
+    const f=museEtat.fiches[fi],pub=museEtat.pub[fi],et=museEtatFiche(fi);
+    const errBox=document.querySelector('[data-museerr="'+fi+'"]');
+    const montrer=x=>{if(errBox){errBox.textContent=x;errBox.style.display=x?'block':'none';}};
+    if(!et.pret||museEtat.enCours[fi])return;   // 21/12 : jamais deux envois de la même fiche
+    {const ep=musePlageErreur(fi,et);if(ep){montrer(ep);return;}}
+    const sb=window.VB_getSupabase&&window.VB_getSupabase();
+    if(!sb)return;
+    // Sélections au format du bot (le règlement automatique lit market/pick et fixture_id).
+    // Seulement les matchs GARDÉS, avec la cote retenue (site, Muse, approximative ou tapée par l'admin).
+    const legs=et.actives.map(({l,li,cote})=>{
+      const ch=museEtat.choix[fi+'-'+li],m=(ch&&ch!=='manuel')?ch:null;
+      const inst=m?new Date(m.kickoffUtc):instantDepuisHaiti(f.date,l.heure);
+      return {match_label:m?m.label:(l.domicile+' — '+l.exterieur),match_time:m?m.heure:l.heure,kickoff_at:inst?inst.toISOString():null,
+        league:m?m.championnat:(String(l.championnat||'').replace(/\s*\(.*\)\s*$/,'')||null),pays:m?m.pays:null,
+        market:l.market,pick:l.pick,odd:cote,fixture_id:m?String(m.id):null,result:null};
+    });
+    const premier=Math.min(...legs.map(l=>l.kickoff_at?Date.parse(l.kickoff_at):Infinity));
+    let quandIso=null;
+    if(pub.mode==='prog'){
+      const m=/^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})$/.exec(pub.quand||''),inst=m?instantDepuisHaiti(m[1],m[2]):null;
+      if(!inst||inst.getTime()<=Date.now()||inst.getTime()>=premier){montrer(t('adm_muse_err_prog'));return;}
+      quandIso=inst.toISOString();
+    }
+    // Code interne (jamais montré aux abonnés) : MUSE<HHMMSS>-<date>-FOOT-R1 (palier 2 : -P2) ; basket : MUSE<HHMMSS>-<date>-BASKET-R1.
+    const p=partsHaiti(new Date()),hms=p.heure.replace(':','')+String(new Date().getSeconds()).padStart(2,'0');
+    const sport=f.sport==='basket'?'basket':'foot';
+    const code='MUSE'+hms+'-'+f.date+(sport==='basket'?'-BASKET-R1':'-FOOT-R1'+(f.palier===2?'-P2':''));
+    // Confiance : chance annoncée par les cotes (marge du bookmaker retirée, ~6 %).
+    const confiance=Math.max(1,Math.min(99,Math.round(100*legs.reduce((a,l)=>a*Math.min(0.97,1.06/Number(l.odd)),1))));
+    museEtat.enCours[fi]=true;
+    const btn=document.querySelector('[data-musepub="'+fi+'"]');if(btn)btn.disabled=true;
+    montrer('');
+    let enregistree=false;
+    try{
+      const {data:id,error}=await sb.rpc('admin_save_ticket',{p_id:null,
+        p_ticket:{code,min_plan_rank:pub.plan,sport,confidence:confiance,play_date:f.date,status:'pending',published:pub.mode==='now'},
+        p_legs:legs.map(l=>{const c=Object.assign({},l);delete c.pays;return c;})});
+      if(error)throw error;
+      if(!id)throw new Error('fiche_non_enregistree');
+      // 21/12 : la fiche EXISTE dès ici -> plus jamais de nouvel envoi depuis cet écran, même si la suite échoue.
+      enregistree=true;museEtat.faites[fi]=t(quandIso?'adm_muse_ok_prog':'adm_muse_ok');
+      // Pays du championnat (affiché « PREMIER LEAGUE (ENGLAND) ») : la fonction de base ne l'écrit pas ; complété ici.
+      for(let i=0;i<legs.length;i++)if(legs[i].pays){try{await sb.from('ticket_legs').update({league_country:legs[i].pays}).eq('ticket_id',id).eq('position',i);}catch(e){}}
+      if(quandIso){
+        const {error:e2}=await sb.from('tickets').update({scheduled_publish_at:quandIso}).eq('id',id);
+        if(e2)throw new Error('programmation : '+(e2.message||e2));
+      }
+      museEtat.enCours[fi]=false;
+      museRendre();
+    }catch(e){
+      museEtat.enCours[fi]=false;
+      if(enregistree){
+        // Fiche enregistrée mais programmation échouée : elle reste CACHÉE (published false). Jamais de 2e envoi.
+        museEtat.faites[fi]=t('adm_muse_err_prog_apres');museRendre();
+        const box=document.querySelector('[data-museerr="'+fi+'"]');if(box){box.textContent=t('adm_muse_err_prog_apres');box.style.display='block';}
+      }else{
+        // Réponse perdue (réseau) : la fiche a PEUT-ÊTRE été enregistrée. Pas de nouvel essai sans nouvelle vérification
+        // (« Vérifier la fiche » signale alors une fiche MUSE déjà enregistrée ce jour-là).
+        museEtat.bloque[fi]=true;museMajBas(fi);
+        montrer(messageErreurFiche(e)+' — '+t('adm_muse_err_reverif'));
+      }
+    }
+  }
 
   /* ---- Génération manuelle de fiche (26/08) ----
      Appelle la fonction Netlify dédiée bot-generate-tickets-manual.js,
@@ -14192,6 +14840,10 @@ window.VB_statsPronosHtml=function(st,titre,note,lib){
       '<select id="admFichePlan">'+optionsPlans+'</select></label>'+
       '<label class="field" style="margin-top:10px"><span class="field-lbl">'+t('adm_fiche_sport')+'</span>'+
       '<select id="admFicheSport">'+optionsSport+'</select></label>'+
+      // 22/12 (James) : nouvelle fiche foot -> palier OBLIGATOIRE (1, 2 ou 3 ; jamais le score exact). Enregistré dans bot_type.
+      (!selectedFicheId?'<div id="admFichePalierBloc" style="margin-top:10px"><span class="field-lbl">'+t('adm_fiche_palier')+' <span style="color:#FF6B6B">*</span></span>'+
+        '<div class="adm-pause-seg" role="radiogroup">'+[1,2,3].map(n=>'<button type="button" class="adm-pause-opt" role="radio" aria-checked="false" data-fpalier="foot_p'+n+'">'+t('adm_fiche_palier')+' '+n+'<br><span style="font-weight:500;font-size:10.5px">'+t('adm_fiche_palier_s'+n)+'</span></button>').join('')+'</div>'+
+        '<div style="font-size:11.5px;color:#9FB0C4;margin-top:6px;line-height:1.4">'+t('adm_fiche_palier_note')+'</div></div>':'')+
       '<label class="field" style="margin-top:10px"><span class="field-lbl">'+t('adm_fiche_confidence')+'</span>'+
       '<input type="number" min="0" max="100" id="admFicheConf" value="'+(tk.confidence!=null?tk.confidence:70)+'"></label>'+
       '<label class="field" style="margin-top:10px"><span class="field-lbl">'+t('adm_fiche_date')+'</span>'+
@@ -14212,6 +14864,22 @@ window.VB_statsPronosHtml=function(st,titre,note,lib){
       '<div id="admFicheErr" class="field-err" style="display:none;margin-top:8px"></div>';
 
     rerenderLegsList();
+    // 22/12 : choix du palier (nouvelle fiche foot). Caché pour le basket (une seule fiche basket, type « basket »).
+    fbPalierChoisi=null;
+    const blocPalier=document.getElementById('admFichePalierBloc');
+    if(blocPalier){
+      const majPalier=()=>{
+        const sport=document.getElementById('admFicheSport').value;
+        blocPalier.style.display=sport==='basket'?'none':'';
+        blocPalier.querySelectorAll('[data-fpalier]').forEach(b=>{const on=b.getAttribute('data-fpalier')===fbPalierChoisi;b.classList.toggle('on',on);b.setAttribute('aria-checked',on?'true':'false');});
+      };
+      blocPalier.querySelectorAll('[data-fpalier]').forEach(b=>b.addEventListener('click',()=>{
+        fbPalierChoisi=b.getAttribute('data-fpalier');majPalier();
+        const err=document.getElementById('admFicheErr');if(err&&err.textContent===t('adm_fiche_err_palier'))err.style.display='none';
+      }));
+      document.getElementById('admFicheSport').addEventListener('change',majPalier);
+      majPalier();
+    }
     /* Ouverture ciblee : quand l'admin a clique sur un match precis dans la
        liste des fiches, on amene ce match a l'ecran et on met le curseur
        dans son premier champ modifiable. La cible est consommee une seule
@@ -14252,6 +14920,9 @@ window.VB_statsPronosHtml=function(st,titre,note,lib){
         published:document.getElementById('admFichePub').checked
       };
       if(!payload.play_date){err.textContent=t('adm_fiche_err_incomplete');err.style.display='block';return;}
+      if(!selectedFicheId&&payload.sport!=='basket'&&!fbPalierChoisi){err.textContent=t('adm_fiche_err_palier');err.style.display='block';
+        const bp=document.getElementById('admFichePalierBloc');if(bp)try{bp.scrollIntoView({behavior:'smooth',block:'center'});}catch(e){}
+        return;}
       if(!fbLegsCourantes.length){err.textContent=t('adm_fiche_err_nolegs');err.style.display='block';return;}
       const legsIncomplets=fbLegsCourantes.some(l=>!l.match_label||!l.pick||l.odd==null||!(parseFloat(l.odd)>0));
       if(legsIncomplets){err.textContent=t('adm_fiche_err_leg_incomplete');err.style.display='block';return;}
@@ -14260,7 +14931,8 @@ window.VB_statsPronosHtml=function(st,titre,note,lib){
          verification cote navigateur est un confort, jamais la garantie. */
       const plage=plagesCotes?plagesCotes[payload.min_plan_rank]:null;
       const totalSaisi=coteTotaleSaisie();
-      if(plage&&((plage.min!=null&&totalSaisi<plage.min)||(plage.max!=null&&totalSaisi>plage.max))){
+      // 22/12 : le basket n'a aucune plage de cote (même règle que la base, trg_valider_cote_plan).
+      if(plage&&payload.sport!=='basket'&&((plage.min!=null&&totalSaisi<plage.min)||(plage.max!=null&&totalSaisi>plage.max))){
         err.textContent=t('adm_fiche_err_odds_range')
           .replace('{n}',totalSaisi.toFixed(2))
           .replace('{min}',plage.min!=null?plage.min.toFixed(2):'0')
@@ -14268,7 +14940,8 @@ window.VB_statsPronosHtml=function(st,titre,note,lib){
         err.style.display='block';return;
       }
       err.style.display='none';
-      demanderConfirmation(this,t('adm_confirm_q_save'),()=>sauvegarderFiche(payload),'fiche');
+      const typeNouvelle=selectedFicheId?null:(payload.sport==='basket'?'basket':fbPalierChoisi);
+      demanderConfirmation(this,t('adm_confirm_q_save'),()=>sauvegarderFiche(payload,typeNouvelle),'fiche');
     });
     if(selectedFicheId){
       document.getElementById('admFicheDelete').addEventListener('click',function(){
@@ -14293,7 +14966,7 @@ window.VB_statsPronosHtml=function(st,titre,note,lib){
     return t('adm_fiche_err_save')+' — '+brut.slice(0,140);
   }
 
-  async function sauvegarderFiche(payload){
+  async function sauvegarderFiche(payload,typeNouvelle){
     const sb=window.VB_getSupabase&&window.VB_getSupabase();
     if(!sb)return;
     const btn=document.getElementById('admFicheSave');
@@ -14329,8 +15002,16 @@ window.VB_statsPronosHtml=function(st,titre,note,lib){
       });
       if(error)throw error;
       if(!idFiche)throw new Error('fiche_non_enregistree');
+      // 22/12 : palier de la NOUVELLE fiche (bot_type). La fiche existe déjà : un échec ici ne la bloque jamais.
+      let palierNonNote=false;
+      if(typeNouvelle){
+        try{
+          const {error:eT}=await sb.from('tickets').update({bot_type:typeNouvelle}).eq('id',idFiche);
+          if(eT)throw eT;
+        }catch(eP){palierNonNote=true;}
+      }
 
-      if(window.VB_toast)window.VB_toast('adm_fiche_toast_h',t('adm_fiche_toast_p'));
+      if(window.VB_toast)window.VB_toast('adm_fiche_toast_h',t(palierNonNote?'adm_fiche_palier_err_ecrit':'adm_fiche_toast_p'));
       if(viewStack.length)setView(viewStack.pop(),true);else setView('fiches',true);
     }catch(e){
       const err=document.getElementById('admFicheErr');

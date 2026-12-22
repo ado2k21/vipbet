@@ -1,6 +1,8 @@
 /* 16/12 puis 17/12 (James) : « total points NBA 1,70 plafond, total hors NBA 1,50 ».
    Appelle la VRAIE fonction du bot (extraireMarchesBasket) avec un faux match (valeurs fictives).
-   Totaux de points (match, domicile, extérieur) : <= 1,50 hors NBA, <= 1,70 en NBA.
+   22/12 (James / Muse) : plafonds portés à 1,60 hors NBA et 1,65 en NBA (les autres règles du 22/12 sont dans
+   lib/basket-v2.js, testées par basket-v2.test.js).
+   Totaux de points (match, domicile, extérieur) : <= 1,60 hors NBA, <= 1,65 en NBA.
    Victoires (vainqueur) : inchangées partout (jusqu'à 2,90). */
 const assert = require('assert');
 const bot = require('../netlify/functions/bot-generate-tickets-basket-background.js');
@@ -19,22 +21,24 @@ const odds = { bookmakers: [{ id: 8, bets: [
     { value: 'Over 150.5', odd: '1.40' }, { value: 'Under 150.5', odd: '2.80' },
     { value: 'Over 153.5', odd: '1.50' }, { value: 'Under 153.5', odd: '2.50' },
     { value: 'Over 155.5', odd: '1.51' }, { value: 'Under 155.5', odd: '2.40' },
+    { value: 'Over 157.5', odd: '1.60' }, { value: 'Under 157.5', odd: '2.25' },
+    { value: 'Over 158.5', odd: '1.65' }, { value: 'Under 158.5', odd: '2.20' },
     { value: 'Over 160.5', odd: '1.70' }, { value: 'Under 160.5', odd: '2.10' },
     { value: 'Over 165.5', odd: '1.71' }, { value: 'Under 165.5', odd: '2.05' } ] }
 ] }] };
 const totaux = r => r.filter(b => b.market === 'mk_basket_total').map(b => b.odd).sort();
 
-cas('plafonds exportés : 1,50 hors NBA, 1,70 NBA', () => {
-  assert.strictEqual(bot.PLAFOND_POINTS_HORS_NBA, 1.50);
-  assert.strictEqual(bot.PLAFOND_POINTS_NBA, 1.70);
+cas('plafonds exportés : 1,60 hors NBA, 1,65 NBA', () => {
+  assert.strictEqual(bot.PLAFOND_POINTS_HORS_NBA, 1.60);
+  assert.strictEqual(bot.PLAFOND_POINTS_NBA, 1.65);
 });
-cas('hors NBA : totaux 1,40 et 1,50 gardés ; 1,51, 1,70 et 1,71 refusés', () => {
+cas('hors NBA : totaux jusqu\'à 1,60 gardés ; 1,65, 1,70 et 1,71 refusés', () => {
   const r = bot.extraireMarchesBasket(odds, DATE, infos('Euroleague'), null);
-  assert.deepStrictEqual(totaux(r), [1.4, 1.5]);
+  assert.deepStrictEqual(totaux(r), [1.4, 1.5, 1.51, 1.6]);
 });
-cas('NBA : totaux jusqu\'à 1,70 gardés ; 1,71 refusé', () => {
+cas('NBA : totaux jusqu\'à 1,65 gardés ; 1,70 et 1,71 refusés', () => {
   const r = bot.extraireMarchesBasket(odds, DATE, infos('NBA'), null);
-  assert.deepStrictEqual(totaux(r), [1.4, 1.5, 1.51, 1.7]);
+  assert.deepStrictEqual(totaux(r), [1.4, 1.5, 1.51, 1.6, 1.65]);
 });
 cas('victoire 1,80 : toujours proposée, NBA comme hors NBA (inchangé)', () => {
   for (const l of ['NBA', 'Euroleague']) {
@@ -44,7 +48,7 @@ cas('victoire 1,80 : toujours proposée, NBA comme hors NBA (inchangé)', () => 
 });
 cas('« nba » en minuscules / espaces : reconnu comme NBA', () => {
   const r = bot.extraireMarchesBasket(odds, DATE, infos('  nba '), null);
-  assert.ok(totaux(r).includes(1.7));
+  assert.ok(totaux(r).includes(1.65));
 });
 
 console.log(`\n${ok} cas OK`);
