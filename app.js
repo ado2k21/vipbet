@@ -14513,7 +14513,9 @@ window.VB_statsPronosHtml=function(st,titre,note,lib){
     const sport=f.sport==='basket'?'basket':'foot';
     const code='MUSE'+hms+'-'+f.date+(sport==='basket'?'-BASKET-R1':'-FOOT-R1'+(f.palier===2?'-P2':''));
     // Confiance : chance annoncée par les cotes (marge du bookmaker retirée, ~6 %).
-    const confiance=Math.max(1,Math.min(99,Math.round(100*legs.reduce((a,l)=>a*Math.min(0.97,1.06/Number(l.odd)),1))));
+    // 22/12 (James) : même calcul que le bot basket = moyenne des chances de chaque match (1/cote), pas la chance que tous passent
+    // ensemble (6 matchs à 9,18 affichaient 15 % contre 57-72 % pour le bot). Fiche MUSE du 22/12 corrigée en base : 15 -> 69.
+    const confiance=Math.max(1,Math.min(99,Math.round(100*legs.reduce((a,l)=>a+1/Number(l.odd),0)/legs.length)));
     museEtat.enCours[fi]=true;
     const btn=document.querySelector('[data-musepub="'+fi+'"]');if(btn)btn.disabled=true;
     montrer('');
