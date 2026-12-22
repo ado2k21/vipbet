@@ -658,6 +658,13 @@ details p{
 .admf-stat-custom{display:flex;gap:10px;margin:10px 0 4px}
 .admf-stat-custom .field{flex:1;min-width:0;margin:0}
 .admf-filters{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0 4px}
+/* 22/12 : barre compacte au-dessus de la liste (date sur la même ligne que les filtres, synchro en 1 ligne) */
+.admf-barre{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:4px 0 12px;padding:10px 0 0;border-top:1px solid rgba(244,243,237,.08)}
+.admf-barre .field{display:flex;flex-direction:row;align-items:center;gap:8px;margin:0;flex:0 0 auto}
+.admf-barre .field .field-lbl{margin:0}
+.admf-barre .field input{width:auto;min-width:0;padding:8px 10px;font-size:13.5px}
+.admf-barre .admf-filters{margin:0}
+.admf-barre .admf-sync{flex:0 0 100%;margin:0}
 .admf-chip{
   padding:6px 13px;border-radius:999px;border:1px solid rgba(244,243,237,.09);
   background:transparent;color:var(--gris);font-size:11.5px;font-weight:700;
@@ -699,7 +706,13 @@ details p{
 /* 21/12 : interrupteurs « Publication automatique » */
 .adm-pause{border:1px solid rgba(233,198,91,.35);border-radius:14px;margin:12px 0 0;background:rgba(12,20,40,.6)}
 .adm-pause-h{display:flex;align-items:center;gap:8px;width:100%;background:none;border:0;color:#F4F3ED;font:inherit;font-weight:800;font-size:14.5px;padding:12px 14px;cursor:pointer;text-align:left}
-.adm-pause-resume{flex:1;font-weight:600;font-size:12px;color:#F2A93B;text-align:right}
+.adm-pause-h{flex-wrap:wrap}
+.adm-pause-h > span:first-child{flex:1}
+/* 22/12 : résumé en petites pastilles SOUS le titre (une par palier éteint) */
+.adm-pause-resume{order:3;flex:0 0 100%;display:flex;flex-wrap:wrap;gap:6px;font-weight:600;font-size:11.5px;text-align:left}
+.adm-pause-resume:empty{display:none}
+.adm-pause-chip{white-space:nowrap;padding:4px 9px;border-radius:999px;color:#F2A93B;background:rgba(242,169,59,.10);border:1px solid rgba(242,169,59,.35)}
+.adm-pause-chip.sans{color:#FF7A7A;background:rgba(255,107,107,.10);border-color:rgba(255,107,107,.40)}
 .adm-pause-chev{transition:transform .2s}
 .adm-pause-h[aria-expanded="true"] .adm-pause-chev{transform:rotate(180deg)}
 .adm-pause-corps{padding:0 14px 12px}
@@ -1128,6 +1141,13 @@ body:has(:is(.authpage,.dash,.legalpage,.faqpage).open) :is(.lp-nav,.ticker,.lp-
 .field textarea{resize:vertical;min-height:76px;line-height:1.5}
 /* 21/12 — « Coller une fiche » (message de Muse), admin seulement */
 .field textarea.muse-texte{font-family:var(--mono);font-size:12px;min-height:150px}
+/* 22/12 (James) : bouton « Coller » / « Changer » DANS le cadre du message de Muse */
+.muse-zone{position:relative;display:block}
+.field textarea.muse-texte{padding-bottom:46px}
+.muse-coller{position:absolute;right:8px;bottom:8px;border:1px solid rgba(46,212,127,.55);background:#0F2A22;color:#2ED47F;font:600 13px/1 var(--sans,inherit);border-radius:9px;padding:9px 12px;cursor:pointer}
+.muse-coller.chg{border-color:rgba(233,196,106,.55);background:#2A2412;color:#E9C46A}
+.muse-coller:disabled{opacity:.5}
+.adm-pause-ok{display:none;margin:8px 0 0;padding:9px 11px;border-radius:9px;background:rgba(46,212,127,.10);border:1px solid rgba(46,212,127,.35);color:#2ED47F;font-size:12.5px;line-height:1.45}
 .muse-card{background:#0D1530;border:1px solid rgba(244,243,237,.08);border-radius:18px;padding:14px 14px 16px;margin:0 0 14px}
 .muse-card-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px}
 .muse-card-h b{font-size:15px}
@@ -1140,7 +1160,8 @@ body:has(:is(.authpage,.dash,.legalpage,.faqpage).open) :is(.lp-nav,.ticker,.lp-
 .muse-msg{font-size:12px;margin-top:5px;line-height:1.4}.muse-msg.g{color:var(--vert-vif)}.muse-msg.o{color:#E9C46A}.muse-msg.r{color:#FF6B6B}
 .muse-choix{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
 .muse-choix button{border:1px solid rgba(233,196,106,.5);color:#E9C46A;background:transparent;border-radius:10px;padding:6px 9px;font-size:12px;cursor:pointer;text-align:left}
-.muse-choix button.on{background:rgba(233,196,106,.18)}
+.muse-choix button.on{background:rgba(46,212,127,.14);border-color:rgba(46,212,127,.7);color:#2ED47F;font-weight:600}
+.muse-choix button.on.man{background:rgba(233,196,106,.18);border-color:rgba(233,196,106,.7);color:#E9C46A}
 .muse-tot{display:flex;justify-content:space-between;border-top:1px solid rgba(244,243,237,.1);padding-top:10px;margin-top:2px;font-family:var(--mono);font-size:13px}
 .muse-sum{border-radius:12px;padding:10px 12px;font-size:12.5px;line-height:1.5;margin-top:10px}
 .muse-sum.r{background:rgba(255,92,92,.08);color:#FFB1B1}.muse-sum.g{background:rgba(46,212,127,.08);color:#A9F1CB}.muse-sum.o{background:rgba(233,196,106,.08);color:#F1DCA4}
@@ -6610,6 +6631,25 @@ html[lang=en] .authpage:not(:has(#authModeLogin.on)) .wiz-head:has(.wiz-node:nth
           <button type="button" class="hf-reset" id="admHistReset" data-i18n="hf_reset">Reyinisyalize</button>
         </div>
       </div>
+      <!-- 21/12 (James) : interrupteurs « Publication automatique » par type et par date (table bot_pause_publication) -->
+      <div class="adm-pause" id="admPause">
+        <button type="button" class="adm-pause-h" id="admPauseToggle" aria-expanded="false"><span data-i18n="adm_pause_h">Publication automatique</span><span class="adm-pause-resume" id="admPauseResume"></span><span class="adm-pause-chev" aria-hidden="true">▾</span></button>
+        <div class="adm-pause-corps" id="admPauseCorps" hidden>
+          <p class="adm-pause-p" data-i18n="adm_pause_p">Auto = publiée dès sa création. Éteint = créée comme avant mais cachée : publiez la vôtre (ou celle du bot) avant 21:00 ; sinon, à 21:00, la fiche du bot se publie seule.</p>
+          <label class="adm-pause-date"><span data-i18n="adm_pause_date">Date des matchs</span> <input type="date" id="admPauseDate"></label>
+          <div id="admPauseListe"></div>
+          <div class="adm-pause-err" id="admPauseErr" role="alert"></div>
+          <div class="adm-pause-ok" id="admPauseOk" role="status"></div>
+          <p class="adm-pause-note" data-i18n="adm_pause_note">Foot : fiches créées la veille vers 18h30 (choisissez avant). Basket : créée le jour même vers 13h. Publier une fiche ne remet jamais un réglage sur Auto : vous seul le changez.</p>
+        </div>
+      </div>
+      <button type="button" class="btn btn-or" id="admFichesNew" style="width:100%;margin:12px 0 8px" data-i18n="adm_fiches_new">+ Nouvelle fiche</button>
+      <button type="button" class="btn btn-or-soft" id="admMuseBtn" style="width:100%;margin:0 0 8px" data-i18n="adm_muse_btn">Coller une fiche (Muse)</button>
+      <button type="button" class="btn btn-or" id="admFicheGenererBtn" style="width:100%;margin:0 0 8px"><svg class="ic adm-gen-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4.5 13.5H12L11 22l8.5-11.5H12Z"/></svg><span data-i18n="adm_fiche_gen_btn">GÉNÉRER FICHE</span></button>
+      <button type="button" class="btn btn-or-soft" id="admFicheGenererExactBtn" style="width:100%;margin:0 0 8px"><svg class="ic adm-gen-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.8"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg><span data-i18n="adm_fiche_gen_exact_btn">GÉNÉRER SCORE EXACT</span></button>
+      <button type="button" class="btn btn-or-soft" id="admFicheGenererBasketBtn" style="width:100%;margin:0 0 14px"><svg class="ic adm-gen-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/><path d="M5.6 5.6c3.2 3.4 3.2 9.4 0 12.8M18.4 5.6c-3.2 3.4-3.2 9.4 0 12.8"/></svg><span data-i18n="adm_fiche_gen_basket_submit">GÉNÉRER FICHE BASKETBALL</span></button>
+      <!-- 22/12 (James) : date + filtres + synchro déplacés SOUS les boutons, juste au-dessus de la liste qu'ils filtrent ; version compacte -->
+      <div class="admf-barre" id="admFichesBarre">
       <label class="field"><span class="field-lbl" data-i18n="adm_fiches_date_lbl">Dat</span>
         <input type="date" id="admFichesDate"></label>
       <div class="admf-filters" id="admFichesFilters">
@@ -6619,22 +6659,7 @@ html[lang=en] .authpage:not(:has(#authModeLogin.on)) .wiz-head:has(.wiz-node:nth
         <button type="button" class="admf-chip" data-fstatus="lost" data-i18n="adm_fiches_f_lost">Pèdi</button>
       </div>
       <div id="admFichesSync" class="admf-sync"></div>
-      <!-- 21/12 (James) : interrupteurs « Publication automatique » par type et par date (table bot_pause_publication) -->
-      <div class="adm-pause" id="admPause">
-        <button type="button" class="adm-pause-h" id="admPauseToggle" aria-expanded="false"><span data-i18n="adm_pause_h">Publication automatique</span><span class="adm-pause-resume" id="admPauseResume"></span><span class="adm-pause-chev" aria-hidden="true">▾</span></button>
-        <div class="adm-pause-corps" id="admPauseCorps" hidden>
-          <p class="adm-pause-p" data-i18n="adm_pause_p">Auto = publiée dès sa création. Éteint = créée comme avant mais cachée : publiez la vôtre (ou celle du bot) avant 21:00 ; sinon, à 21:00, la fiche du bot se publie seule.</p>
-          <label class="adm-pause-date"><span data-i18n="adm_pause_date">Date des matchs</span> <input type="date" id="admPauseDate"></label>
-          <div id="admPauseListe"></div>
-          <div class="adm-pause-err" id="admPauseErr" role="alert"></div>
-          <p class="adm-pause-note" data-i18n="adm_pause_note">Foot : fiches créées la veille vers 18h30 (choisissez avant). Basket : créée le jour même vers 13h. Publier une fiche ne remet jamais un réglage sur Auto : vous seul le changez.</p>
-        </div>
       </div>
-      <button type="button" class="btn btn-or" id="admFichesNew" style="width:100%;margin:12px 0 8px" data-i18n="adm_fiches_new">+ Nouvelle fiche</button>
-      <button type="button" class="btn btn-or-soft" id="admMuseBtn" style="width:100%;margin:0 0 8px" data-i18n="adm_muse_btn">Coller une fiche (Muse)</button>
-      <button type="button" class="btn btn-or" id="admFicheGenererBtn" style="width:100%;margin:0 0 8px"><svg class="ic adm-gen-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4.5 13.5H12L11 22l8.5-11.5H12Z"/></svg><span data-i18n="adm_fiche_gen_btn">GÉNÉRER FICHE</span></button>
-      <button type="button" class="btn btn-or-soft" id="admFicheGenererExactBtn" style="width:100%;margin:0 0 8px"><svg class="ic adm-gen-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.8"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg><span data-i18n="adm_fiche_gen_exact_btn">GÉNÉRER SCORE EXACT</span></button>
-      <button type="button" class="btn btn-or-soft" id="admFicheGenererBasketBtn" style="width:100%;margin:0 0 14px"><svg class="ic adm-gen-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/><path d="M5.6 5.6c3.2 3.4 3.2 9.4 0 12.8M18.4 5.6c-3.2 3.4-3.2 9.4 0 12.8"/></svg><span data-i18n="adm_fiche_gen_basket_submit">GÉNÉRER FICHE BASKETBALL</span></button>
       <div id="admFichesBody"></div>
     </div>
 
@@ -6660,7 +6685,9 @@ html[lang=en] .authpage:not(:has(#authModeLogin.on)) .wiz-head:has(.wiz-node:nth
           <pre id="admMuseListeTexte" style="white-space:pre-wrap;font-size:11.5px;line-height:1.5;background:#0B1126;border-radius:10px;padding:10px;margin:6px 0 0;max-height:260px;overflow:auto;user-select:all"></pre></details>
       </div>
       <label class="field"><span class="field-lbl" data-i18n="adm_muse_lbl">Message de Muse</span>
-        <textarea id="admMuseTexte" class="muse-texte" rows="8" spellcheck="false" autocomplete="off" placeholder="FICHE 22/12 · PALIER 1&#10;Chelsea - Liverpool | 15:00 | Premier League (Angleterre) | Total buts | Plus de 1.5 | 1.28&#10;COTE TOTALE : 2.10"></textarea></label>
+        <span class="muse-zone"><textarea id="admMuseTexte" class="muse-texte" rows="8" spellcheck="false" autocomplete="off" placeholder="FICHE 22/12 · PALIER 1&#10;Chelsea - Liverpool | 15:00 | Premier League (Angleterre) | Total buts | Plus de 1.5 | 1.28&#10;COTE TOTALE : 2.10"></textarea>
+        <button type="button" class="muse-coller" id="admMuseColler" data-i18n="adm_muse_coller">📋 Coller</button></span></label>
+      <div id="admMuseCollerMsg" role="status" style="display:none;font-size:12.5px;margin:6px 0 0;line-height:1.4;color:#E9C46A"></div>
       <button type="button" class="btn btn-outline" id="admMuseVerifier" style="width:100%;margin:10px 0 14px" data-i18n="adm_muse_verifier">Vérifier la fiche</button>
       <div id="admMuseErr" class="field-err" style="display:none;margin:0 0 10px"></div>
       <div id="admMuseResultat"></div>
@@ -6762,7 +6789,7 @@ html[lang=en] .authpage:not(:has(#authModeLogin.on)) .wiz-head:has(.wiz-node:nth
       <div class="ov-head">
         <div>
           <h2 data-i18n="adm_avis_h">Avi abòne</h2>
-          <p data-i18n="adm_avis_p">Prèv gen abòne yo voye. Okenn avi pa pibliye san ou pa di « Wi ».</p>
+          <p data-i18n="adm_avis_p">Preuves envoyées par les abonnés. Aucun avis n'est publié sans votre « Oui ».</p>
         </div>
         <div class="ov-head-act"><button type="button" class="ov-refresh" id="admAvisRefresh"><span data-i18n="adm_refresh">Rafrechi</span></button></div>
       </div>
@@ -7116,6 +7143,6 @@ html[lang=en] .authpage:not(:has(#authModeLogin.on)) .wiz-head:has(.wiz-node:nth
     </div>
   </div>
 </div>
-<script src="app.js?v=20261222b"></script>
+<script src="app.js?v=20261222c"></script>
 </body>
 </html>
