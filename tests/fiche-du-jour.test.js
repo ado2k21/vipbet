@@ -110,6 +110,18 @@ function verifierDeuxPaliers(r, jour, opts) {
     assert.ok(x.odd <= 1.65 + 1e-9, `${jour} : palier 1, ${x.pick} à ${x.odd} (> 1,65)`); }));
   // 19/12 : palier 2 — jamais deux victoires.
   petites.filter(f => /-FOOT-(R1-P2|R2)$/.test(f.code)).forEach(f => assert.ok(f.vict.length <= 1, `${jour} : palier 2 avec ${f.vict.length} victoires`));
+  // 20/12 : palier 2 — au plus 2 pronostics hauts (victoire, BTTS, plus/moins de 2,5), sauf filet signalé.
+  if (!r.filetHauts2) petites.filter(f => /-FOOT-(R1-P2|R2)$/.test(f.code)).forEach(f => assert.ok(f.hauts <= 2, `${jour} : palier 2 avec ${f.hauts} pronostics hauts (${f.types})`));
+  // 21/12 (règles de Muse) : paliers 1 et 2 — chaque pronostic à 2,00 au plus (victoire 2,20) ; palier 2 en 4 matchs au moins.
+  petites.forEach(f => f.surs.forEach((x, i) => assert.ok(x.odd <= (f.types[i] === '1x2' ? 2.20 : 2.00) + 1e-9, `${jour} : ${f.code}, ${x.pick} à ${x.odd}`)));
+  petites.filter(f => /-FOOT-(R1-P2|R2)$/.test(f.code)).forEach(f => assert.ok(f.legs >= 4, `${jour} : palier 2 en ${f.legs} matchs`));
+  // 21/12 (test de 30 jours, version B) : paliers 1 et 2 — aucun « buts extérieur », aucune victoire extérieure au-dessus de 1,40.
+  petites.forEach(f => f.surs.forEach((x, i) => { assert.ok(!/^Extérieur :/.test(x.pick), `${jour} : ${f.code}, ${x.pick} (buts extérieur)`);
+    assert.ok(!(/Victoire : Away/.test(x.pick) && x.odd > 1.40 + 1e-9), `${jour} : ${f.code}, ${x.pick} à ${x.odd}`); }));
+  // 21/12 : palier 2 en style classique seulement.
+  const st2b = (r.styles || []).find(s => /^Palier 2/.test(s));
+  // Filet gardé : si aucune fiche classique n'est possible, la version variée est prise (« varie (secours) ») -> jamais un jour sans fiche.
+  if (st2b) assert.ok(/: (classique|varie \(secours\))/.test(st2b), `${jour} : palier 2 en style ${st2b}`);
   // 19/12 : palier 1 en 3 matchs — que des pronostics sûrs (aucun haut : victoire, BTTS, plus/moins de 2,5).
   petites.filter(f => /-FOOT-R1$/.test(f.code) && f.legs >= 3).forEach(f => assert.strictEqual(f.hauts, 0, `${jour} : palier 1 en 3 matchs avec ${f.types}`));
   // Un match n'est jamais dans deux fiches normales.
@@ -138,7 +150,9 @@ cas('30 jours riches fictifs : deux paliers (comme avant) + grosse cote ; le pal
     const jour = '2027-01-' + String(1 + i).padStart(2, '0');
     const r = lancerJour(jour, 24);
     assert.strictEqual(r.ficheDuJour, null, `${jour} : la fiche du jour est éteinte`);
-    const v = verifierDeuxPaliers(r, jour);
+    // 21/12 (test de 30 jours, version B) : palier 2 classique TOUS les jours, sans buts extérieur ni victoire extérieure
+    // > 1,40, au plus 2 risqués : il peut rester sous la cote tirée (jamais sous 4), comme sur les vrais jours (14/12).
+    const v = verifierDeuxPaliers(r, jour, { sousViseePermis: true });
     // Matchs inventés aux cotes très serrées (beaucoup de 1,30) : la grosse cote n'y passe pas toujours 16 (vérifiée sur le vrai jour).
     if (v.grosse) assert.ok(v.grosse.legs >= 2 && v.grosse.legs <= 12, `${jour} : grosse cote en ${v.grosse.legs} matchs`);
     if (v.petites.length === 2) deux++;
@@ -368,7 +382,7 @@ function simulerUnJour(jour, nbMatchs, fichierReel) {
     await b.handler({ queryStringParameters: { token: 'jeton-fictif' } });
     console.log = logOrig;
     const fdj = logStats && logStats.ficheDuJour;
-    process.stdout.write(JSON.stringify({ vise: fdj ? fdj.vise : null, ficheDuJour: fdj || null, palier3: logStats && logStats.palier3, palier12: (logStats && logStats.palier12) || null, styles: logStats && logStats.stylesPaliers, cibles: logStats && logStats.ciblesDuJour, classiqueRepli: logStats && logStats.classiqueRepli,
+    process.stdout.write(JSON.stringify({ vise: fdj ? fdj.vise : null, ficheDuJour: fdj || null, palier3: logStats && logStats.palier3, palier12: (logStats && logStats.palier12) || null, styles: logStats && logStats.stylesPaliers, cibles: logStats && logStats.ciblesDuJour, classiqueRepli: logStats && logStats.classiqueRepli, filetHauts2: logStats && logStats.palier2FiletHauts,
       fiches: fiches.map(f => ({ code: f.t.code, cote: Number(f.t.total_odd), legs: f.legs.length, fids: f.legs.map(l => l.fixture_id), odds: f.legs.map(l => Number(l.odd)), vict: f.legs.filter(l => l.market === 'mk_1x2').map(l => Number(l.odd)), hauts: f.legs.filter(l => b.estHautParNature(l)).length, surs: f.legs.map(l => ({ pick: l.pick, odd: Number(l.odd), plafond: b.plafondSurPalier12(l) })), p25: f.legs.filter(l => /^Plus de 2\.5/.test(l.pick)).map(l => Number(l.odd)), types: f.legs.map(l => l.market === 'mk_total_buts' ? (/^Moins/.test(l.pick) ? 'Moins' : 'Plus') : l.market.replace('mk_', '')) })) }) + '\n');
   })().catch(e => { process.stderr.write(String(e && e.stack || e)); process.exit(1); });
 }
