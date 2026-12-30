@@ -116,7 +116,7 @@ const ODDS = { bookmakers: [{ bets: [{ id: 12, values: [{ value: 'Home/Draw', od
       const rep = b => ({ ok: true, status: 200, json: async () => b, text: async () => JSON.stringify(b) });
       if (u.includes('cle=eq.fixtures:2026-12-22')) return rep([{ payload: LISTE }]);
       if (u.includes('cle=eq.odds:102')) return rep([{ payload: ODDS }]);
-      if (u.includes('/ticket_legs?') && u.includes('fixture_id=not.is.null')) return rep([
+      if (u.includes('/ticket_legs?') && u.includes('tickets!inner(code,play_date,published,sport,bot_type)')) return rep([
         { fixture_id: 105, market: 'mk_double_chance', pick: 'Double chance : X1', tickets: { code: 'BOT-2026-12-22-FOOT-R1', published: true } },
         { fixture_id: 101, market: 'mk_total_buts', pick: 'Moins de 1.5 buts', tickets: { code: 'BOT-2026-12-22-FOOT-R1-P2', published: false } }]);
       if (u.includes('/tickets?') && u.includes('code=like.MUSE*')) return rep([{ code: 'MUSE101500-2026-12-22-FOOT-R1', published: true, created_at: '2026-12-22T20:15:00Z', legs_count: 3 }]);
@@ -134,10 +134,98 @@ const ODDS = { bookmakers: [{ bets: [{ id: 12, values: [{ value: 'Home/Draw', od
     assert.strictEqual(r3.fiches[0].coteTotale, 2.13);   // 1.22 × 1.75 = 2.135 -> 2.13 (même calcul que l'écran)
     const r2 = await fn.verifier('FICHE 22/12 · PALIER 1\nReal Madrid - Sevilla | 15:00 | La Liga (Espagne) | Double chance | 1X | 1.25\nChelsea - Liverpool | 15:00 | Premier League (Angleterre) | Total buts | Plus de 1.5 | 1.28', new Date('2026-12-22T20:30:00Z'));
     const m0 = r2.fiches[0].lignes[0].messages, m1 = r2.fiches[0].lignes[1].messages;
-    assert.ok(m0.some(m => m.type === 'meme' && /Même pronostic déjà dans la fiche AUTO palier 1$/.test(m.texte)), JSON.stringify(m0));
+    // 25/12 (James) : MÊME pronostic déjà publié -> ERREUR qui bloque (plus un simple avertissement orange).
+    const e0 = r2.fiches[0].lignes[0].erreurs;
+    assert.ok(e0.some(e => /même prono déjà publié \(fiche AUTO palier 1\) — à retirer/.test(e)), JSON.stringify(e0));
+    assert.ok(!m0.some(m => m.type === 'meme'));
     assert.ok(m1.some(m => m.type === 'contraire' && m.niveau === 'rouge' && /fiche AUTO palier 2 \(CACHÉE/.test(m.texte) && /Moins de 1.5 buts/.test(m.texte)), JSON.stringify(m1));
     assert.deepStrictEqual(r2.fiches[0].dejaMuse, [{ heure: '15:15', matchs: 3, publiee: true }]);   // fiche MUSE palier 1 déjà là ce jour-là
     assert.ok(r2.fiches[0].lignes[1].erreurs.some(e => /déjà commencé/.test(e)));
+  });
+  await cas('23/12 : match INVERSÉ -> choix à toucher, pronostic CONVERTI (X2 -> X1, 1 <-> 2, buts d\'une équipe) et contrôles faits avec le pari converti', async () => {
+    const P = (market, pick) => M.inverserPari(market, pick);
+    assert.deepStrictEqual(P('mk_double_chance', 'Double chance : X2'), { market: 'mk_double_chance', pick: 'Double chance : X1', change: true });
+    assert.deepStrictEqual(P('mk_double_chance', 'Double chance : X1'), { market: 'mk_double_chance', pick: 'Double chance : X2', change: true });
+    assert.deepStrictEqual(P('mk_double_chance', 'Double chance : 12'), { market: 'mk_double_chance', pick: 'Double chance : 12', change: false });
+    assert.deepStrictEqual(P('mk_1x2', 'Victoire : Away'), { market: 'mk_1x2', pick: 'Victoire : Home', change: true });
+    assert.deepStrictEqual(P('mk_basket_1x2', 'Victoire : Home'), { market: 'mk_basket_1x2', pick: 'Victoire : Away', change: true });
+    assert.deepStrictEqual(P('mk_total_domicile', 'Domicile : Plus de 0.5 buts'), { market: 'mk_total_exterieur', pick: 'Extérieur : Plus de 0.5 buts', change: true });
+    assert.deepStrictEqual(P('mk_basket_total_exterieur', 'Extérieur : Moins de 110.5 points'), { market: 'mk_basket_total_domicile', pick: 'Domicile : Moins de 110.5 points', change: true });
+    ['Plus de 2.5 buts', 'Moins de 3.5 buts'].forEach(x => assert.deepStrictEqual(P('mk_total_buts', x), { market: 'mk_total_buts', pick: x, change: false }));
+    assert.strictEqual(P('mk_btts', 'Les deux équipes marquent : Non').change, false);
+    assert.strictEqual(P('mk_inconnu', 'X'), null);
+    // Le pari converti gagne EXACTEMENT quand le pari d'origine gagne avec le score retourné (0-0 à 6-6).
+    [['mk_1x2', 'Victoire : Home'], ['mk_1x2', 'Victoire : Away'], ['mk_double_chance', 'Double chance : X1'], ['mk_double_chance', 'Double chance : X2'], ['mk_double_chance', 'Double chance : 12'],
+     ['mk_total_buts', 'Plus de 2.5 buts'], ['mk_btts', 'Les deux équipes marquent : Oui'], ['mk_total_domicile', 'Domicile : Plus de 0.5 buts'], ['mk_total_exterieur', 'Extérieur : Moins de 1.5 buts']]
+      .forEach(([market, pick]) => { const c = P(market, pick); for (let h = 0; h <= 6; h++) for (let a = 0; a <= 6; a++)
+        assert.strictEqual(M.gagne(c.market, c.pick, h, a), M.gagne(market, pick, a, h), `${pick} ${h}-${a}`); });
+    global.fetch = async (url) => {
+      const u = decodeURIComponent(String(url));
+      const rep = b => ({ ok: true, status: 200, json: async () => b, text: async () => JSON.stringify(b) });
+      if (u.includes('cle=eq.fixtures:2026-12-22')) return rep([{ payload: LISTE }]);
+      if (u.includes('/ticket_legs?') && u.includes('tickets!inner(code,play_date,published,sport,bot_type)')) return rep([
+        { fixture_id: 101, market: 'mk_total_buts', pick: 'Moins de 1.5 buts', tickets: { code: 'BOT-2026-12-22-FOOT-R1-P2', published: false } }]);
+      return rep([]);
+    };
+    const r = await fn.verifier('FICHE 22/12 · PALIER 1\nLiverpool - Chelsea | 15:00 | Premier League (Angleterre) | Double chance | X2 | 1.30\nLiverpool - Chelsea | 15:00 | Premier League (Angleterre) | Total buts | Plus de 1.5 | 1.28', new Date('2026-12-21T23:30:00Z'));
+    const [i1, i2] = r.fiches[0].lignes;
+    assert.strictEqual(i1.statut, 'inverse'); assert.deepStrictEqual(i1.erreurs, []);   // plus une erreur rouge : un choix à toucher
+    assert.strictEqual(i1.match.label, 'Chelsea — Liverpool');
+    assert.deepStrictEqual(i1.inverse, { market: 'mk_double_chance', pick: 'Double chance : X1', change: true });
+    assert.strictEqual(i1.pick, 'Double chance : X2');   // l'original reste (si « Aucun » : règlement à la main avec le texte de Muse)
+    assert.ok(i2.messages.some(m => m.type === 'contraire'), JSON.stringify(i2.messages));   // déjà publié / contraire aussi vérifié
+  });
+  await cas('28/12 : nom des fiches du bot = VRAI palier (bot_type), pas le compteur du code', async () => {
+    assert.strictEqual(M.nomFiche('BOT-2026-12-23-FOOT-R1-P2', 'fr', 'foot_p3'), 'fiche AUTO palier 3');
+    assert.strictEqual(M.nomFiche('BOT-2026-12-23-FOOT-R1-P2', 'fr'), 'fiche AUTO palier 2');
+    assert.strictEqual(M.nomFiche('BOT-2026-12-22-FOOT-R1-P3', 'fr'), 'fiche AUTO palier 3');
+    assert.strictEqual(M.nomFiche('BOT-2026-12-23-FOOT-R3-EXACT', 'fr', 'foot_exact'), M.nomFiche('BOT-2026-12-23-FOOT-R3-EXACT', 'fr'));
+    assert.strictEqual(M.nomFiche('MUSE185741-2026-12-25-FOOT-R1-P2', 'fr'), 'fiche MUSE palier 2');
+  });
+  await cas('25/12 : MÊME match + MÊME pronostic déjà publié SANS numéro de match (API suspendue) -> erreur qui bloque ; même match dans P1 et P2 collées ensemble -> erreur', async () => {
+    global.fetch = async (url) => {
+      const u = decodeURIComponent(String(url));
+      const rep = b => ({ ok: true, status: 200, json: async () => b, text: async () => JSON.stringify(b) });
+      if (u.includes('/ticket_legs?') && u.includes('tickets!inner(code,play_date,published,sport,bot_type)')) return rep([
+        { fixture_id: null, match_label: 'Maccabi Netanya — Hapoel Kfar Saba', market: 'mk_1x2', pick: 'Victoire : Home', tickets: { code: 'MUSE185722-2026-12-25-FOOT-R1', published: true } },
+        { fixture_id: null, match_label: 'Persepolis — Chadormalu', market: 'mk_1x2', pick: 'Victoire : Home', tickets: { code: 'MUSE185722-2026-12-25-FOOT-R1', published: true } }]);
+      return rep([]);   // aucune liste de matchs (API suspendue)
+    };
+    const r = await fn.verifier('FICHE 25/12 · PALIER 2\nMaccabi Netanya - Hapoel Kfar Saba | 07:00 | Ligue (Israël) | Victoire | Domicile | 1.40\nChadormalu - Persepolis | 07:45 | Ligue (Iran) | Victoire | Extérieur | 1.50\nStade Tunisien - JS Omrane | 08:00 | Ligue 1 (Tunisie) | Victoire | Domicile | 1.45', new Date('2026-12-24T23:00:00Z'));
+    const [a, b2, c] = r.fiches[0].lignes;
+    assert.strictEqual(a.statut, 'introuvable');
+    assert.ok(a.erreurs.some(e => /même prono déjà publié \(fiche MUSE palier 1\)/.test(e)), JSON.stringify(a.erreurs));
+    assert.ok(b2.erreurs.some(e => /même prono déjà publié/.test(e)), 'match écrit dans l\'autre sens, même pari (Extérieur = Persepolis) : ' + JSON.stringify(b2.erreurs));
+    assert.deepStrictEqual(c.erreurs, []);   // match différent : rien
+    // Pronostic contraire sur le même match (sans numéro) : rouge, jamais bloquant.
+    const r2 = await fn.verifier('FICHE 25/12 · PALIER 2\nMaccabi Netanya - Hapoel Kfar Saba | 07:00 | Ligue (Israël) | Double chance | X2 | 1.40', new Date('2026-12-24T23:00:00Z'));
+    assert.deepStrictEqual(r2.fiches[0].lignes[0].erreurs, []);
+    assert.ok(r2.fiches[0].lignes[0].messages.some(m => m.type === 'contraire' && m.niveau === 'rouge'));
+    // P1 et P2 collées ENSEMBLE avec le même match (rien encore en base) : erreur doublon.
+    global.fetch = async () => ({ ok: true, status: 200, json: async () => [], text: async () => '[]' });
+    const r3 = await fn.verifier('FICHE 25/12 · PALIER 1\nCong An Ha Noi - Bac Ninh | 07:15 | V-League (Vietnam) | Victoire | Domicile | 1.40\nCOTE TOTALE : 1.40\n\nFICHE 25/12 · PALIER 2\nCong An Ha Noi - Bac Ninh | 07:15 | V-League (Vietnam) | Victoire | Domicile | 1.40', new Date('2026-12-24T23:00:00Z'));
+    assert.deepStrictEqual(r3.fiches[0].lignes[0].erreurs, []);
+    assert.ok(r3.fiches[1].lignes[0].erreurs.some(e => /Cong An Ha Noi — Bac Ninh déjà à la ligne 2/.test(e)), JSON.stringify(r3.fiches[1].lignes[0].erreurs));
+  });
+  await cas('28/12 : nom proche -> déjà publié / contraire contrôlé POUR CHAQUE match proposé (montré après le choix)', async () => {
+    global.fetch = async (url) => {
+      const u = decodeURIComponent(String(url));
+      const rep = b => ({ ok: true, status: 200, json: async () => b, text: async () => JSON.stringify(b) });
+      if (u.includes('cle=eq.fixtures:2026-12-22')) return rep([{ payload: LISTE }]);
+      if (u.includes('/ticket_legs?') && u.includes('bot_type')) return rep([{ fixture_id: 103, match_label: 'Manchester United — Everton', market: 'mk_1x2', pick: 'Victoire : Home', tickets: { code: 'BOT-2026-12-22-FOOT-R1-P2', published: true, bot_type: 'foot_p3' } }]);
+      return rep([]);
+    };
+    const ligne = async p => (await fn.verifier('FICHE 22/12 · PALIER 1\nManchester - Everton | 10:30 | Premier League (Angleterre) | ' + p + ' | 1.40', new Date('2026-12-21T23:00:00Z'))).fiches[0].lignes[0];
+    const a = await ligne('Victoire | Domicile');
+    assert.strictEqual(a.statut, 'choix'); assert.deepStrictEqual(a.erreurs, []);   // rien avant le choix
+    const c103 = a.candidats.find(c => c.id === 103), c104 = a.candidats.find(c => c.id === 104);
+    assert.ok(c103.deja.erreurs.some(e => /même prono déjà publié \(fiche AUTO palier 3\)/.test(e)), JSON.stringify(c103.deja));
+    assert.deepStrictEqual(c104.deja, { erreurs: [], messages: [] });
+    assert.ok(a.dejaManuel && Array.isArray(a.dejaManuel.erreurs));
+    const b = await ligne('Double chance | X2');
+    const d103 = b.candidats.find(c => c.id === 103);
+    assert.deepStrictEqual(d103.deja.erreurs, []);
+    assert.ok(d103.deja.messages.some(m => m.type === 'contraire' && m.niveau === 'rouge'));
   });
   await cas('21/12 : gagne() = règlement automatique, score par score (0-0 à 6-6), pour chaque pronostic', () => {
     const picks = [['mk_1x2', 'Victoire : Home'], ['mk_1x2', 'Victoire : Away'], ['mk_double_chance', 'Double chance : X1'], ['mk_double_chance', 'Double chance : X2'], ['mk_double_chance', 'Double chance : 12'],
@@ -174,7 +262,7 @@ const ODDS = { bookmakers: [{ bets: [{ id: 12, values: [{ value: 'Home/Draw', od
     assert.ok(/Liy 2 : lè « 25:00 » pa li/.test(e) && /se pa yon mache ki otorize/.test(e), e);
     assert.ok(/^Line 2: time/.test(M.lireMessage('FICHE 22/12 · PALIER 1\nA - B | 25:00 | L | Double chance | 1X', '2026-12-21', 'en').fiches[0].lignes[0].erreurs[0]));
     assert.strictEqual(M.messagesDejaPublie({ market: 'mk_btts', pick: 'Les deux équipes marquent : Oui' }, [{ code: 'BOT-2026-12-22-FOOT-R1', market: 'mk_btts', pick: 'Les deux équipes marquent : Non', published: false }], 'en')[0].texte,
-      'CONTRARY to the AUTO ticket tier 1 (HIDDEN, not published yet) (Les deux équipes marquent : Non): one of the two tickets will surely lose');
+      'Contrary to the AUTO ticket tier 1 (HIDDEN, not published yet) (Les deux équipes marquent : Non)');
     const tout = JSON.stringify(M.avertissementsFiche(2, [{ l: { risque: true, victoire: true }, cote: 9 }, { l: { risque: true, victoire: true }, cote: 9 }, { l: { risque: true }, cote: 1.1 }], 'ht'));
     assert.ok(!/\{\w+\}/.test(tout) && /Repè palye 2 : 2 viktwa/.test(tout), tout);
   });

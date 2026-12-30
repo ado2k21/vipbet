@@ -97,7 +97,7 @@ const TEXTES = {
     e_f_basket: '« {m} » est un marché basket : écrivez cette fiche sous « FICHE JJ/MM · BASKET »',
     t_basket: 'basket', f_liste_b: 'Liste des matchs basket du {d} pas encore prête (enregistrée le soir d\'avant, vers 19h) : matchs à régler à la main',
     fiche: 'fiche {o}', t_palier: 'palier {p}', t_grosse: 'grosse cote', t_exact: 'score exact', cachee: ' (CACHÉE, pas encore publiée)',
-    m_meme: 'Même pronostic déjà dans la {nom}', m_contraire: 'CONTRAIRE à la {nom} ({pick}) : une des deux fiches perdra forcément',
+    m_meme: 'Même pronostic déjà dans la {nom}', m_contraire: 'Contraire à la {nom} ({pick})',
     m_autre: 'Déjà dans la {nom} avec un autre pronostic : {pick}',
     a_sous: 'Cote {c} sous 1,20', a_butsext: 'Repère : pas de « Buts extérieur » aux paliers 1 et 2',
     a_victext: 'Repère : victoire extérieure à {c} (1,40 maximum, sinon X2)', a_avant7: 'Repère : match à {h}, avant 07:00',
@@ -106,9 +106,9 @@ const TEXTES = {
     a_p2_risk: 'Repère palier 2 : {n} pronostics risqués (2 maximum)',
     a_hors: 'Cote totale {c} hors de {a}-{b} (palier {p}) : publication possible. Vérifiez le plan : VIP 7 JOURS = publiée dans tous les groupes.',
     f_date_passee: 'Date {d} déjà passée', f_liste: 'Liste des matchs du {d} pas encore prête (enregistrée le soir d\'avant, vers 18h30) : matchs à régler à la main',
-    f_inverse: 'Ligne {n} : domicile et extérieur inversés ({m}) — corrigez la ligne', f_commence: 'Ligne {n} : {m} a déjà commencé',
+    f_inverse: 'Ligne {n} : domicile et extérieur inversés ({m}) — corrigez la ligne', f_inverse_np: 'Ligne {n} : domicile et extérieur inversés ({m}) et pronostic impossible à convertir — corrigez la ligne', f_commence: 'Ligne {n} : {m} a déjà commencé',
     f_hors_liste: 'Championnat hors de la liste suivie ({c}, {p})', f_heure: 'Heure de la liste : {a} (Muse : {b})',
-    f_cote_site: 'Cote du site : {c} (Muse : {m})', f_doublon: 'Ligne {n} : {m} déjà à la ligne {l}',
+    f_cote_site: 'Cote du site : {c} (Muse : {m})', f_doublon: 'Ligne {n} : {m} déjà à la ligne {l}', f_meme_bloque: 'Ligne {n} : même prono déjà publié ({nom}) — à retirer',
     h_methode: 'Méthode non autorisée.', h_admin: 'Vérification admin impossible.', h_json: 'JSON invalide.', h_vide: 'Message vide.',
     h_long: 'Message trop long.', h_impossible: 'Vérification impossible : '
   },
@@ -127,7 +127,7 @@ const TEXTES = {
     e_f_basket: '« {m} » is a basketball market: write this ticket under « FICHE DD/MM · BASKET »',
     t_basket: 'basketball', f_liste_b: 'Basketball match list for {d} not ready yet (saved the evening before, around 7 pm): matches to settle by hand',
     fiche: '{o} ticket', t_palier: 'tier {p}', t_grosse: 'big odds', t_exact: 'exact score', cachee: ' (HIDDEN, not published yet)',
-    m_meme: 'Same pick already in the {nom}', m_contraire: 'CONTRARY to the {nom} ({pick}): one of the two tickets will surely lose',
+    m_meme: 'Same pick already in the {nom}', m_contraire: 'Contrary to the {nom} ({pick})',
     m_autre: 'Already in the {nom} with another pick: {pick}',
     a_sous: 'Odds {c} below 1.20', a_butsext: 'Guideline: no « Away goals » in tiers 1 and 2',
     a_victext: 'Guideline: away win at {c} (1.40 maximum, otherwise X2)', a_avant7: 'Guideline: match at {h}, before 07:00',
@@ -136,9 +136,9 @@ const TEXTES = {
     a_p2_risk: 'Tier 2 guideline: {n} risky picks (2 maximum)',
     a_hors: 'Total odds {c} outside {a}-{b} (tier {p}): publishing is possible. Check the plan: VIP 7 DAYS = published in all groups.',
     f_date_passee: 'Date {d} already past', f_liste: 'Match list for {d} not ready yet (saved the evening before, around 6:30 pm): matches to settle by hand',
-    f_inverse: 'Line {n}: home and away reversed ({m}) — fix the line', f_commence: 'Line {n}: {m} has already started',
+    f_inverse: 'Line {n}: home and away reversed ({m}) — fix the line', f_inverse_np: 'Line {n}: home and away reversed ({m}) and the pick cannot be converted — fix the line', f_commence: 'Line {n}: {m} has already started',
     f_hors_liste: 'League outside the followed list ({c}, {p})', f_heure: 'Time in the list: {a} (Muse: {b})',
-    f_cote_site: 'Site odds: {c} (Muse: {m})', f_doublon: 'Line {n}: {m} already on line {l}',
+    f_cote_site: 'Site odds: {c} (Muse: {m})', f_doublon: 'Line {n}: {m} already on line {l}', f_meme_bloque: 'Line {n}: same pick already published ({nom}) — remove it',
     h_methode: 'Method not allowed.', h_admin: 'Admin check impossible.', h_json: 'Invalid JSON.', h_vide: 'Empty message.',
     h_long: 'Message too long.', h_impossible: 'Check impossible: '
   },
@@ -157,7 +157,7 @@ const TEXTES = {
     e_f_basket: '« {m} » se yon mache baskèt : ekri fich sa a anba « FICHE JJ/MM · BASKET »',
     t_basket: 'baskèt', f_liste_b: 'Lis match baskèt {d} yo poko pare (li anrejistre aswè anvan, vè 7è) : match pou regle alamen',
     fiche: 'fich {o}', t_palier: 'palye {p}', t_grosse: 'gwo kòt', t_exact: 'skò egzak', cachee: ' (KACHE, poko pibliye)',
-    m_meme: 'Menm pwonostik la deja nan {nom}', m_contraire: 'KONTRÈ ak {nom} ({pick}) : youn nan de fich yo ap pèdi fòseman',
+    m_meme: 'Menm pwonostik la deja nan {nom}', m_contraire: 'Kontrè ak {nom} ({pick})',
     m_autre: 'Deja nan {nom} ak yon lòt pwonostik : {pick}',
     a_sous: 'Kòt {c} anba 1,20', a_butsext: 'Repè : pa gen « Gòl deyò » nan palye 1 ak 2',
     a_victext: 'Repè : viktwa deyò a {c} (1,40 maksimòm, sinon X2)', a_avant7: 'Repè : match a {h}, anvan 07:00',
@@ -166,9 +166,9 @@ const TEXTES = {
     a_p2_risk: 'Repè palye 2 : {n} pwonostik ki riske (2 maksimòm)',
     a_hors: 'Kòt total {c} pa nan {a}-{b} (palye {p}) : ou ka pibliye. Verifye plan an : VIP 7 JOU = pibliye nan tout gwoup yo.',
     f_date_passee: 'Dat {d} deja pase', f_liste: 'Lis match {d} yo poko pare (li anrejistre aswè anvan, vè 6:30) : match pou regle alamen',
-    f_inverse: 'Liy {n} : domisil ak deyò envèse ({m}) — korije liy lan', f_commence: 'Liy {n} : {m} deja kòmanse',
+    f_inverse: 'Liy {n} : domisil ak deyò envèse ({m}) — korije liy lan', f_inverse_np: 'Liy {n} : domisil ak deyò envèse ({m}) epi pwonostik la pa ka konvèti — korije liy lan', f_commence: 'Liy {n} : {m} deja kòmanse',
     f_hors_liste: 'Chanpyona ki pa nan lis nou swiv la ({c}, {p})', f_heure: 'Lè nan lis la : {a} (Muse : {b})',
-    f_cote_site: 'Kòt sit la : {c} (Muse : {m})', f_doublon: 'Liy {n} : {m} deja nan liy {l}',
+    f_cote_site: 'Kòt sit la : {c} (Muse : {m})', f_doublon: 'Liy {n} : {m} deja nan liy {l}', f_meme_bloque: 'Liy {n} : menm pwono deja pibliye ({nom}) — retire l',
     h_methode: 'Metòd sa a pa otorize.', h_admin: 'Pa ka verifye admin nan.', h_json: 'JSON pa valab.', h_vide: 'Mesaj la vid.',
     h_long: 'Mesaj la twò long.', h_impossible: 'Pa ka verifye : '
   }
@@ -390,10 +390,13 @@ function comparerPronos(x, y) {
   return connu ? 'contraire' : 'autre';
 }
 // Nom lisible (admin) d'une fiche à partir de son code : « fiche AUTO palier 1 », « fiche MUSE palier 2 »…
-function nomFiche(code, lang) {
+// 28/12 : botType (colonne bot_type) = VRAI palier d'une fiche du bot ; le suffixe -P2 du code n'est qu'un compteur
+// (fiche palier 3 codée « …-R1-P2 » le 23/12). Sans botType : palier lu dans le code (-R1-P2 -> 2, -R1-P3 -> 3).
+function nomFiche(code, lang, botType) {
   const T = trad(lang), c = String(code || '');
   const origine = /^BOT/.test(c) ? 'AUTO' : /^MUSE/.test(c) ? 'MUSE' : 'MAN';
-  const type = /-BASKET-/.test(c) ? T('t_basket') : /-EXACT/.test(c) ? T('t_exact') : /-R1-P2/.test(c) ? T('t_palier', { p: 2 }) : /-R1(?:-|$)/.test(c) ? T('t_palier', { p: 1 }) : /-R2/.test(c) ? T('t_grosse') : '';
+  const pb = /^foot_p([123])$/.exec(String(botType || '')), pc = /-R1-P(\d)/.exec(c);
+  const type = /-BASKET-/.test(c) ? T('t_basket') : /-EXACT/.test(c) ? T('t_exact') : pb ? T('t_palier', { p: Number(pb[1]) }) : pc ? T('t_palier', { p: Number(pc[1]) }) : /-R1(?:-|$)/.test(c) ? T('t_palier', { p: 1 }) : /-R2/.test(c) ? T('t_grosse') : '';
   return T('fiche', { o: origine }) + (type ? ' ' + type : '');
 }
 const LIB_PICK = (pick) => String(pick || '').replace(/^Victoire : Home$/, 'Victoire : Domicile').replace(/^Victoire : Away$/, 'Victoire : Extérieur');
@@ -401,11 +404,11 @@ const LIB_PICK = (pick) => String(pick || '').replace(/^Victoire : Home$/, 'Vict
 function messagesDejaPublie(l, autres, lang) {
   const T = trad(lang);
   return (autres || []).map(o => {
-    const nom = nomFiche(o.code, lang) + (o.published === false ? T('cachee') : '');
+    const nom = nomFiche(o.code, lang, o.bot_type) + (o.published === false ? T('cachee') : '');
     const r = l.market ? comparerPronos(l, o) : 'autre';
     if (r === 'meme') return { niveau: 'orange', type: 'meme', texte: T('m_meme', { nom }) };
-    if (r === 'contraire') return { niveau: 'rouge', type: 'contraire', texte: T('m_contraire', { nom, pick: LIB_PICK(o.pick) }) };
-    return { niveau: 'orange', type: 'autre', texte: T('m_autre', { nom, pick: LIB_PICK(o.pick) }) };
+    if (r === 'contraire') return { niveau: 'rouge', type: 'contraire', texte: T('m_contraire', { nom, pick: LIB_PICK(o.pickAffiche || o.pick) }) };
+    return { niveau: 'orange', type: 'autre', texte: T('m_autre', { nom, pick: LIB_PICK(o.pickAffiche || o.pick) }) };
   });
 }
 
@@ -517,6 +520,19 @@ function coteConnue(oddsPayload, market, pick) {
 
 // 22/12 : cote basket du site. API-Sports (odds:<id>) : 2 Home/Away, 4 Over/Under, 28/29 points d'une équipe (prolongations
 // comprises). NBA sans cote API-Sports : The Odds API (oddsapi-odds:<date>), match retrouvé par les noms des deux équipes.
+// 28/12 : liste de matchs basket construite depuis le cache The Odds API du jour (même format et mêmes numéros que le bot).
+function matchsDepuisOddsApi(evenements) {
+  if (!Array.isArray(evenements)) return null;
+  const { oddsApiIdVersEntier } = require('./id-source.js');
+  const out = [];
+  evenements.forEach(ev => {
+    const id = ev && oddsApiIdVersEntier(ev.id);
+    if (id == null || !ev.commence_time || !ev.home_team || !ev.away_team) return;
+    out.push({ id, date: ev.commence_time, status: { short: 'NS' }, teams: { home: { name: ev.home_team, id: null }, away: { name: ev.away_team, id: null } },
+      league: { name: 'NBA' }, country: { name: 'USA' } });
+  });
+  return out.length ? out : null;
+}
 function coteConnueBasket(oddsPayload, oddsApiJour, match, market, pick) {
   const s = /(Plus|Moins) de ([\d.]+) points/.exec(pick || '');
   const bets = oddsPayload && oddsPayload.bookmakers && oddsPayload.bookmakers[0] && oddsPayload.bookmakers[0].bets;
@@ -548,4 +564,70 @@ function coteConnueBasket(oddsPayload, oddsApiJour, match, market, pick) {
   return null;
 }
 
-module.exports = { coteConnueBasket, convertirPariBasket, trad, TEXTES, gagne, comparerPronos, nomFiche, messagesDejaPublie, lireMessage, convertirPari, dateDepuisJJMM, controlerRegles, avertissementsLigne, avertissementsFiche, coteApprox, COTES_APPROX, coteApproxBasket, cleApproxBasket, COTES_APPROX_BASKET, rapprocher, ressemblance, coteConnue, normaliser, PALIERS };
+/**
+ * 23/12 (James) : match collé avec domicile et extérieur INVERSÉS par rapport à la liste (le bon match est reconnu).
+ * Le même pari, écrit dans le sens du vrai match : 1 <-> 2, X1 <-> X2, Domicile <-> Extérieur (buts/points d'une
+ * équipe changent de côté) ; total du match, les deux équipes marquent et 12 ne changent pas.
+ * PRÉCAUTION : ne jamais garder l'ancien pronostic avec le match retourné (ce serait le pari CONTRAIRE).
+ * Renvoie { market, pick, change } ou null si le pari n'est pas reconnu.
+ */
+function inverserPari(market, pick) {
+  if (!market || !pick) return null;
+  const p = String(pick);
+  const echange = { Home: 'Away', Away: 'Home' };
+  if (market === 'mk_1x2' || market === 'mk_basket_1x2') {
+    const m = /^Victoire : (Home|Away)$/.exec(p);
+    return m ? { market, pick: 'Victoire : ' + echange[m[1]], change: true } : null;
+  }
+  if (market === 'mk_double_chance') {
+    const v = { X1: 'X2', X2: 'X1', '12': '12' }[p.replace('Double chance : ', '').trim()];
+    return v ? { market, pick: 'Double chance : ' + v, change: v !== '12' } : null;
+  }
+  const cotes = { mk_total_domicile: 'mk_total_exterieur', mk_total_exterieur: 'mk_total_domicile',
+    mk_basket_total_domicile: 'mk_basket_total_exterieur', mk_basket_total_exterieur: 'mk_basket_total_domicile' };
+  if (cotes[market]) {
+    const m = /^(Domicile|Extérieur) : (.+)$/.exec(p);
+    if (!m) return null;
+    return { market: cotes[market], pick: (m[1] === 'Domicile' ? 'Extérieur' : 'Domicile') + ' : ' + m[2], change: true };
+  }
+  if (['mk_total_buts', 'mk_btts', 'mk_basket_total'].includes(market)) return { market, pick: p, change: false };
+  return null;
+}
+
+/**
+ * 25/12 (James) : même match déjà dans une fiche du jour, reconnu aussi SANS numéro de match (API suspendue,
+ * match introuvable) : par les noms des deux équipes, dans un sens ou dans l'autre.
+ * Renvoie 'direct' | 'inverse' | null. label = « Domicile — Extérieur » (format des fiches).
+ */
+const SEUIL_MEME_EQUIPE = 0.85;
+function sensMemeMatch(dom, ext, label) {
+  const parts = String(label || '').split(/\s+[—–-]\s+/);
+  if (!dom || !ext || parts.length !== 2) return null;
+  const d = Math.min(ressemblance(dom, parts[0]), ressemblance(ext, parts[1]));
+  const i = Math.min(ressemblance(dom, parts[1]), ressemblance(ext, parts[0]));
+  if (d >= SEUIL_MEME_EQUIPE && d >= i) return 'direct';
+  if (i >= SEUIL_MEME_EQUIPE) return 'inverse';
+  return null;
+}
+/**
+ * Fiches du jour (même sport) qui contiennent le match de la ligne : par numéro de match si la ligne en a un,
+ * sinon par les noms. Le pari trouvé est remis DANS LE SENS DE LA LIGNE (match inversé -> pari converti),
+ * pour que « même » / « contraire » soit juste. legs = [{ code, published, fixture_id, match_label, market, pick }].
+ */
+function autresFichesMemeMatch(l, legs, matchId) {
+  const out = [];
+  (legs || []).forEach(o => {
+    let sens = null;
+    if (matchId != null && o.fixture_id != null && Number(o.fixture_id) === Number(matchId)) {
+      sens = l.match && o.match_label && o.match_label !== l.match.label && sensMemeMatch(l.match.domicile, l.match.exterieur, o.match_label) === 'inverse' ? 'inverse' : 'direct';
+      if (l.statut === 'inverse') sens = sens === 'direct' ? 'inverse' : 'direct';   // la ligne est écrite dans l'autre sens que le match
+    } else sens = sensMemeMatch(l.domicile, l.exterieur, o.match_label);
+    if (!sens) return;
+    let market = o.market, pick = o.pick;
+    if (sens === 'inverse') { const c = inverserPari(o.market, o.pick); if (c) { market = c.market; pick = c.pick; } else { market = 'mk_inconnu'; } }
+    out.push({ code: o.code, published: o.published, bot_type: o.bot_type, market, pick, pickAffiche: o.pick });
+  });
+  return out;
+}
+
+module.exports = { matchsDepuisOddsApi, inverserPari, sensMemeMatch, autresFichesMemeMatch, coteConnueBasket, convertirPariBasket, trad, TEXTES, gagne, comparerPronos, nomFiche, messagesDejaPublie, lireMessage, convertirPari, dateDepuisJJMM, controlerRegles, avertissementsLigne, avertissementsFiche, coteApprox, COTES_APPROX, coteApproxBasket, cleApproxBasket, COTES_APPROX_BASKET, rapprocher, ressemblance, coteConnue, normaliser, PALIERS };

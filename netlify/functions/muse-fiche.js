@@ -121,18 +121,20 @@ async function verifier(texte, maintenant, lang) {
     if (f.date < aujourdhui) f.erreurs.push(T('f_date_passee', { d: f.date }));
     if (!(cle in listes)) {
       try {
-        if (basket) { const pl = await lireCache('games:' + f.date + ':hti', PROV_BASKET); listes[cle] = pl && Array.isArray(pl.response) ? pl.response : null; }
+        if (basket) { const pl = await lireCache('games:' + f.date + ':hti', PROV_BASKET); listes[cle] = pl && Array.isArray(pl.response) && pl.response.length ? pl.response : null; }
         else listes[cle] = await lireCache('fixtures:' + f.date);
       } catch (e) { listes[cle] = null; }
       if (basket) { try { oddsApiJour[cle] = await lireCache('oddsapi-odds:' + f.date, PROV_BASKET); } catch (e) { oddsApiJour[cle] = null; } }
+      // 28/12 : basket SANS liste API-Sports (compte suspendu) -> matchs NBA de la liste des cotes du jour (The Odds API),
+      // numéros NÉGATIFS identiques à ceux du bot : le règlement automatique les reconnaît (lib/id-source.js).
+      if (basket && !listes[cle]) listes[cle] = muse.matchsDepuisOddsApi(oddsApiJour[cle]);
       // Matchs déjà dans une fiche publiée ou en attente de ce jour (bot ou admin), du MÊME sport : avertissement.
       try {
-        const legs = await sbSelect('ticket_legs', `select=fixture_id,market,pick,tickets!inner(code,play_date,published,sport)&tickets.play_date=eq.${f.date}&tickets.sport=eq.${basket ? 'basket' : 'foot'}&fixture_id=not.is.null&limit=2000`);
-        const parMatch = new Map();
-        (legs || []).forEach(x => { const k = Number(x.fixture_id), tk = x.tickets || {}; if (!parMatch.has(k)) parMatch.set(k, []);
-          parMatch.get(k).push({ code: tk.code, market: x.market, pick: x.pick, published: tk.published }); });
-        dejaPublies[cle] = parMatch;
-      } catch (e) { dejaPublies[cle] = new Map(); }
+        // 25/12 (James) : TOUTES les lignes du jour, même sans numéro de match (API suspendue -> comparaison par les noms).
+        const legs = await sbSelect('ticket_legs', `select=fixture_id,match_label,market,pick,tickets!inner(code,play_date,published,sport,bot_type)&tickets.play_date=eq.${f.date}&tickets.sport=eq.${basket ? 'basket' : 'foot'}&limit=2000`);
+        dejaPublies[cle] = (legs || []).map(x => { const tk = x.tickets || {};
+          return { code: tk.code, published: tk.published, bot_type: tk.bot_type, fixture_id: x.fixture_id, match_label: x.match_label, market: x.market, pick: x.pick }; });
+      } catch (e) { dejaPublies[cle] = []; }
       // Fiche MUSE déjà enregistrée ce jour-là (même type) -> alerte (une 2e fiche serait créée).
       try { fichesMuse[cle] = await sbSelect('tickets', `select=code,published,created_at,legs_count&play_date=eq.${f.date}&code=like.MUSE*&limit=50`) || []; }
       catch (e) { fichesMuse[cle] = []; }
@@ -150,24 +152,58 @@ async function verifier(texte, maintenant, lang) {
       const r = muse.rapprocher(l, liste, heureMatch);
       l.statut = r.statut;
       if (r.statut === 'trouve') l.match = info(r.fixture);
-      if (r.statut === 'inverse') { l.match = info(r.fixture); l.erreurs.push(T('f_inverse', { n: l.n, m: l.match.label })); }
+      // 23/12 (James) : match inversé = choix à toucher (comme un nom proche) ; le pronostic est CONVERTI dans le sens du vrai match.
+      if (r.statut === 'inverse') {
+        l.match = info(r.fixture);
+        l.inverse = l.market ? muse.inverserPari(l.market, l.pick) : null;
+        if (l.market && !l.inverse) l.erreurs.push(T('f_inverse_np', { n: l.n, m: l.match.label }));
+      }
       if (r.statut === 'choix') l.candidats = r.candidats.map(c => info(c.fixture));
-      if (l.match && r.statut === 'trouve') {
+      if (l.match && (r.statut === 'trouve' || (r.statut === 'inverse' && l.inverse))) {
         const m = l.match;
+        // Contrôles faits avec le pari DANS LE SENS DU VRAI MATCH (converti pour une ligne inversée).
+        const mk = l.inverse ? l.inverse.market : l.market, pk = l.inverse ? l.inverse.pick : l.pick;
         if (Date.parse(m.kickoffUtc) <= maintenant.getTime()) l.erreurs.push(T('f_commence', { n: l.n, m: m.label }));
-        muse.messagesDejaPublie(l, dejaPublies[cle].get(Number(m.id)), lang).forEach(x => l.messages.push(x));
         if (!m.ligueSuivie) l.messages.push({ niveau: 'orange', texte: T('f_hors_liste', { c: m.championnat, p: m.pays }) });
         if (m.heure !== l.heure) l.messages.push({ niveau: 'orange', texte: T('f_heure', { a: m.heure, b: l.heure }) });
         if (l.market) {
           const ck = f.sport + ':' + m.id;
           if (!(ck in cotesCache)) { try { cotesCache[ck] = await lireCache('odds:' + m.id, basket ? PROV_BASKET : PROV_FOOT); } catch (e) { cotesCache[ck] = null; } }
-          const c = basket ? muse.coteConnueBasket(cotesCache[ck], oddsApiJour[cle], m, l.market, l.pick) : muse.coteConnue(cotesCache[ck], l.market, l.pick);
+          const c = basket ? muse.coteConnueBasket(cotesCache[ck], oddsApiJour[cle], m, mk, pk) : muse.coteConnue(cotesCache[ck], mk, pk);
           if (c != null) {
             l.coteConnue = c;
             if (l.coteMuse != null && l.coteMuse - c >= ECART_COTE_ALERTE - 1e-9) l.messages.push({ niveau: 'orange', texte: T('f_cote_site', { c: c.toFixed(2), m: l.coteMuse.toFixed(2) }) });
           }
         }
       }
+    }
+    // 25/12 (James) : même match déjà dans une fiche du jour (par numéro OU par les noms, toutes les lignes).
+    // MÊME pronostic -> ERREUR qui bloque (le match doit être retiré) ; contraire -> rouge ; autre pronostic -> orange.
+    const controleDeja = (lc, matchId, nomMatch) => {
+      const res = { erreurs: [], messages: [] };
+      const autres = muse.autresFichesMemeMatch(lc, dejaPublies[cle], matchId);
+      muse.messagesDejaPublie(lc, autres, lang).forEach((x, i) => {
+        if (x.type === 'meme') {
+          const o = autres[i];
+          res.erreurs.push(T('f_meme_bloque', { n: lc.n, m: nomMatch, nom: muse.nomFiche(o.code, lang, o.bot_type) + (o.published === false ? T('cachee') : '') }));
+        } else res.messages.push(x);
+      });
+      return res;
+    };
+    for (const l of f.lignes) {
+      if (!l.domicile || !l.market) continue;
+      const nomMuse = l.domicile + ' — ' + l.exterieur;
+      if (l.statut === 'choix') {
+        // 28/12 (James) : nom proche -> contrôle fait POUR CHAQUE match proposé (dans ses vrais noms) ; montré
+        // après le choix. Le contrôle par les noms de Muse ne sert que si « Aucun (régler à la main) » est choisi.
+        (l.candidats || []).forEach(cd => {
+          cd.deja = controleDeja(Object.assign({}, l, { statut: 'trouve', match: cd, domicile: cd.domicile, exterieur: cd.exterieur }), cd.id, cd.label);
+        });
+        l.dejaManuel = controleDeja(l, null, nomMuse);
+        continue;
+      }
+      const r = controleDeja(l, l.match && (l.statut === 'trouve' || l.statut === 'inverse') ? l.match.id : null, nomMuse);
+      r.erreurs.forEach(e => l.erreurs.push(e)); r.messages.forEach(m => l.messages.push(m));
     }
     // Cote retenue : site (cache du bot) > cote donnée par Muse > cote approximative (foot ; basket par type de pari depuis le 22/12), à vérifier.
     for (const l of f.lignes) {
@@ -179,8 +215,15 @@ async function verifier(texte, maintenant, lang) {
     muse.controlerRegles(f, lang);
   }
   // Un même vrai match deux fois dans les fiches collées (même sport).
-  const vus = new Map();
-  fiches.forEach(f => f.lignes.forEach(l => { if (l.statut === 'trouve' && l.match) { const k = f.sport + ':' + l.match.id; if (vus.has(k)) l.erreurs.push(muse.trad(lang)('f_doublon', { n: l.n, m: l.match.label, l: vus.get(k) })); else vus.set(k, l.n); } }));
+  // 25/12 : aussi sans numéro de match (par les noms des deux équipes) — ex. même match collé dans la fiche P1 ET la fiche P2.
+  const vuesLignes = [];
+  fiches.forEach(f => f.lignes.forEach(l => {
+    if (!l.domicile) return;
+    const id = l.match && (l.statut === 'trouve' || (l.statut === 'inverse' && l.inverse)) ? l.match.id : null;
+    const deja = vuesLignes.find(v => v.sport === f.sport && ((id != null && v.id === id) || muse.sensMemeMatch(l.domicile, l.exterieur, v.dom + ' — ' + v.ext)));
+    if (deja) l.erreurs.push(muse.trad(lang)('f_doublon', { n: l.n, m: l.match && id != null ? l.match.label : l.domicile + ' — ' + l.exterieur, l: deja.n }));
+    else vuesLignes.push({ sport: f.sport, id, dom: l.domicile, ext: l.exterieur, n: l.n });
+  }));
   return {
     aujourdhui, erreurs,
     fiches: fiches.map(f => ({
@@ -191,7 +234,7 @@ async function verifier(texte, maintenant, lang) {
         marche: l.marche || null, prono: l.prono || null, cote: l.cote != null ? l.cote : null, coteSource: l.coteSource || 'aucune',
         coteMuse: l.coteMuse != null ? l.coteMuse : null, market: l.market || null, pick: l.pick || null,
         risque: !!l.risque, victoire: !!l.victoire, avant7: !!l.avant7,
-        statut: l.statut || 'introuvable', match: l.match || null, candidats: l.candidats || [],
+        statut: l.statut || 'introuvable', match: l.match || null, candidats: l.candidats || [], dejaManuel: l.dejaManuel || null, inverse: l.inverse || null,
         coteConnue: l.coteConnue != null ? l.coteConnue : null, erreurs: l.erreurs, messages: l.messages || []
       }))
     }))
