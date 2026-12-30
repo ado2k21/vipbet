@@ -87,7 +87,7 @@ const fn = require('../netlify/functions/muse-fiche.js');
   });
   await cas('même match dans la fiche basket du bot avec le pronostic contraire -> alerte rouge', async () => {
     const out = await fn.verifier(TEXTE, new Date('2026-12-23T03:00:00Z'), 'fr');
-    const m = out.fiches[0].lignes[0].messages; assert.ok(m.some(x => x.niveau === 'rouge' && /CONTRAIRE/.test(x.texte) && /basket/.test(x.texte)), JSON.stringify(m));
+    const m = out.fiches[0].lignes[0].messages; assert.ok(m.some(x => x.niveau === 'rouge' && /Contraire/.test(x.texte) && /basket/.test(x.texte)), JSON.stringify(m));
   });
   await cas('une fiche MUSE FOOT du même jour ne déclenche pas l\'alerte « fiche basket déjà enregistrée »', async () => {
     const out = await fn.verifier(TEXTE, new Date('2026-12-23T03:00:00Z'), 'fr');
@@ -115,6 +115,25 @@ const fn = require('../netlify/functions/muse-fiche.js');
   await cas('foot inchangé : fiche PALIER toujours lue comme avant', async () => {
     const f = muse.lireMessage(`FICHE 23/12 · PALIER 2\nChelsea - Liverpool | 15:00 | Premier League (Angleterre) | Total buts | Plus de 1.5`, '2026-12-22', 'fr').fiches[0];
     assert.strictEqual(f.sport, 'foot'); assert.strictEqual(f.palier, 2); assert.strictEqual(f.lignes[0].pick, 'Plus de 1.5 buts');
+  });
+  await cas('28/12 : SANS liste basket API-Sports -> matchs NBA lus dans les cotes du jour (The Odds API), numéro négatif comme le bot, cote du site', async () => {
+    const avant = global.fetch;
+    const EV = [{ id: 'a1b2c3d4e5f60718293a4b5c6d7e8f90', commence_time: '2026-12-24T00:30:00Z', home_team: 'Boston Celtics', away_team: 'Miami Heat',
+      bookmakers: [{ markets: [{ key: 'h2h', outcomes: [{ name: 'Boston Celtics', price: 1.41 }, { name: 'Miami Heat', price: 2.9 }] }] }] }];
+    global.fetch = async (url) => {
+      const u = decodeURIComponent(String(url)); const rep = b => ({ ok: true, status: 200, json: async () => b });
+      if (u.includes('cle=eq.oddsapi-odds:2026-12-23')) return rep([{ payload: EV }]);
+      return rep([]);   // aucune liste games:<date>:hti (API suspendue)
+    };
+    try {
+      const out = await fn.verifier('FICHE 23/12 · BASKET\nBoston Celtics - Miami Heat | 19:30 | NBA (USA) | Victoire | Domicile', new Date('2026-12-23T03:00:00Z'), 'fr');
+      const f = out.fiches[0], l = f.lignes[0];
+      assert.ok(!f.avertissements.some(a => /liste/i.test(a)), JSON.stringify(f.avertissements));
+      assert.strictEqual(l.statut, 'trouve', l.statut);
+      assert.strictEqual(l.match.id, require('../netlify/functions/lib/id-source.js').oddsApiIdVersEntier(EV[0].id));
+      assert.ok(l.match.id < 0); assert.strictEqual(l.cote, 1.41); assert.strictEqual(l.coteSource, 'site');
+      assert.strictEqual(muse.matchsDepuisOddsApi(null), null); assert.strictEqual(muse.matchsDepuisOddsApi([{ id: 'zz' }]), null);
+    } finally { global.fetch = avant; }
   });
   console.log(`muse-basket : ${n} cas OK`);
 })().catch(e => { console.error('ÉCHEC', e); process.exit(1); });

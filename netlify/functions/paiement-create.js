@@ -241,9 +241,13 @@ exports.handler = async function (event) {
     try {
       rep = await C.creerTransaction(cfg, referencePrestataire, montant, methode);
     } catch (e) {
-      await C.journaliser(cfg, paiement.id, 'create_error', { message: e.message });
       await C.sbDelete(cfg, 'payments', 'id=eq.' + paiement.id);
       await C.sbDelete(cfg, 'subscriptions', 'id=eq.' + abo.id);
+      /* 28/12 : trace gardee APRES le rollback (payment_id null) : la suppression du
+         paiement effacait aussi son journal (ON DELETE CASCADE) -> refus invisible. */
+      await C.journaliser(cfg, null, 'create_error', {
+        message: e.message, payload: { methode: methode, montant: montant, plan_id: plan.id }
+      });
       return C.reponseJson(502, { ok: false, code: 'PRESTATAIRE_INJOIGNABLE' });
     }
 
@@ -259,6 +263,12 @@ exports.handler = async function (event) {
          pour une transaction qui n'existe pas. */
       await C.sbDelete(cfg, 'payments', 'id=eq.' + paiement.id);
       await C.sbDelete(cfg, 'subscriptions', 'id=eq.' + abo.id);
+      // 28/12 : refus du prestataire garde (payment_id null, voir create_error ci-dessus).
+      await C.journaliser(cfg, null, 'create_refused', {
+        httpStatus: rep.httpStatus,
+        message: (d && d.message) ? String(d.message) : null,
+        payload: { methode: methode, montant: montant, plan_id: plan.id, reponse: d || { brut: String(rep.texte || '').slice(0, 500) } }
+      });
       const codes = {
         400: 'PARAMETRE_INVALIDE', 404: 'MARCHAND_OU_REFERENCE',
         405: 'METHODE_HTTP', 429: 'TROP_DE_REQUETES', 503: 'PRESTATAIRE_INDISPONIBLE'

@@ -74,6 +74,20 @@ const apprentissage = require('./lib/basket-apprentissage.js'); // 14/11 : journ
 // Relais BSD (30/09) : règlement des sélections foot dont le match vient de BSD
 // (fixture_id négatif sur une fiche foot). Voir lib/bsd-relais.js.
 const bsdRelais = require('./lib/bsd-relais.js');
+const { sensMemeMatch } = require('./lib/muse-fiche.js');   // 28/12 : sens du match (noms) au règlement
+
+/* 28/12 (leçon Al-Nassr — Al-Ahli, 23/12, terrain neutre) : le fournisseur peut INVERSER domicile/extérieur
+   APRÈS la publication. Le pari publié se lit dans le sens du libellé de la fiche (« Dom — Ext » vu par les
+   abonnés) : si les noms du fournisseur sont clairement dans l'autre sens, le score est remis dans le sens
+   de la fiche. Noms absents ou douteux -> score tel quel (comportement d'avant). */
+function scoreDansLeSensDeLaFiche(leg, info, cleH, cleA) {
+  const h = info[cleH], a = info[cleA];
+  if (!leg || !leg.match_label || !info.nomHome || !info.nomAway) return [h, a];
+  if (sensMemeMatch(info.nomHome, info.nomAway, leg.match_label) !== 'inverse') return [h, a];
+  stats.sensInverse = (stats.sensInverse || 0) + 1;
+  stats.erreurs.push(`leg ${leg.id} : domicile/extérieur inversés chez le fournisseur (« ${info.nomHome} — ${info.nomAway} » ; fiche « ${leg.match_label} ») -> score lu dans le sens de la fiche`);
+  return [a, h];
+}
 const oddsApiGarde = require('./lib/odds-api-garde.js'); // 20/11 : quota The Odds API (cache, compteur, marqueur)
 const BSD_API_KEY = (process.env.BSD_API_KEY || '').trim();
 const BSD_HOST = 'sports.bzzoiro.com';
@@ -485,6 +499,7 @@ async function retenterMatchBasketUnique(gameId) {
       ptsAway: (typeof ptsAway === 'number') ? ptsAway : null,
       teamHomeId: g.teams && g.teams.home && g.teams.home.id,
       teamAwayId: g.teams && g.teams.away && g.teams.away.id,
+      nomHome: g.teams && g.teams.home && g.teams.home.name, nomAway: g.teams && g.teams.away && g.teams.away.name,
       dateUtc: g.date || null,
       source: 'api-sports-basketball'
     };
@@ -751,6 +766,7 @@ async function retenterFixtureUnique(fixtureId) {
       golHome: ftFiable ? ft.home : (f.goals && f.goals.home),
       golAway: ftFiable ? ft.away : (f.goals && f.goals.away),
       scoreFiable: !alleeEnProlongation || ftFiable,
+      nomHome: f.teams && f.teams.home && f.teams.home.name, nomAway: f.teams && f.teams.away && f.teams.away.name,
       dateUtc: f.fixture.date || null   // 13/11 : date REELLE du match (detection des matchs reportes)
     };
   } catch (e) {
@@ -875,6 +891,7 @@ function indexerMatchsBasket(matchsJour) {
       // Session suivante (historique maison, voir capturerStatsEquipesBasket).
       teamHomeId: g.teams && g.teams.home && g.teams.home.id,
       teamAwayId: g.teams && g.teams.away && g.teams.away.id,
+      nomHome: g.teams && g.teams.home && g.teams.home.name, nomAway: g.teams && g.teams.away && g.teams.away.name,
       source: 'api-sports-basketball'
     };
   });
@@ -1008,7 +1025,7 @@ async function reglerTicketsBasket(dateIso, ticketsBasket, besoinApi) {
     let legs;
     try {
       legs = await sbSelect('ticket_legs',
-        `select=id,fixture_id,market,pick,result,kickoff_at&ticket_id=eq.${ticket.id}&order=position.asc`);
+        `select=id,fixture_id,market,pick,result,kickoff_at,match_label&ticket_id=eq.${ticket.id}&order=position.asc`);
     } catch (e) {
       stats.erreurs.push(`lecture legs basket(ticket=${ticket.id}): ${e.message}`);
       continue;
@@ -1043,7 +1060,7 @@ async function reglerTicketsBasket(dateIso, ticketsBasket, besoinApi) {
         nouveauResultat = 'void';
         stats.matchsReportes = (stats.matchsReportes || 0) + 1;
       } else if (info && STATUTS_TERMINES_BASKET.includes(info.statut) && info.ptsHome != null && info.ptsAway != null) {
-        nouveauResultat = evaluerLegBasket(leg, info.ptsHome, info.ptsAway);
+        nouveauResultat = evaluerLegBasket(leg, ...scoreDansLeSensDeLaFiche(leg, info, 'ptsHome', 'ptsAway'));
       } else if (info && STATUTS_ANNULES_BASKET.includes(info.statut)) {
         nouveauResultat = 'void';
       } else if (ecouler >= 1 && !sourceIndisponiblePour(leg.fixture_id) && delaiVoidEcoule(leg)) {
@@ -1216,7 +1233,8 @@ async function reglerDate(dateIso) {
       // prolongation ET que fulltime n'est pas fourni par l'API — le seul
       // cas où utiliser goals serait une supposition, jamais la vraie
       // donnée du temps réglementaire.
-      scoreFiable: !alleeEnProlongation || ftFiable
+      scoreFiable: !alleeEnProlongation || ftFiable,
+      nomHome: f.teams && f.teams.home && f.teams.home.name, nomAway: f.teams && f.teams.away && f.teams.away.name
     };
   });
 
@@ -1228,7 +1246,7 @@ async function reglerDate(dateIso) {
     let legs;
     try {
       legs = await sbSelect('ticket_legs',
-        `select=id,fixture_id,market,pick,result,kickoff_at&ticket_id=eq.${ticket.id}&order=position.asc`);
+        `select=id,fixture_id,market,pick,result,kickoff_at,match_label&ticket_id=eq.${ticket.id}&order=position.asc`);
     } catch (e) {
       stats.erreurs.push(`lecture legs(ticket=${ticket.id}): ${e.message}`);
       continue;
@@ -1280,7 +1298,7 @@ async function reglerDate(dateIso) {
           buteurs = cacheButeurs[leg.fixture_id];
         }
         buteursPourLog = buteurs || null;
-        nouveauResultat = evaluerLeg(leg, info.golHome, info.golAway, buteurs);
+        nouveauResultat = evaluerLeg(leg, ...scoreDansLeSensDeLaFiche(leg, info, 'golHome', 'golAway'), buteurs);
       } else if (info && STATUTS_ANNULES.includes(info.statut)) {
         nouveauResultat = 'void';
       } else if (info && STATUTS_TERMINES.includes(info.statut) && !info.scoreFiable) {
@@ -1303,7 +1321,7 @@ async function reglerDate(dateIso) {
               buteursRetente = cacheButeurs[leg.fixture_id];
             }
             buteursPourLog = buteursRetente || null;
-            nouveauResultat = evaluerLeg(leg, retente.golHome, retente.golAway, buteursRetente);
+            nouveauResultat = evaluerLeg(leg, ...scoreDansLeSensDeLaFiche(leg, retente, 'golHome', 'golAway'), buteursRetente);
           } else if (ecouler >= 2 && delaiVoidEcoule(leg)) {
             nouveauResultat = 'void';
           } else {
@@ -1335,7 +1353,7 @@ async function reglerDate(dateIso) {
             buteursRetente = cacheButeurs[leg.fixture_id];
           }
           buteursPourLog = buteursRetente;
-          nouveauResultat = evaluerLeg(leg, retente.golHome, retente.golAway, buteursRetente);
+          nouveauResultat = evaluerLeg(leg, ...scoreDansLeSensDeLaFiche(leg, retente, 'golHome', 'golAway'), buteursRetente);
         } else if (retente && STATUTS_ANNULES.includes(retente.statut)) {
           nouveauResultat = 'void';
         } else if (ecouler >= 2 && delaiVoidEcoule(leg)) {
@@ -1547,4 +1565,4 @@ async function handlerInterne(event) {
 
 module.exports.handler = handler;
 module.exports.config = config;
-module.exports._interne = { reglerDate, stats, recupererMatchsBasketDateOddsApi, evaluerLegBasket, evaluerLeg, raisonReport, doitVerifierReport, noterReponseApi, noterEtatApi, resetSuiviApi, REFUS_API_GRAVE };
+module.exports._interne = { scoreDansLeSensDeLaFiche, reglerDate, stats, recupererMatchsBasketDateOddsApi, evaluerLegBasket, evaluerLeg, raisonReport, doitVerifierReport, noterReponseApi, noterEtatApi, resetSuiviApi, REFUS_API_GRAVE };
